@@ -670,6 +670,121 @@ Orchestrate a full stabilization pass:
 6. **Encode the converged process** — compile final artifacts into
    deterministic scripts that reproduce the stable outcome.
 
+## References
+
+### Go Ecosystem
+
+- [Keeping Your Modules Compatible](https://go.dev/blog/module-compatibility) — Go blog post on interface evolution, struct compatibility, and functional options. The foundational source for the Stability Playbook (§7).
+  - [Working with Interfaces](https://go.dev/blog/module-compatibility#working-with-interfaces)
+  - [Maintaining Struct Compatibility](https://go.dev/blog/module-compatibility#maintaining-struct-compatibility)
+- [Minimum Version Selection](https://research.swtch.com/vgo-mvs) — Russ Cox's design doc for MVS, the algorithm that makes Go's dependency resolution deterministic.
+- [Semantic Versioning and Human Error](https://sdboyer.io/vgo/failure-modes/) — Sam Boyer's critique of vgo's fail-open semver assumptions.
+- [Semantic Versioning 2.0.0](http://semver.org)
+- [Detecting Incompatible API Changes](https://github.com/gophercon/2019-talks/blob/master/JonathanAmsterdam-DetectingIncompatibleAPIChanges/slides.pdf) — Jonathan Amsterdam, GopherCon 2019. Motivation and design behind `apidiff` and `gorelease`.
+
+### Tools
+
+- [`gorelease`](https://pkg.go.dev/golang.org/x/exp/cmd/gorelease) — Go API compatibility checker. Used throughout the quantitative analysis in FINDINGS.md.
+- [`apidiff`](https://pkg.go.dev/golang.org/x/exp/apidiff) — Underlying API diff engine used by `gorelease`.
+- [gorelease issue tracker](https://golang.org/issues/26420) — Upstream tracking issue.
+- [Go module tag removal issue](https://github.com/golang/go/issues/34189) — Why published module versions are permanent.
+
+### grpc-go
+
+- [grpc-go repository](https://github.com/grpc/grpc-go)
+- [grpc-go releases](https://github.com/grpc/grpc-go/releases)
+- [Versioning policy](https://github.com/grpc/grpc-go/blob/master/Documentation/versioning.md)
+- [gRPC governance](https://github.com/grpc/grpc-community/blob/master/governance.md)
+
+#### Key grpc-go Issues
+
+| Issue | Topic |
+|---|---|
+| [#1178](https://github.com/grpc/grpc-go/issues/1178) | Early API stability concern |
+| [#1277](https://github.com/grpc/grpc-go/issues/1277) | API breakage discussion |
+| [#3669](https://github.com/grpc/grpc-go/issues/3669) | Resolver API break |
+| [#3726](https://github.com/grpc/grpc-go/issues/3726) | Balancer API break |
+| [#3782](https://github.com/grpc/grpc-go/issues/3782) | Service config break |
+| [#3798](https://github.com/grpc/grpc-go/issues/3798) | Metadata API break |
+| [#5072](https://github.com/grpc/grpc-go/issues/5072) | Resolver deprecation |
+| [#6472](https://github.com/grpc/grpc-go/issues/6472) | Stats handler break |
+| [#7049](https://github.com/grpc/grpc-go/issues/7049) | Balancer builder break |
+| [#7556](https://github.com/grpc/grpc-go/issues/7556) | Transport credentials break |
+| [#7569](https://github.com/grpc/grpc-go/issues/7569) | Interface expansion break |
+| [#7592](https://github.com/grpc/grpc-go/issues/7592) | StatsHandler interface expansion |
+| [#7679](https://github.com/grpc/grpc-go/issues/7679) | Picker break |
+| [#7769](https://github.com/grpc/grpc-go/issues/7769) | Resolver interface expansion |
+| [#7794](https://github.com/grpc/grpc-go/issues/7794) | Balancer interface expansion |
+| [#7922](https://github.com/grpc/grpc-go/issues/7922) | Load balancer config |
+| [#8092](https://github.com/grpc/grpc-go/issues/8092) | Interface growth under v1.x |
+| [#8345](https://github.com/grpc/grpc-go/issues/8345) | Recent break report |
+
+### OpenTelemetry
+
+#### Repositories
+
+- [opentelemetry-go](https://github.com/open-telemetry/opentelemetry-go) — Go SDK. Source of the embedded no-op base pattern.
+- [opentelemetry-go-contrib](https://github.com/open-telemetry/opentelemetry-go-contrib) — Go SDK extensions and instrumentation.
+- [opentelemetry-collector](https://github.com/open-telemetry/opentelemetry-collector) — Collector core. Source of the sealed interface pattern.
+- [opentelemetry-collector-contrib](https://github.com/open-telemetry/opentelemetry-collector-contrib) — Collector extensions and components.
+- [opentelemetry-go-build-tools](https://github.com/open-telemetry/opentelemetry-go-build-tools) — Crosslink, multimod, and release tooling.
+
+#### Key OTel Documents
+
+- [OTel Go VERSIONING.md](https://github.com/open-telemetry/opentelemetry-go/blob/main/VERSIONING.md) — Versioning policy: v0.x experimental, unified stable version.
+- [OTel Go CONTRIBUTING.md](https://github.com/open-telemetry/opentelemetry-go/blob/main/CONTRIBUTING.md) — Functional options, config patterns.
+- [OTel Collector VERSIONING.md](https://github.com/open-telemetry/opentelemetry-collector/blob/main/VERSIONING.md) — Component stability levels.
+- [OTel Collector component stability](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/component-stability.md) — Dev → Alpha → Beta → Stable → Deprecated lifecycle.
+- [Component interface RFC PR #14532](https://github.com/open-telemetry/opentelemetry-collector/pull/14532) — Sealed interface design evolution.
+
+#### Key OTel Source Files
+
+- [Collector `component.Component`](https://github.com/open-telemetry/opentelemetry-collector/blob/main/component/component.go) — Sealed interface with unexported method.
+- [Collector `extensionmiddleware`](https://github.com/open-telemetry/opentelemetry-collector/blob/main/extension/extensionmiddleware/client.go) — Functional options for middleware evolution.
+- [OTel Go SDK `trace/embedded`](https://github.com/open-telemetry/opentelemetry-go/blob/main/trace/embedded/embedded.go) — Embedded no-op base types.
+- [OTel Go SDK `trace.Span`](https://github.com/open-telemetry/opentelemetry-go/blob/main/trace/span.go) — Interface with embedded base for forward compatibility.
+- [Go `testing.TB`](https://github.com/golang/go/blob/83b181c68bf332ac7948f145f33d128377a09c42/src/testing/testing.go#L564-L567) — Standard library sealed interface precedent.
+
+#### OTel Issues
+
+- [otel-go#5976](https://github.com/open-telemetry/opentelemetry-go/issues/5976) — gRPC proxy OTLP bug caused by grpc-go break.
+- [otel-go#7806](https://github.com/open-telemetry/opentelemetry-go/issues/7806) — OTel as grpc-go break transmission vector.
+
+### Downstream Breakage Reports
+
+| Project | Issue | Context |
+|---|---|---|
+| etcd | [#15145](https://github.com/etcd-io/etcd/issues/15145) | grpc-go break impact |
+| etcd | [#19700](https://github.com/etcd-io/etcd/issues/19700) | grpc-go break impact |
+| etcd | [PR #21094](https://github.com/etcd-io/etcd/pull/21094) | grpc-go break fix |
+| Kubernetes | [#128919](https://github.com/kubernetes/kubernetes/issues/128919) | grpc-go upgrade revert |
+| Teleport | [#46006](https://github.com/gravitational/teleport/issues/46006) | grpc-go upgrade revert |
+| google-cloud-go | [#11930](https://github.com/googleapis/google-cloud-go/issues/11930) | grpc-go upgrade revert |
+| Argo CD | [#20579](https://github.com/argoproj/argo-cd/issues/20579) | grpc-go break impact |
+| SpiceDB (authzed) | [#1](https://github.com/authzed/consistent/issues/1) | grpc-go break impact |
+| DataDog dd-trace-go | [PR #688](https://github.com/DataDog/dd-trace-go/pull/688), [#120](https://github.com/DataDog/dd-trace-go/issues/120) | grpc-go break impact |
+| grpc-gateway | [#358](https://github.com/grpc-ecosystem/grpc-gateway/issues/358) | grpc-go break impact |
+| go-grpc-middleware | [PR #38](https://github.com/grpc-ecosystem/go-grpc-middleware/pull/38) | grpc-go break impact |
+| Helm | [#2355](https://github.com/helm/helm/issues/2355) | grpc-go break impact |
+| Bazel remote-apis-sdks | [#499](https://github.com/bazelbuild/remote-apis-sdks/issues/499) | grpc-go break impact |
+
+### Community Discussion
+
+- [Connect: A better gRPC](https://buf.build/blog/connect-a-better-grpc) — Buf's Connect framework, partially motivated by grpc-go compatibility issues.
+- [gRPC: The Ugly Parts](https://kmcd.dev/posts/grpc-the-ugly-parts/) — Blog post on grpc-go pain points.
+- [HN: Curl 8.0.1 thread](https://news.ycombinator.com/item?id=35244488) — sethammons citing grpc-go as semver anti-example.
+- [HN: gRPC Ugly Parts thread](https://news.ycombinator.com/item?id=41431679) — Groxx on grpc-go stability.
+- [HN: Connect thread](https://news.ycombinator.com/item?id=31584555) — alecthomas on grpc-go alternatives.
+
+### Local Analysis Documents
+
+| Document | Purpose |
+|---|---|
+| [FINDINGS.md](FINDINGS.md) | Quantitative `gorelease` analysis — 139 transitions, 100% flagged, 84 Version-only, 55 real breaks |
+| [SCORED_REPORT.md](SCORED_REPORT.md) | Severity-scored per-release analysis (0–5 scale) with linked GitHub issues |
+| [EVIDENCE.md](EVIDENCE.md) | 17 qualitative case studies — GitHub issues, community voices, maintainer quotes |
+| [SITUATION.md](SITUATION.md) | Executive summary framing OTel vs. grpc-go approaches to compatibility |
+
 ---
 
 *"The best jokes are indistinguishable from good engineering."*
