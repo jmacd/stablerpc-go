@@ -1,0 +1,15 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.75.1" to "1.76.0"
+
+# google.golang.org/grpc/credentials/jwt
+## compatible changes
+package added
+
+# google.golang.org/grpc/xds
+## incompatible changes
+ClientPoolForTesting: changed from func(*google.golang.org/grpc/xds/internal/xdsclient.Pool) google.golang.org/grpc.ServerOption to func(*google.golang.org/grpc/internal/xds/xdsclient.Pool) google.golang.org/grpc.ServerOption
+
+# summary
+v1.76.0 is not a valid semantic version for this release.
+There are incompatible changes.

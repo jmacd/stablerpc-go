@@ -1,0 +1,23 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.77.0" to "1.78.0"
+
+# google.golang.org/grpc/balancer/weightedroundrobin
+## compatible changes
+SetBackendService: added
+
+# google.golang.org/grpc/experimental
+## compatible changes
+AcceptCompressors: added
+
+# google.golang.org/grpc/experimental/stats
+## compatible changes
+AsyncMetric: added
+AsyncMetricsRecorder: added
+Int64AsyncGaugeHandle: added
+MetricTypeIntAsyncGauge: added
+RegisterInt64AsyncGauge: added
+
+# summary
+v1.78.0 is not a valid semantic version for this release.
+There are incompatible changes.

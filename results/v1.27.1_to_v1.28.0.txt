@@ -1,0 +1,98 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.27.1" to "1.28.0"
+## compatible changes
+ChainStreamInterceptor: added
+ChainUnaryInterceptor: added
+
+# google.golang.org/grpc/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+NewLoadBalancerClient: changed from func(*google.golang.org/grpc.ClientConn) LoadBalancerClient to func(google.golang.org/grpc.ClientConnInterface) LoadBalancerClient
+
+# google.golang.org/grpc/benchmark/grpc_testing
+## incompatible changes
+NewBenchmarkServiceClient: changed from func(*google.golang.org/grpc.ClientConn) BenchmarkServiceClient to func(google.golang.org/grpc.ClientConnInterface) BenchmarkServiceClient
+NewWorkerServiceClient: changed from func(*google.golang.org/grpc.ClientConn) WorkerServiceClient to func(google.golang.org/grpc.ClientConnInterface) WorkerServiceClient
+
+# google.golang.org/grpc/channelz/grpc_channelz_v1
+## incompatible changes
+NewChannelzClient: changed from func(*google.golang.org/grpc.ClientConn) ChannelzClient to func(google.golang.org/grpc.ClientConnInterface) ChannelzClient
+
+# google.golang.org/grpc/examples/features/proto/echo
+## incompatible changes
+NewEchoClient: changed from func(*google.golang.org/grpc.ClientConn) EchoClient to func(google.golang.org/grpc.ClientConnInterface) EchoClient
+
+# google.golang.org/grpc/examples/features/xds/client
+## compatible changes
+package added
+
+# google.golang.org/grpc/examples/features/xds/server
+## compatible changes
+package added
+
+# google.golang.org/grpc/examples/helloworld/helloworld
+## incompatible changes
+NewGreeterClient: changed from func(*google.golang.org/grpc.ClientConn) GreeterClient to func(google.golang.org/grpc.ClientConnInterface) GreeterClient
+
+# google.golang.org/grpc/examples/route_guide/routeguide
+## incompatible changes
+NewRouteGuideClient: changed from func(*google.golang.org/grpc.ClientConn) RouteGuideClient to func(google.golang.org/grpc.ClientConnInterface) RouteGuideClient
+
+# google.golang.org/grpc/grpclog
+## compatible changes
+DepthLoggerV2: added
+
+# google.golang.org/grpc/health/grpc_health_v1
+## incompatible changes
+NewHealthClient: changed from func(*google.golang.org/grpc.ClientConn) HealthClient to func(google.golang.org/grpc.ClientConnInterface) HealthClient
+
+# google.golang.org/grpc/interop/grpc_testing
+## incompatible changes
+NewTestServiceClient: changed from func(*google.golang.org/grpc.ClientConn) TestServiceClient to func(google.golang.org/grpc.ClientConnInterface) TestServiceClient
+NewUnimplementedServiceClient: changed from func(*google.golang.org/grpc.ClientConn) UnimplementedServiceClient to func(google.golang.org/grpc.ClientConnInterface) UnimplementedServiceClient
+## compatible changes
+(*SimpleResponse).GetHostname: added
+LoadBalancerStatsRequest: added
+LoadBalancerStatsResponse: added
+LoadBalancerStatsServiceClient: added
+LoadBalancerStatsServiceServer: added
+NewLoadBalancerStatsServiceClient: added
+RegisterLoadBalancerStatsServiceServer: added
+SimpleResponse.Hostname: added
+UnimplementedLoadBalancerStatsServiceServer: added
+
+# google.golang.org/grpc/interop/xds/client
+## compatible changes
+package added
+
+# google.golang.org/grpc/interop/xds/server
+## compatible changes
+package added
+
+# google.golang.org/grpc/profiling/proto
+## incompatible changes
+NewProfilingClient: changed from func(*google.golang.org/grpc.ClientConn) ProfilingClient to func(google.golang.org/grpc.ClientConnInterface) ProfilingClient
+
+# google.golang.org/grpc/reflection/grpc_reflection_v1alpha
+## incompatible changes
+NewServerReflectionClient: changed from func(*google.golang.org/grpc.ClientConn) ServerReflectionClient to func(google.golang.org/grpc.ClientConnInterface) ServerReflectionClient
+
+# google.golang.org/grpc/reflection/grpc_testing
+## incompatible changes
+NewSearchServiceClient: changed from func(*google.golang.org/grpc.ClientConn) SearchServiceClient to func(google.golang.org/grpc.ClientConnInterface) SearchServiceClient
+
+# google.golang.org/grpc/stats/grpc_testing
+## incompatible changes
+NewTestServiceClient: changed from func(*google.golang.org/grpc.ClientConn) TestServiceClient to func(google.golang.org/grpc.ClientConnInterface) TestServiceClient
+
+# google.golang.org/grpc/stress/grpc_testing
+## incompatible changes
+NewMetricsServiceClient: changed from func(*google.golang.org/grpc.ClientConn) MetricsServiceClient to func(google.golang.org/grpc.ClientConnInterface) MetricsServiceClient
+
+# google.golang.org/grpc/test/grpc_testing
+## incompatible changes
+NewTestServiceClient: changed from func(*google.golang.org/grpc.ClientConn) TestServiceClient to func(google.golang.org/grpc.ClientConnInterface) TestServiceClient
+
+# summary
+v1.28.0 is not a valid semantic version for this release.
+There are incompatible changes.

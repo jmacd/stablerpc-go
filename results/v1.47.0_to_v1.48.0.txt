@@ -1,0 +1,37 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.47.0" to "1.48.0"
+
+# google.golang.org/grpc/interop
+## incompatible changes
+DoSoakTest: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, []google.golang.org/grpc.DialOption, bool, int, int, time.Duration, time.Time) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, []google.golang.org/grpc.DialOption, bool, int, int, time.Duration, time.Duration, time.Time)
+
+# google.golang.org/grpc/interop/grpc_testing
+## compatible changes
+(*ScenarioResultSummary).GetEndTime: added
+(*ScenarioResultSummary).GetStartTime: added
+(*SimpleRequest).GetOrcaOobReport: added
+(*SimpleRequest).GetOrcaPerQueryReport: added
+(*StreamingOutputCallRequest).GetOrcaOobReport: added
+ScenarioResultSummary.EndTime: added
+ScenarioResultSummary.StartTime: added
+SimpleRequest.OrcaOobReport: added
+SimpleRequest.OrcaPerQueryReport: added
+StreamingOutputCallRequest.OrcaOobReport: added
+TestOrcaReport: added
+
+# google.golang.org/grpc/resolver
+## compatible changes
+(*AddressMap).Values: added
+
+# google.golang.org/grpc/test/xds
+## compatible changes
+package added
+
+# google.golang.org/grpc/xds
+## incompatible changes
+NewXDSResolverWithConfigForTesting: removed
+
+# summary
+v1.48.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,11 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.62.0" to "1.62.1"
+
+# google.golang.org/grpc/resolver
+## compatible changes
+BuildOptions.Authority: added
+
+# summary
+v1.62.1 is not a valid semantic version for this release.
+There are incompatible changes.

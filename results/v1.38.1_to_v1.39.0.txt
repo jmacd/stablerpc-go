@@ -1,0 +1,13 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.38.1" to "1.39.0"
+
+# google.golang.org/grpc/xds
+## compatible changes
+(*GRPCServer).GetServiceInfo: added
+BootstrapContentsForTesting: added
+NewXDSResolverWithConfigForTesting: added
+
+# summary
+v1.39.0 is not a valid semantic version for this release.
+There are incompatible changes.

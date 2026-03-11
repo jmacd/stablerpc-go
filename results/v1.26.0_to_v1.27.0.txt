@@ -1,0 +1,85 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.26.0" to "1.27.0"
+## compatible changes
+ClientConnInterface: added
+SupportPackageIsVersion6: added
+WithResolvers: added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+PickOptions: removed
+
+# google.golang.org/grpc/balancer/grpclb/grpc_lb_v1
+## compatible changes
+(*LoadBalanceResponse).GetFallbackResponse: added
+FallbackResponse: added
+LoadBalanceResponse_FallbackResponse: added
+
+# google.golang.org/grpc/benchmark/flags
+## compatible changes
+StringSlice: added
+
+# google.golang.org/grpc/benchmark/stats
+## incompatible changes
+CompModesIndex: value changed from 7 to 9
+EnableChannelzIndex: value changed from 8 to 10
+EnablePreloaderIndex: value changed from 9 to 11
+MaxFeatureIndex: value changed from 10 to 12
+## compatible changes
+Features.ReqPayloadCurve: added
+Features.RespPayloadCurve: added
+NewPayloadCurve: added
+PayloadCurve: added
+ReqPayloadCurveIndex: added
+RespPayloadCurveIndex: added
+
+# google.golang.org/grpc/credentials
+## compatible changes
+(*CommonAuthInfo).GetCommonAuthInfo: added
+CheckSecurityLevel: added
+CommonAuthInfo: added
+IntegrityOnly: added
+NoSecurity: added
+PrivacyAndIntegrity: added
+RequestInfo.AuthInfo: added
+SecurityLevel: added
+TLSInfo.CommonAuthInfo: added
+TLSInfo.SecurityLevel: added
+
+# google.golang.org/grpc/credentials/alts
+## compatible changes
+ClientAuthorizationCheck: added
+
+# google.golang.org/grpc/examples/features/profiling/client
+## compatible changes
+package added
+
+# google.golang.org/grpc/examples/features/profiling/server
+## compatible changes
+package added
+
+# google.golang.org/grpc/profiling
+## compatible changes
+package added
+
+# google.golang.org/grpc/profiling/cmd
+## compatible changes
+package added
+
+# google.golang.org/grpc/profiling/proto
+## compatible changes
+package added
+
+# google.golang.org/grpc/profiling/service
+## compatible changes
+package added
+
+# google.golang.org/grpc/resolver
+## incompatible changes
+BuildOption: removed
+ResolveNowOption: removed
+
+# summary
+v1.27.0 is not a valid semantic version for this release.
+There are incompatible changes.

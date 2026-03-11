@@ -1,0 +1,59 @@
+# google.golang.org/grpc
+## incompatible changes
+ServerOption: changed from func(*options) to interface{apply(*serverOptions)}
+Version: value changed from "1.20.1" to "1.21.0"
+## compatible changes
+EmptyServerOption: added
+PreparedMsg: added
+WithChainStreamInterceptor: added
+WithChainUnaryInterceptor: added
+
+# google.golang.org/grpc/balancer
+## compatible changes
+BuildOptions.Target: added
+
+# google.golang.org/grpc/balancer/xds/edsbalancer
+## incompatible changes
+NewXDSBalancer: changed from func(google.golang.org/grpc/balancer.ClientConn) *EDSBalancer to func(google.golang.org/grpc/balancer.ClientConn, google.golang.org/grpc/balancer/xds/lrs.Store) *EDSBalancer
+
+# google.golang.org/grpc/balancer/xds/lrs
+## compatible changes
+package added
+
+# google.golang.org/grpc/benchmark
+## incompatible changes
+AddOne: removed
+
+# google.golang.org/grpc/benchmark/flags
+## compatible changes
+package added
+
+# google.golang.org/grpc/benchmark/stats
+## incompatible changes
+Features.EnableCompressor: removed
+## compatible changes
+Features.EnablePreloader: added
+Features.ModeCompressor: added
+Features.UseBufConn: added
+
+# google.golang.org/grpc/interop
+## compatible changes
+DoPickFirstUnary: added
+
+# google.golang.org/grpc/interop/grpc_testing
+## compatible changes
+(*SimpleRequest).GetFillServerId: added
+(*SimpleResponse).GetServerId: added
+SimpleRequest.FillServerId: added
+SimpleResponse.ServerId: added
+
+# diagnostics
+go.mod: go directive is missing
+go.mod: the following requirements are needed
+	golang.org/x/crypto@v0.0.0-20190308221718-c2843e01d9a2
+	golang.org/x/text@v0.3.0
+Run 'go mod tidy' to add missing requirements.
+
+# summary
+v1.21.0 is not a valid semantic version for this release.
+There are incompatible changes.

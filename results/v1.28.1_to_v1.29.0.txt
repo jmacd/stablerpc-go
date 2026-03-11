@@ -1,0 +1,32 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.28.1" to "1.29.0"
+## compatible changes
+WithNoProxy: added
+
+# google.golang.org/grpc/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+(*InitialLoadBalanceResponse).GetLoadBalancerDelegate: removed
+InitialLoadBalanceResponse.LoadBalancerDelegate: removed
+
+# google.golang.org/grpc/examples/features/health/client
+## compatible changes
+package added
+
+# google.golang.org/grpc/examples/features/health/server
+## compatible changes
+package added
+
+# google.golang.org/grpc/status
+## incompatible changes
+Convert: changed from func(error) *Status to func(error) *Status
+FromContextError: changed from func(error) *Status to func(error) *Status
+FromError: changed from func(error) (*Status, bool) to func(error) (*Status, bool)
+FromProto: changed from func(*google.golang.org/genproto/googleapis/rpc/status.Status) *Status to func(*google.golang.org/genproto/googleapis/rpc/status.Status) *Status
+New: changed from func(google.golang.org/grpc/codes.Code, string) *Status to func(google.golang.org/grpc/codes.Code, string) *Status
+Newf: changed from func(google.golang.org/grpc/codes.Code, string, ...interface{}) *Status to func(google.golang.org/grpc/codes.Code, string, ...interface{}) *Status
+Status: changed from Status to google.golang.org/grpc/internal/status.Status
+
+# summary
+v1.29.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,53 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.40.1" to "1.41.0"
+## compatible changes
+(*ClientConn).Connect: added
+
+# google.golang.org/grpc/authz
+## compatible changes
+NewStatic: added
+StaticInterceptor: added
+
+# google.golang.org/grpc/balancer
+## compatible changes
+ExitIdler: added
+
+# google.golang.org/grpc/connectivity
+## compatible changes
+ServingMode: added
+ServingModeNotServing: added
+ServingModeServing: added
+ServingModeStarting: added
+
+# google.golang.org/grpc/credentials/google
+## incompatible changes
+DefaultCredentialsOptions: removed
+NewDefaultCredentialsWithOptions: removed
+
+# google.golang.org/grpc/interop
+## compatible changes
+DoSoakTest: added
+
+# google.golang.org/grpc/stats
+## compatible changes
+Begin.IsTransparentRetryAttempt: added
+
+# google.golang.org/grpc/test/bufconn
+## compatible changes
+(*Listener).DialContext: added
+
+# google.golang.org/grpc/test/go_vet
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/xds
+## incompatible changes
+ServingMode: removed
+ServingModeChangeArgs.Mode: changed from google.golang.org/grpc/xds/internal/server.ServingMode to google.golang.org/grpc/connectivity.ServingMode
+ServingModeNotServing: removed
+ServingModeServing: removed
+
+# summary
+v1.41.0 is not a valid semantic version for this release.
+There are incompatible changes.

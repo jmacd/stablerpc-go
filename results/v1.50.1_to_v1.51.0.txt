@@ -1,0 +1,25 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.50.1" to "1.51.0"
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+SubConn.GetOrBuildProducer: added
+## compatible changes
+(*ConnectivityStateEvaluator).CurrentState: added
+Producer: added
+ProducerBuilder: added
+
+# google.golang.org/grpc/balancer/weightedtarget/weightedaggregator
+## incompatible changes
+(*Aggregator).BuildAndUpdate: removed
+
+# google.golang.org/grpc/orca
+## compatible changes
+OOBListener: added
+OOBListenerOptions: added
+RegisterOOBListener: added
+
+# summary
+v1.51.0 is not a valid semantic version for this release.
+There are incompatible changes.

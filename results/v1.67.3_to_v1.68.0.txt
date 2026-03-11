@@ -1,0 +1,27 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.67.3" to "1.68.0"
+
+# google.golang.org/grpc/balancer/pickfirst/pickfirstleaf
+## compatible changes
+package added
+
+# google.golang.org/grpc/orca
+## incompatible changes
+Register: changed from func(*google.golang.org/grpc.Server, ServiceOptions) error to func(google.golang.org/grpc.ServiceRegistrar, ServiceOptions) error
+
+# google.golang.org/grpc/reflection/test
+## compatible changes
+package added
+
+# google.golang.org/grpc/stats/opentelemetry
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/stats/opentelemetry/csm
+## incompatible changes
+package removed
+
+# summary
+v1.68.0 is not a valid semantic version for this release.
+There are incompatible changes.

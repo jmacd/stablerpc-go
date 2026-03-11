@@ -1,0 +1,46 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.15.0" to "1.16.0"
+## compatible changes
+WithCredentialsBundle: added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+DoneInfo: old is comparable, new is not
+PickOptions: old is comparable, new is not
+## compatible changes
+BuildOptions.CredsBundle: added
+DoneInfo.Trailer: added
+NewSubConnOptions.CredsBundle: added
+PickOptions.Header: added
+
+# google.golang.org/grpc/binarylog/grpc_binarylog_v1
+## compatible changes
+package added
+
+# google.golang.org/grpc/credentials
+## compatible changes
+Bundle: added
+
+# google.golang.org/grpc/credentials/google
+## compatible changes
+package added
+
+# google.golang.org/grpc/go_vet
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/interop/fake_grpclb
+## compatible changes
+package added
+
+# google.golang.org/grpc/test/go_vet
+## compatible changes
+package added
+
+# diagnostics
+go.mod: go directive is missing
+
+# summary
+v1.16.0 is not a valid semantic version for this release.
+There are incompatible changes.

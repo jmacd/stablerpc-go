@@ -1,0 +1,61 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.70.0" to "1.71.0"
+## compatible changes
+WithLocalDNSResolution: added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+BuildOptions.MetricsRecorder: removed
+ClientConn.MetricsRecorder: added
+ClientConn.enforceClientConnEmbedding: added unexported method
+
+# google.golang.org/grpc/balancer/endpointsharding
+## incompatible changes
+NewBalancer: changed from func(google.golang.org/grpc/balancer.ClientConn, google.golang.org/grpc/balancer.BuildOptions) google.golang.org/grpc/balancer.Balancer to func(google.golang.org/grpc/balancer.ClientConn, google.golang.org/grpc/balancer.BuildOptions, ChildBuilderFunc, Options) google.golang.org/grpc/balancer.Balancer
+ParseConfig: removed
+PickFirstConfig: removed
+## compatible changes
+ChildBuilderFunc: added
+ChildState.Balancer: added
+Options: added
+
+# google.golang.org/grpc/balancer/lazy
+## compatible changes
+package added
+
+# google.golang.org/grpc/balancer/weightedroundrobin
+## compatible changes
+AddrInfoFromEndpoint: added
+
+# google.golang.org/grpc/experimental/opentelemetry
+## compatible changes
+package added
+
+# google.golang.org/grpc/interop
+## incompatible changes
+DoSoakTest: changed from func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, []google.golang.org/grpc.DialOption, bool, int, int, int, int, time.Duration, time.Duration) to func(context.Context, SoakTestConfig)
+## compatible changes
+SoakIterationConfig: added
+SoakTestConfig: added
+SoakWorkerResults: added
+
+# google.golang.org/grpc/resolver
+## compatible changes
+BuildOptions.MetricsRecorder: added
+
+# google.golang.org/grpc/stats/opentelemetry
+## compatible changes
+Options.TraceOptions: added
+
+# google.golang.org/grpc/xds
+## compatible changes
+ClientPoolForTesting: added
+
+# google.golang.org/grpc/xds/test
+## compatible changes
+package added
+
+# summary
+v1.71.0 is not a valid semantic version for this release.
+There are incompatible changes.

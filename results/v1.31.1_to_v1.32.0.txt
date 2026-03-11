@@ -1,0 +1,147 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.31.1" to "1.32.0"
+## compatible changes
+ServiceRegistrar: added
+SupportPackageIsVersion7: added
+
+# google.golang.org/grpc/balancer/grpclb/grpc_lb_v1
+## compatible changes
+LoadBalancerService: added
+NewLoadBalancerService: added
+RegisterLoadBalancerService: added
+UnstableLoadBalancerService: added
+
+# google.golang.org/grpc/benchmark/grpc_testing
+## incompatible changes
+BenchmarkServiceServer: removed
+RegisterBenchmarkServiceServer: removed
+RegisterWorkerServiceServer: removed
+UnimplementedBenchmarkServiceServer: removed
+UnimplementedWorkerServiceServer: removed
+WorkerServiceServer: removed
+## compatible changes
+BenchmarkServiceService: added
+NewBenchmarkServiceService: added
+NewWorkerServiceService: added
+RegisterBenchmarkServiceService: added
+RegisterWorkerServiceService: added
+UnstableBenchmarkServiceService: added
+UnstableWorkerServiceService: added
+WorkerServiceService: added
+
+# google.golang.org/grpc/channelz/grpc_channelz_v1
+## compatible changes
+ChannelzService: added
+NewChannelzService: added
+RegisterChannelzService: added
+UnstableChannelzService: added
+
+# google.golang.org/grpc/credentials/tls/certprovider
+## incompatible changes
+Builder.Build: changed from func(StableConfig) Provider to func(StableConfig, Options) Provider
+GetProvider: changed from func(string, interface{}) (Provider, error) to func(string, interface{}, Options) (Provider, error)
+## compatible changes
+Options: added
+
+# google.golang.org/grpc/health/grpc_health_v1
+## compatible changes
+HealthService: added
+NewHealthService: added
+RegisterHealthService: added
+UnstableHealthService: added
+
+# google.golang.org/grpc/interop
+## incompatible changes
+NewTestServer: changed from func() google.golang.org/grpc/interop/grpc_testing.TestServiceServer to func() *google.golang.org/grpc/interop/grpc_testing.TestServiceService
+
+# google.golang.org/grpc/interop/grpc_testing
+## incompatible changes
+LoadBalancerStatsServiceServer: removed
+RegisterLoadBalancerStatsServiceServer: removed
+RegisterTestServiceServer: removed
+RegisterUnimplementedServiceServer: removed
+TestServiceServer: removed
+UnimplementedLoadBalancerStatsServiceServer: removed
+UnimplementedServiceServer: removed
+UnimplementedTestServiceServer: removed
+UnimplementedUnimplementedServiceServer: removed
+## compatible changes
+LoadBalancerStatsServiceService: added
+NewLoadBalancerStatsServiceService: added
+NewTestServiceService: added
+NewUnimplementedServiceService: added
+RegisterLoadBalancerStatsServiceService: added
+RegisterTestServiceService: added
+RegisterUnimplementedServiceService: added
+TestServiceService: added
+UnimplementedServiceService: added
+UnstableLoadBalancerStatsServiceService: added
+UnstableTestServiceService: added
+UnstableUnimplementedServiceService: added
+
+# google.golang.org/grpc/profiling/proto
+## compatible changes
+NewProfilingService: added
+ProfilingService: added
+RegisterProfilingService: added
+UnstableProfilingService: added
+
+# google.golang.org/grpc/reflection/grpc_reflection_v1alpha
+## compatible changes
+NewServerReflectionService: added
+RegisterServerReflectionService: added
+ServerReflectionService: added
+UnstableServerReflectionService: added
+
+# google.golang.org/grpc/reflection/grpc_testing
+## incompatible changes
+RegisterSearchServiceServer: removed
+SearchServiceServer: removed
+UnimplementedSearchServiceServer: removed
+## compatible changes
+NewSearchServiceService: added
+RegisterSearchServiceService: added
+SearchServiceService: added
+UnstableSearchServiceService: added
+
+# google.golang.org/grpc/stats/grpc_testing
+## incompatible changes
+RegisterTestServiceServer: removed
+TestServiceServer: removed
+UnimplementedTestServiceServer: removed
+## compatible changes
+NewTestServiceService: added
+RegisterTestServiceService: added
+TestServiceService: added
+UnstableTestServiceService: added
+
+# google.golang.org/grpc/stress/grpc_testing
+## incompatible changes
+MetricsServiceServer: removed
+RegisterMetricsServiceServer: removed
+UnimplementedMetricsServiceServer: removed
+## compatible changes
+MetricsServiceService: added
+NewMetricsServiceService: added
+RegisterMetricsServiceService: added
+UnstableMetricsServiceService: added
+
+# google.golang.org/grpc/test/go_vet
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/test/grpc_testing
+## incompatible changes
+RegisterTestServiceServer: removed
+TestServiceServer: removed
+UnimplementedTestServiceServer: removed
+## compatible changes
+NewTestServiceService: added
+RegisterTestServiceService: added
+TestServiceService: added
+UnstableTestServiceService: added
+
+# summary
+v1.32.0 is not a valid semantic version for this release.
+There are incompatible changes.

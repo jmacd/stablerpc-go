@@ -1,0 +1,12 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.41.0" to "1.41.1"
+
+# google.golang.org/grpc/credentials/google
+## compatible changes
+DefaultCredentialsOptions: added
+NewDefaultCredentialsWithOptions: added
+
+# summary
+v1.41.1 is not a valid semantic version for this release.
+There are incompatible changes.

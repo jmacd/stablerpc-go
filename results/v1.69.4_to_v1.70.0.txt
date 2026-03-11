@@ -1,0 +1,19 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.69.4" to "1.70.0"
+
+# google.golang.org/grpc/balancer/pickfirst/pickfirstleaf
+## compatible changes
+IsManagedByPickfirst: added
+
+# google.golang.org/grpc/balancer/weightedroundrobin
+## compatible changes
+SetAddrInfoInEndpoint: added
+
+# google.golang.org/grpc/experimental/credentials
+## compatible changes
+package added
+
+# summary
+v1.70.0 is not a valid semantic version for this release.
+There are incompatible changes.

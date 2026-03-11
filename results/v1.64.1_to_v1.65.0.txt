@@ -1,0 +1,26 @@
+# google.golang.org/grpc
+## incompatible changes
+PickFirstBalancerName: changed from const to var
+Version: value changed from "1.64.1" to "1.65.0"
+## compatible changes
+WithMaxCallAttempts: added
+
+# google.golang.org/grpc/balancer/pickfirst
+## compatible changes
+package added
+
+# google.golang.org/grpc/interop/xds
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/interop/xds/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/interop/xds/server
+## incompatible changes
+package removed
+
+# summary
+v1.65.0 is not a valid semantic version for this release.
+There are incompatible changes.

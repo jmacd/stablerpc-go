@@ -1,0 +1,80 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.68.2" to "1.69.0-dev"
+## compatible changes
+MethodHandler: added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+SubConn.RegisterHealthListener: added
+SubConn.enforceSubConnEmbedding: added unexported method
+
+# google.golang.org/grpc/balancer/endpointsharding
+## incompatible changes
+PickFirstConfig: changed from const to var
+
+# google.golang.org/grpc/balancer/pickfirst/pickfirstleaf
+## compatible changes
+EnableHealthListener: added
+
+# google.golang.org/grpc/credentials/google
+## compatible changes
+DefaultCredentialsOptions.ALTSPerRPCCreds: added
+
+# google.golang.org/grpc/experimental/stats
+## incompatible changes
+DefaultMetrics: changed from *Metrics to *google.golang.org/grpc/stats.MetricSet
+Metric: removed
+Metrics: removed
+NewMetrics: removed
+
+# google.golang.org/grpc/mem
+## compatible changes
+ReadAll: added
+
+# google.golang.org/grpc/resolver
+## compatible changes
+ValidateEndpoints: added
+
+# google.golang.org/grpc/stats
+## incompatible changes
+OutgoingTags: removed
+OutgoingTrace: removed
+SetIncomingTags: removed
+SetIncomingTrace: removed
+## compatible changes
+MetricSet: added
+NewMetricSet: added
+
+# google.golang.org/grpc/stats/opentelemetry
+## incompatible changes
+ClientAttemptDuration: removed
+ClientAttemptRcvdCompressedTotalMessageSize: removed
+ClientAttemptSentCompressedTotalMessageSize: removed
+ClientAttemptStarted: removed
+ClientCallDuration: removed
+DefaultMetrics: changed from func() *google.golang.org/grpc/experimental/stats.Metrics to func() *google.golang.org/grpc/stats.MetricSet
+MetricsOptions.Metrics: changed from *google.golang.org/grpc/experimental/stats.Metrics to *google.golang.org/grpc/stats.MetricSet
+ServerCallDuration: removed
+ServerCallRcvdCompressedTotalMessageSize: removed
+ServerCallSentCompressedTotalMessageSize: removed
+ServerCallStarted: removed
+## compatible changes
+ClientAttemptDurationMetricName: added
+ClientAttemptRcvdCompressedTotalMessageSizeMetricName: added
+ClientAttemptSentCompressedTotalMessageSizeMetricName: added
+ClientAttemptStartedMetricName: added
+ClientCallDurationMetricName: added
+GRPCTraceBinPropagator: added
+ServerCallDurationMetricName: added
+ServerCallRcvdCompressedTotalMessageSizeMetricName: added
+ServerCallSentCompressedTotalMessageSizeMetricName: added
+ServerCallStartedMetricName: added
+
+# google.golang.org/grpc/xds/googledirectpath
+## compatible changes
+SetUniverseDomain: added
+
+# summary
+v1.69.0 is not a valid semantic version for this release.
+There are incompatible changes.
