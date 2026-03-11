@@ -21,8 +21,13 @@ grpc-go ships all of its code — stable core, experimental extensions,
 internal utilities, test infrastructure, generated protos — in a single
 `google.golang.org/grpc` module at v1.x. Every release is v1.x, so
 Go's module system treats every release as a stability commitment. But
-43% of all releases contain real API-breaking changes (see
-[FINDINGS.md](./FINDINGS.md) for the exhaustive `gorelease` analysis).
+`gorelease` flags **every single release** (139/139 transitions
+analyzed) as containing incompatible changes. 60% of those (84/139)
+are false positives caused solely by the `Version` constant changing
+value — a `gorelease` artifact that is trivially fixable (see §4).
+Even after filtering that noise, 40% of releases (55/139) contain
+real, substantive API-breaking changes (see [FINDINGS.md](./FINDINGS.md)
+for the exhaustive `gorelease` analysis).
 
 The "EXPERIMENTAL" label in godoc comments is invisible to Go tooling.
 `go get -u` will happily upgrade you to a version that removes the API
@@ -140,43 +145,90 @@ packages that the vast majority of gRPC users actually import:
 | `grpc/channelz` | Debug introspection |
 | `grpc/benchmark` | Benchmarks |
 
-### Open Questions for the Oracle
+### Design Decisions
 
-Before finalizing module boundaries, we need answers on several points:
+The open questions from earlier drafts have been resolved into firm
+design principles. These are not tentative — they define the project.
 
-1. **The `grpc` root package itself**: It contains `DialOption`,
-   `ServerOption`, `CallOption` types and functional option constructors
-   (`WithTransportCredentials`, `WithBlock`, etc.). Some of these
-   constructors reference experimental types. Do we treat the root
-   package as entirely stable and handle experimental options how?
-   Options:
-   - (a) Stable root package, experimental options live in their v0.x
-     modules and are passed as `grpc.DialOption` via adapter functions.
-   - (b) Split: stable options in v1.x root, experimental options in a
-     `grpc/experimental` v0.x module.
+#### 1. The `grpc` root package must be split
 
-2. **`encoding` package**: The `Codec` interface has changed. Is the
-   current interface shape stable enough for v1.x?
+The root package is the most imported package in grpc-go. It contains
+`DialOption`, `ServerOption`, `CallOption` types, functional option
+constructors (`WithTransportCredentials`, `WithBlock`, etc.), and the
+core `Dial`/`NewClient`/`NewServer` entry points. Some of those
+option constructors reference types from experimental subsystems.
 
-3. **`credentials` package**: `TransportCredentials` is an interface.
-   Has it been stable, or has it had method additions?
+**Decision:** The stable root module (`stablerpc.io/grpc` v1.x)
+contains *only* the stable subset of the root package. Every type,
+function, or option constructor that references an experimental type
+or that has historically been subject to breakage is relocated to the
+appropriate v0.x module. Experimental option constructors that return
+`grpc.DialOption` or `grpc.ServerOption` live in their v0.x modules
+and use adapter functions to produce the opaque option type. The root
+package is untangled — surgically, release by release.
 
-4. **The `Version` constant**: grpc-go exports `const Version = "1.X.Y"`.
-   Every release changes this, and `gorelease` flags it. Do we:
-   - (a) Remove the exported constant (use `debug.BuildInfo` instead).
-   - (b) Move it to a `grpc/version` v0.x module.
-   - (c) Make it a variable (`var Version`) — variables can change values.
-   - (d) Accept the gorelease noise and document why.
+#### 2–3. Evolving interfaces (`encoding`, `credentials`, `stats`)
 
-5. **`grpc/stats`**: OTel-go-contrib imports this heavily (9 files).
-   The `stats.Handler` interface is the OpenTelemetry instrumentation
-   point. Is it stable enough for v1.x, or does it need v0.x?
+The `Codec` interface in `encoding`, the `TransportCredentials`
+interface in `credentials`, and the `stats.Handler` interface have
+all changed over grpc-go's history. Rather than declaring any of
+them "stable enough" based on a snapshot, we establish a **repeatable
+stabilization process** (see §6) that replays *every grpc-go release
+from v1.0.0 forward* and applies the correct interface evolution
+technique at the moment each change occurs.
+
+We draw from two proven approaches in the Go ecosystem:
+
+- **OTel Collector pattern (sealed interfaces + functional options):**
+  Interfaces are sealed via an unexported method. New capabilities are
+  added through companion interfaces or functional options that the
+  implementation can opt into, never by adding methods to the original
+  interface.
+
+- **OTel SDK pattern (embedded no-op base):** Interfaces embed a sealed
+  base type that contains no-op implementations of all future methods.
+  When a new method is added to the interface, the base type already
+  satisfies it, so existing implementers do not break. Implementers
+  override the no-op when they are ready.
+
+Both patterns prevent breaking changes when an interface gains methods.
+The right technique depends on the situation: the Collector pattern is
+best when the interface is implemented by external users (custom
+resolvers, custom balancers); the SDK pattern is best when the
+interface has a default implementation and most users don't implement
+it at all.
+
+These patterns, together with the Go team's compatibility guidelines,
+form the basis of the **Stability Playbook** (see §7). The playbook
+is the authoritative reference for every stabilization decision.
+
+#### 4. The `Version` constant
+
+grpc-go exports `const Version = "1.X.Y"`. Every release changes this
+value, and `gorelease` flags it as an incompatible change because
+`gorelease` treats any change to an exported constant's value as a
+breaking API change — the constant could appear in compiled code as
+an inlined literal, so changing its value changes the behavior of
+already-compiled binaries. This is technically correct: Go inlines
+constant values at compile time, so a program compiled against
+`const Version = "1.65.0"` will continue to report "1.65.0" even
+after upgrading the module, unless recompiled. The constant's value
+is part of the API contract.
+
+**Decision:** Replace the constant with a function:
+`func Version() string { return "1.X.Y" }`. Function return values
+are not inlined at compile time, are not part of the API surface that
+`gorelease` checks, and always reflect the linked module's actual
+version at runtime. This is the cleanest fix: it preserves the public
+API (callers change `grpc.Version` to `stablerpc.Version()`), eliminates
+the `gorelease` noise permanently, and is semantically correct — a
+version should be queried, not compiled in.
 
 ## 5. Module Dependency Graph
 
 ```
 stablerpc.io/grpc (v1.x)             ← stable core
-  ├── stablerpc.io/grpc/codes        ← could be in-module or separate
+  ├── stablerpc.io/grpc/codes        ← sub-package of core module
   ├── stablerpc.io/grpc/status
   ├── stablerpc.io/grpc/metadata
   ├── stablerpc.io/grpc/credentials
@@ -196,122 +248,339 @@ stablerpc.io/grpc/test (v0.x)        ← test utilities
 stablerpc.io/grpc/interop (v0.x)     ← interop testing
 ```
 
-**Note:** Whether the Tier 1 packages are separate modules or
-sub-packages of a single `stablerpc.io/grpc` module is a design
-decision. A single module is simpler (one version number) but means
-any instability in any sub-package forces a major version bump for
-all. Separate modules are more granular but create dependency
-management overhead.
+All Tier 1 packages live as sub-packages within a single v1.x module.
+If the stabilization process discovers that a Tier 1 package is
+empirically unstable during replay, it is extracted to its own v0.x
+module at the point in history where instability is first observed.
 
-**Recommendation (to be confirmed):** Start with a single v1.x module
-containing all Tier 1 packages. They have been empirically stable
-(the breakage in our SCORED_REPORT is almost entirely in Tier 2/3
-packages). If we discover instability in a Tier 1 package during
-replay, we can extract it into its own v0.x module.
+## 6. The Stabilization Process
 
-## 6. The Replay Process
+### Philosophy
+
+This is not a one-shot fork. It is an **iterative, repeatable process**
+that replays the entire grpc-go release history and produces a stable
+module at each step. The process is designed to be executed by an
+agent with an oracle (human operator) in the loop, refined across
+multiple passes, and ultimately encoded into scripts that produce
+deterministic, identical outcomes.
 
 ### Starting Point
 
-- **grpc-go base version:** v1.49.0
+- **grpc-go base version:** v1.0.0
 - **stablerpc-go initial release:** v1.0.0
-- **Replay window:** v1.49.0 → v1.79.0 (30 minor versions)
+- **Replay window:** v1.0.0 → HEAD (every minor and patch release)
 
-This window was chosen because:
-- It starts with the Collector at ~v0.90.0 (grpc-go v1.59.0 is
-  within range for retrospective testing)
-- It covers the most consequential breaking changes (v1.58.0 SubConn
-  sealing, v1.63.0 Dial deprecation, v1.66.0 stats rewrite, v1.69.0
-  mass removals, v1.71.0 etcd panic, v1.74.0 ExitIdle)
-- 30 versions is enough to prove (or disprove) the approach
+We go all the way back to v1.0.0 for two reasons:
 
-### Version Mapping
+1. **Completeness.** The goal is to demonstrate that a stable v1.x
+   module *could have existed* for the entire lifetime of grpc-go.
+   Starting at v1.49.0 would leave the first 48 releases unexamined
+   and miss early design decisions that compound into later breakage.
 
-| grpc-go | stablerpc-go | OTel Collector (approx) |
-|---------|-------------|------------------------|
-| v1.49.0 | v1.0.0 | — (before window) |
-| v1.50.0 | v1.1.0 | — |
-| v1.51.0 | v1.2.0 | — |
-| ... | ... | ... |
-| v1.59.0 | v1.10.0 | v0.90.0 |
-| v1.63.0 | v1.14.0 | ~v0.100.0 |
-| v1.66.0 | v1.17.0 | ~v0.110.0 |
-| v1.70.0 | v1.21.0 | ~v0.120.0 |
-| v1.73.0 | v1.23.0 | ~v0.130.0 |
-| v1.76.0 | v1.26.0 | ~v0.140.0 |
-| v1.79.0 | v1.30.0 | ~v0.147.0 |
+2. **Forward planning.** By seeing the full arc of API evolution, we
+   can make stabilization decisions at v1.5.0 that prevent breakage
+   at v1.66.0. The iterative process makes this possible: the first
+   pass learns where the pain is; subsequent passes apply that
+   knowledge retroactively.
 
-### Per-Version Workflow
+**Note on pre-module versions:** grpc-go did not have `go.mod` files
+until approximately v1.15.x. For earlier versions, we retroactively
+synthesize `go.mod` files. This is justified: the Go team itself
+promised compatibility before introducing the module system, and
+semver breakage is semver breakage regardless of whether `go.mod`
+exists to enforce it. We ground ourselves in the *concept* of
+breaking changes and semver, not the mechanical presence of a
+`go.mod` file.
 
-For each grpc-go minor version transition (e.g., v1.49.0 → v1.50.0):
+### The Iterative Pass Model
 
-1. **Diff**: Examine the `gorelease` output from SCORED_REPORT.md and
-   the raw results in `results/`.
+The stabilization process is designed to run in **multiple passes**
+over the same release history. Each pass produces better decisions
+than the last.
 
-2. **Classify each incompatible change**:
-   - Is it in a Tier 1 (stable) package? → Must be absorbed without
-     breaking the v1.x API. Apply OTel-style interface evolution
-     patterns (companion interfaces, functional options, type aliases).
-   - Is it in a Tier 2/3 (v0.x) package? → Can be taken as-is. Bump
-     the v0.x minor version.
-   - Is it the `Version` constant? → Handle per our decided strategy.
+#### Pass N (any pass)
 
-3. **Apply the grpc-go changes** to the stablerpc-go tree, adapting
-   as needed for the module structure.
+For each grpc-go version transition (e.g., v1.X.0 → v1.(X+1).0):
 
-4. **Run `gorelease`** against the previous stablerpc-go release for
-   the v1.x module. It must pass clean.
+1. **Change Summary.** The agent examines the diff between grpc-go
+   releases and produces a structured summary of all API changes:
+   additions, removals, modifications, interface method changes,
+   type changes, constant/variable changes.
 
-5. **Tag the release** with the next stablerpc-go version.
+2. **Consult the Playbook.** The agent applies the Stability Playbook
+   (§7) to classify each change and determine the correct technique
+   for absorbing it without breaking the v1.x module (or, for v0.x
+   modules, whether a minor bump suffices).
 
-6. **Document** what was done, what divergences were introduced, and
-   why.
+3. **Consult Previous-Pass Output (if available).** If this is pass
+   N > 1, the agent presents the summary of what the operator/agent
+   decided in pass N-1 for this same release. This gives the current
+   oracle the opportunity to critique previous decisions with the
+   benefit of hindsight (e.g., "in pass 1 we added method X to the
+   stable interface, but we now know it changes again in v1.66.0 —
+   use the sealed-interface pattern instead").
 
-### Known Challenges in the Replay Window
+4. **Oracle Decision.** For any change that the playbook cannot
+   resolve mechanically — novel situations, judgment calls about
+   what is "stable enough," cases where two valid techniques apply —
+   the oracle makes the call. The decision is recorded as a
+   structured artifact.
 
-From the SCORED_REPORT analysis, these are the versions that will
-require the most careful handling:
+5. **Apply.** The agent applies the grpc-go changes to the
+   stablerpc-go tree, using import path rewriting and the decided
+   stabilization technique.
 
-| grpc-go Version | Score | Key Issue |
-|----------------|-------|-----------|
-| v1.51.0 | 3 | balancer/resolver changes |
-| v1.52.1 (patch!) | 3 | `grpclbstate` package removal |
-| v1.53.0 | 3 | channelz types removed |
-| v1.56.0 | 4 | ALPN enforcement, credentials changes |
-| v1.58.0 | 4 | `SubConn.Shutdown` added to interface |
-| v1.60.0 | 4 | Stats handler changes, resolver changes |
-| v1.63.0 | 4 | `Dial` deprecated, `NewClient` introduced |
-| v1.64.1 (patch!) | 4 | `metadata.MD.String` removed |
-| v1.66.0 | **5** | Mass removal: stats fields, encoding changes |
-| v1.69.0 | 4 | 20+ removals across packages |
-| v1.71.0 | 4 | Balancer API changes (etcd panic trigger) |
-| v1.72.0 | 4 | More balancer changes |
-| v1.74.0 | 4 | `ExitIdle` added to `balancer.Balancer` interface |
+6. **Verify.** Run `gorelease` against the previous stablerpc-go
+   release for the v1.x module. **It must pass clean.** Run
+   `go build ./...` and `go vet ./...` on all modules.
 
-For Tier 2/3 packages in v0.x modules, these are simply version
-bumps. For any changes that touch Tier 1 packages, we will need to
-devise compatibility shims.
+7. **Record.** Produce a per-version artifact containing:
+   - The change summary
+   - The playbook rules applied
+   - The oracle's decisions (if any)
+   - The previous-pass decisions (if any) and whether they were
+     upheld or revised
+   - The `gorelease` output
+   - The stablerpc-go version tag
 
-## 7. The Refactoring Tooling
+#### First Pass (No Prior Output)
 
-We need scripts/programs that can:
+The first pass has no previous decisions to consult. The oracle makes
+fresh decisions at every point of ambiguity. The output of the first
+pass serves as the baseline for all subsequent passes. Expect this
+pass to produce some suboptimal decisions — that is by design. The
+iterative model exists precisely because perfect foresight is
+impossible.
+
+#### Subsequent Passes (Refinement)
+
+Each subsequent pass has access to every previous pass's decisions
+and their downstream consequences. The oracle can see: "at v1.20.0 we
+chose technique A for interface X; this forced a major version bump
+at v1.45.0 because technique A couldn't absorb a later change. In
+this pass, use technique B at v1.20.0 instead."
+
+The goal is convergence: after enough passes, the decisions stabilize
+and the process produces the same output regardless of oracle input.
+At that point, the process is fully automated.
+
+#### Encoding the Stabilized Process
+
+Once a pass produces clean `gorelease` output across all versions
+with no oracle overrides, the per-version artifacts are compiled into
+a **stabilization routine**: a deterministic script that, given the
+grpc-go source at version N and the stablerpc-go state at version
+N-1, produces the stablerpc-go state at version N with zero human
+input.
+
+This routine contains, for each version:
+- The analysis of what changed
+- The history of oracle decisions across passes
+- The final stabilization technique applied
+- The expected `gorelease` output
+
+For **new grpc-go releases** (beyond the replayed history), there is
+no stabilization routine. The agent prepares the change summary,
+consults the playbook, and presents the situation to the oracle. The
+oracle's decisions for new versions become the seed for the next
+iterative pass once enough new versions accumulate to warrant one.
+
+## 7. The Stability Playbook
+
+A separate document — the **Stability Playbook** — serves as the
+authoritative cheat sheet for every stabilization decision. It is a
+living document, refined across passes. It draws from three sources:
+
+### Sources
+
+1. **The Go Blog compatibility guidelines.** The Go team's published
+   guidance on module versioning, interface evolution, and the meaning
+   of semver in Go. The blog post is thorough on specific topics:
+   functions and their signatures, struct fields (exported vs. not),
+   the options-via-functions and options-via-config-struct patterns,
+   comparability semantics and how the language enforces them, and the
+   implications of adding methods to interfaces. It is the closest
+   thing Go has to a **building code** for API stability — a set of
+   rules that, if followed, produce software that won't break its
+   users.
+
+   But a building code is not a construction manual. No one builds a
+   building by reading the building code; the code tells you what the
+   finished structure must withstand, not how to frame the walls or
+   pour the foundation. Similarly, `gorelease` is the **building
+   inspector** — it examines the finished artifact and tells you
+   whether it passes code. It is a tool of *enforcement*, not of
+   *construction*. What the Go ecosystem is missing, and what this
+   playbook aims to be, is the **construction process**: how you
+   actually build a module that meets the code and passes inspection
+   at every release, especially when absorbing changes from an
+   upstream dependency that doesn't follow the code itself.
+
+   We treat the Go blog guidelines as the foundation — they define
+   the rules we must satisfy. But the playbook goes further: it
+   prescribes the specific techniques, patterns, and decision
+   procedures for *constructing* a stable API in the face of
+   upstream instability.
+
+2. **The OTel Collector contributor guidelines.** The Collector
+   project has developed a mature approach to API stability using
+   sealed interfaces with functional options. Interfaces are sealed
+   via an unexported method; new capabilities are introduced through
+   companion interfaces or option types. This is documented in the
+   Collector's style guide and contributor docs.
+
+3. **The OTel SDK contributor guidelines.** The SDK uses a
+   "voluntary embedded-unbreakable" pattern: interfaces embed a
+   sealed base type containing no-op implementations of future
+   methods. This is documented in the SDK's compatibility
+   guidelines.
+
+### Playbook Structure
+
+The playbook is organized by **change type**, not by package. For
+each type of change, it prescribes the technique to use:
+
+| Change Type | Technique | Source |
+|-------------|-----------|--------|
+| New method added to interface | Companion interface or embedded no-op base | Collector / SDK |
+| Method removed from interface | Retain as no-op on base; deprecate | SDK |
+| Method signature changed | New companion interface with new signature; old method delegates | Collector |
+| Struct field added | Always use functional options, not raw structs | Go blog |
+| Struct field removed | Deprecate, retain as no-op | General |
+| Struct field type changed | New field with new type; old field wraps | General |
+| Function added | Non-breaking; just add it | — |
+| Function removed | Deprecate in prior release; retain as wrapper | General |
+| Function signature changed | New function with new signature; old function wraps | General |
+| Constant value changed | Convert to `func` returning the value (see §4, decision 4) | stablerpc |
+| Type alias introduced | Non-breaking | Go spec |
+| Package removed | Move to v0.x module before removal | By design |
+| Package moved | Type aliases in old location forwarding to new | Go blog |
+| Behavior change (same API) | Not detectable by gorelease; document and test | — |
+
+The playbook also contains a **decision tree** for the oracle:
+
+1. Is the change in a v0.x module? → Take it as-is. Bump minor.
+2. Is the change in the v1.x module? →
+   a. Can it be absorbed with a companion interface? → Do so.
+   b. Can it be absorbed with an embedded no-op base? → Do so.
+   c. Can it be absorbed with a type alias or wrapper? → Do so.
+   d. Can it be absorbed with deprecation + new API? → Do so.
+   e. Is it a genuine, irreconcilable API break? → **Major version
+      bump.** Document why no technique suffices.
+
+The playbook is developed and refined across stabilization passes.
+New entries are added whenever the oracle encounters a situation the
+playbook doesn't cover.
+
+## 8. The Validation Test Suite
+
+### Purpose
+
+The test suite proves that stablerpc-go's stability pledge holds in
+practice: the OpenTelemetry ecosystem — four repositories spanning
+Collector and SDK, core and contrib — builds successfully against
+stablerpc-go at every point in their shared history with grpc-go.
+
+### Repository Set
+
+| Repository | Role |
+|------------|------|
+| `opentelemetry-collector` | Collector core |
+| `opentelemetry-collector-contrib` | Collector extensions |
+| `opentelemetry-go` | Go SDK core |
+| `opentelemetry-go-contrib` | Go SDK extensions (stats handler, etc.) |
+
+### Mechanism
+
+For each historical pairing of (OTel release, grpc-go version):
+
+1. **Check out** all four OTel repositories at the appropriate tags.
+   The OTel repos are codependent — the Collector depends on the SDK,
+   contrib repos depend on core repos. All four must be checked out
+   at compatible versions.
+
+2. **Create a `go.work` workspace** tying all four repositories
+   together.
+
+3. **Replace dependencies.** This is non-trivial and requires
+   investigation. The OTel Collector repos (and possibly the SDK
+   repos) maintain an exhaustive set of `replace` directives in
+   their `go.mod` files to crosslink internal modules. A `go.work`
+   workspace may conflict with these existing `replace` directives,
+   or it may be possible to *remove* the crosslink `replace`
+   statements entirely and let `go.work` handle inter-module
+   resolution. The dependency replacement strategy — whether
+   `go.work` alone suffices, whether we must strip existing
+   `replace` directives first, or whether we need a hybrid
+   approach — is an area for early investigation and will be
+   refined during the first validation runs.
+
+4. **Build**: `go build ./...` across the workspace.
+
+5. **Verify**: zero compilation errors.
+
+### Coverage
+
+The test matrix covers every OTel release from the earliest that
+depends on grpc-go through the latest, cross-referenced against the
+stablerpc-go version that corresponds to the grpc-go version each
+OTel release used. OTel generally takes the latest grpc-go at every
+release (or nearly so), which means we validate the full upgrade
+path that real users experience.
+
+### OTel-Internal Breakage
+
+The two OTel "sides" (SDK and Collector) are themselves codependent.
+OTel-Go has made breaking changes that impact OTel-Collector, though
+these were done in 0.x releases where breakage is permitted by semver.
+OTel has not intentionally made breaking changes in stable APIs;
+however, unintentional breakage may exist. If any OTel-on-OTel
+breakage is discovered during validation:
+
+- If it was documented as a bug fix (unintentional, necessary
+  breakage), we document it as such in our process artifacts and
+  do not count it against stablerpc-go's stability record.
+- If it was an undocumented API break, we note it as a finding but
+  do not try to fix OTel — our scope is grpc-go stability.
+
+### `gorelease` as the Arbiter
+
+Every stablerpc-go v1.x release must pass `gorelease` with zero
+incompatible changes against the previous v1.x release. This is not
+aspirational — it is a hard gate. If `gorelease` flags a change,
+either the change is moved to a v0.x module, absorbed with a
+compatibility technique from the playbook, or — in the worst case —
+a major version bump is performed.
+
+The goal, achievable through iterative forward planning, is to
+**keep v1.x forever**. If a change in grpc-go truly forces a major
+version bump in the stable module, we increment to v2 (or v3, etc.)
+and update all four OTel repos in the test suite accordingly. But
+each stabilization pass attempts to minimize major version bumps by
+applying hindsight: if we know at v1.5.0 that a decision will force
+a v2.0.0 at v1.45.0, we make a different decision at v1.5.0.
+
+## 9. Refactoring Tooling
 
 ### `cmd/stablerpc-init`
 Given a grpc-go tag, produce the initial stablerpc-go tree:
-- Create module directories with `go.mod` files
+- Create module directories with `go.mod` files (synthesized
+  retroactively for pre-module grpc-go versions)
 - Move/symlink packages to their new module homes
 - Rewrite import paths (`google.golang.org/grpc` → `stablerpc.io/grpc`)
-- Generate forwarding packages where needed (a package in the old
-  location that re-exports from the new location, for internal use)
+- Generate forwarding packages where needed
 - Run `go build ./...` and `go test ./...` to verify
 
 ### `cmd/stablerpc-advance`
-Given the current stablerpc-go state and the next grpc-go tag:
-- Diff the grpc-go changes
-- Apply them to the stablerpc-go tree (with import path rewriting)
-- Flag any changes that touch v1.x-module packages for review
+Given the current stablerpc-go state, the next grpc-go tag, and
+optionally the previous-pass artifact for this version:
+- Diff the grpc-go changes and produce the change summary
+- Consult the playbook and apply mechanical transformations
+- Present the previous-pass decisions (if any) for oracle review
+- Flag any changes requiring oracle input
+- Apply decided transformations with import path rewriting
 - Run `gorelease` on the v1.x module
-- Report what needs human decision
+- Produce the per-version artifact
 
 ### `cmd/stablerpc-check`
 Verify the current state:
@@ -320,45 +589,50 @@ Verify the current state:
 - Run `go vet ./...` on all modules
 - Report module version consistency
 
-## 8. The Retrospective
+### `cmd/stablerpc-validate`
+Run the OTel validation test suite:
+- Check out the four OTel repos at specified tags
+- Configure `go.work` and dependency replacement
+- Build all repos
+- Report pass/fail per OTel version
 
-After replaying all 30 versions, we validate the approach by building
-the OpenTelemetry Collector against stablerpc-go:
+### `cmd/stablerpc-replay`
+Orchestrate a full stabilization pass:
+- Iterate from v1.0.0 through HEAD
+- Call `stablerpc-advance` at each step
+- Collect all per-version artifacts
+- Produce a pass-level summary (total oracle decisions, total
+  `gorelease` results, major version bumps if any)
+- Feed artifacts forward as previous-pass input for the next run
 
-For each Collector release in the window (v0.90.0 → v0.147.0):
-1. Check out the Collector at that tag
-2. Replace `google.golang.org/grpc` with the corresponding
-   `stablerpc.io/grpc` version in `go.mod`
-3. Run `go build ./...`
-4. Verify no compilation errors
+## 10. What Success Looks Like
 
-If this succeeds across the full range, we have demonstrated that a
-user with "minimal needs" (the OpenTelemetry project) could have had
-a stable gRPC dependency for the past ~3 years without any breakage.
+1. **stablerpc-go v1.x releases spanning the entire grpc-go history**
+   (v1.0.0 through HEAD) that all pass `gorelease` with zero
+   incompatible changes in the stable module. Ideally, v1.x is
+   maintained forever with no major version bump.
 
-**Caveat:** The Collector and its dependencies won't literally import
-`stablerpc.io/grpc` — we'd need `go mod replace` directives to map
-the old import paths to the new modules. This is the "hand-waving"
-part: we're proving the API surface is stable, not that the module
-paths are production-ready. If the joke lands, the real migration
-would involve grpc-go adopting the multi-module structure upstream.
+2. **All four OTel repositories build** against every corresponding
+   stablerpc-go release without modification, across their full
+   shared history with grpc-go.
 
-## 9. What Success Looks Like
+3. **A converged stabilization process** that requires zero oracle
+   input for the replayed history and produces deterministic output.
 
-1. **30 consecutive stablerpc-go v1.x releases** that all pass
-   `gorelease` with zero incompatible changes in the stable module.
+4. **A Stability Playbook** that documents every technique used,
+   every decision made, and can be applied mechanically to future
+   grpc-go releases.
 
-2. **The OTel Collector builds** against every corresponding
-   stablerpc-go release without modification.
+5. **Per-version artifacts** that record the full history of analysis,
+   decisions, and outcomes — serving as both documentation and
+   regression tests for the process itself.
 
-3. **A clear, reproducible process** that could be proposed to the
-   grpc-go maintainers as a path forward.
+6. **A clear, reproducible proposal** that could be adopted by the
+   grpc-go maintainers, demonstrating that honest semver is
+   achievable for their codebase without sacrificing development
+   velocity.
 
-4. **A document** showing exactly which grpc-go breaking changes were
-   absorbed into v0.x modules vs. which required compatibility shims
-   in v1.x, and how OTel's interface evolution patterns were applied.
-
-## 10. What This Is NOT
+## 11. What This Is NOT
 
 - This is not a competing gRPC implementation. It's the same code.
 - This is not a permanent fork. The goal is to demonstrate a path that
@@ -366,24 +640,35 @@ would involve grpc-go adopting the multi-module structure upstream.
 - This is not production-ready. Module paths are illustrative. The
   import rewriting is mechanical but incomplete (transitive
   dependencies would also need updating).
-- This is not a criticism of grpc-go's *implementation* quality. The
-  code is good. The versioning is the problem.
+- This is not a criticism of grpc-go's correctness or performance.
+  The implementation delivers on the gRPC protocol and its feature
+  set. The problem is narrowly scoped: the module structure and
+  versioning do not reflect the actual stability of the API surface,
+  and the ratio of documentation to complexity makes it unnecessarily
+  difficult for Go developers to use the library correctly.
 
-## 11. Immediate Next Steps
+## 12. Immediate Next Steps
 
-1. **Confirm the stable API subset** — review the Tier 1 list above
-   and answer the Open Questions (Section 4).
+1. **Draft the Stability Playbook** — synthesize the Go blog
+   guidelines, OTel Collector sealed-interface patterns, and OTel
+   SDK embedded-base patterns into a single reference document.
 
-2. **Decide module granularity** — single v1.x module for all Tier 1,
-   or separate modules per package?
+2. **Build `stablerpc-init`** — produce the initial stablerpc-go
+   v1.0.0 tree from grpc-go v1.0.0, with synthesized `go.mod`.
 
-3. **Handle the `Version` constant** — pick a strategy.
+3. **Run the first stabilization pass** — advance through every
+   grpc-go release from v1.0.0 to HEAD, recording oracle decisions
+   per-version.
 
-4. **Begin with v1.49.0** — produce the initial stablerpc-go v1.0.0
-   and verify `gorelease` is clean.
+4. **Build the OTel validation suite** — `go.work` + `sed` +
+   four OTel repos, verifying builds at every historical pairing.
 
-5. **Advance to v1.50.0** — first replay step. Score: 0 (no real
-   breaks). Should be mechanical.
+5. **Run the second pass** — feed first-pass artifacts back in,
+   refine decisions with hindsight, and aim for zero major version
+   bumps.
+
+6. **Encode the converged process** — compile final artifacts into
+   deterministic scripts that reproduce the stable outcome.
 
 ---
 
