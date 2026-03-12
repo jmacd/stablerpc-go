@@ -1,0 +1,10 @@
+gorelease: error downloading module github.com/jmacd/stablerpc-go@v1.69.4:
+unzip /home/jmacdonald/go/pkg/mod/cache/download/github.com/jmacd/stablerpc-go/@v/v1.69.4.zip: github.com/jmacd/stablerpc-go@v1.69.4/cmd/protoc-gen-go-grpc/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.69.4/examples/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.69.4/gcp/observability/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.69.4/interop/observability/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.69.4/interop/xds/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.69.4/security/advancedtls/examples/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.69.4/security/advancedtls/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.69.4/stats/opencensus/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.69.4/test/tools/go.mod: go.mod file not in module root directory

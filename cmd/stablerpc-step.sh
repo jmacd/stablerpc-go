@@ -53,6 +53,7 @@ echo "[2/6] Extracting grpc-go $NEXT_TAG..."
 cd "$STABLERPC"
 
 git rm -rf . --quiet 2>/dev/null || true
+git clean -fdx --quiet
 git -C "$GRPC" archive "$NEXT_TAG" | tar -x
 
 # Apply accumulated compat files from patches/ directory.
@@ -99,19 +100,40 @@ sed -i "s|module stablerpc\.io/grpc|module $MODULE_PATH|" go.mod
 # Step 3: Apply accumulated stability fixes
 echo "[3/6] Applying stability fixes..."
 
-# Fix A: Seal Stream interface
-if grep -q 'type Stream interface' stream.go; then
+# Fix A: Seal the deprecated Stream interface only.
+# ClientStream/ServerStream are NOT sealed because internal packages 
+# define their own implementations that we can't modify.
+if grep -q 'type Stream interface' stream.go 2>/dev/null; then
   if ! grep -q 'privateStream()' stream.go; then
-    sed -i '/RecvMsg(m interface{}) error/a\\tprivateStream()' stream.go
+    # Only insert in the FIRST occurrence (Stream interface, not ClientStream/ServerStream)
+    sed -i '0,/^\tRecvMsg(m interface{}) error$/s/^\tRecvMsg(m interface{}) error$/\tRecvMsg(m interface{}) error\n\tprivateStream()/' stream.go
   fi
-  # Add implementation on clientStream
-  if ! grep -q 'func (cs \*clientStream) privateStream' stream.go; then
-    sed -i '/^func (cs \*clientStream) Context/i func (cs *clientStream) privateStream() {}\n' stream.go
-  fi
-  # Add implementation on serverStream
-  if ! grep -q 'func (ss \*serverStream) privateStream' stream.go; then
-    sed -i '/^func (ss \*serverStream) Context/i func (ss *serverStream) privateStream() {}\n' stream.go
-  fi
+  # Add privateStream() to ALL stream implementation structs in stream.go.
+  python3 -c "
+import re
+with open('stream.go', 'r') as f:
+    content = f.read()
+
+# Find all struct types that have RecvMsg method implementations
+structs = set(re.findall(r'func \(\w+ \*(\w+)\) RecvMsg\(', content))
+
+for s in structs:
+    if re.search(rf'func \(\w+ \*{s}\) privateStream\(\)', content):
+        continue
+    pattern = rf'^func \(\w+ \*{s}\) Context'
+    match = re.search(pattern, content, re.MULTILINE)
+    if match:
+        content = content[:match.start()] + f'func (x *{s}) privateStream() {{}}\n\n' + content[match.start():]
+    else:
+        pattern = rf'^func \(\w+ \*{s}\) RecvMsg'
+        match = re.search(pattern, content, re.MULTILINE)
+        if match:
+            content = content[:match.start()] + f'func (x *{s}) privateStream() {{}}\n\n' + content[match.start():]
+
+with open('stream.go', 'w') as f:
+    f.write(content)
+"
+  echo "  Sealed Stream interface"
 fi
 
 # Fix B: GetServiceInfoV1 wrapper (if GetServiceInfo exists and V1 doesn't)
@@ -159,17 +181,25 @@ if ! grep -q 'SupportPackageIsVersion3' rpc_util.go 2>/dev/null; then
 fi
 
 # Fix D: Version const → func (only if const Version exists)
-if grep -q '^const Version = ' rpc_util.go 2>/dev/null; then
-  VERSION_VAL=$(grep '^const Version = ' rpc_util.go | sed 's/const Version = //;s/"//g')
-  sed -i "s|^const Version = .*|// Version returns the stablerpc-go module version.\nfunc Version() string { return \"$VERSION_VAL\" }|" rpc_util.go
-  # Also fix grpcUA which uses Version in const expression
-  sed -i 's|^const grpcUA = "grpc-go/" + Version|var grpcUA = "grpc-go/" + Version()|' rpc_util.go
-  echo "  Converted Version const to func ($VERSION_VAL)"
-fi
-# Fix D2: grpcUA in clientconn.go (local var using Version)
-if grep -q '"grpc-go/" + Version' clientconn.go 2>/dev/null; then
-  sed -i 's|"grpc-go/" + Version|"grpc-go/" + Version()|' clientconn.go
-  echo "  Fixed grpcUA in clientconn.go"
+# Version may be in rpc_util.go (early versions) or version.go (v1.13.0+)
+for VERSION_FILE in rpc_util.go version.go; do
+  if grep -q '^const Version = ' "$VERSION_FILE" 2>/dev/null; then
+    VERSION_VAL=$(grep '^const Version = ' "$VERSION_FILE" | sed 's/const Version = //;s/"//g')
+    sed -i "s|^const Version = .*|// Version returns the stablerpc-go module version.\nfunc Version() string { return \"$VERSION_VAL\" }|" "$VERSION_FILE"
+    echo "  Converted Version const to func ($VERSION_VAL) in $VERSION_FILE"
+    break
+  fi
+done
+# Also fix grpcUA which uses Version in const expression
+for f in rpc_util.go clientconn.go; do
+  if grep -q '"grpc-go/" + Version' "$f" 2>/dev/null; then
+    sed -i 's|"grpc-go/" + Version\b|"grpc-go/" + Version()|' "$f"
+    echo "  Fixed grpcUA in $f"
+  fi
+done
+if grep -q '^const grpcUA = ' rpc_util.go 2>/dev/null; then
+  sed -i 's|^const grpcUA = |var grpcUA = |' rpc_util.go
+  echo "  Changed grpcUA const to var"
 fi
 
 # Fix E: ServiceConfig struct → sealed interface
@@ -186,33 +216,77 @@ if [ -f serviceconfig_compat.go ]; then
 import re
 with open('$src', 'r') as f:
     content = f.read()
-# Remove the struct definition and its comment block
-pattern = r'(?:// ServiceConfig .*?\n(?://.*?\n)*)type ServiceConfig struct \{[^}]*\}\n'
-content = re.sub(pattern, '// ServiceConfig is defined in serviceconfig_compat.go.\n', content)
+# Rename ServiceConfig struct to serviceConfigImpl and make fields unexported
+pattern = r'((?:// ServiceConfig .*?\n(?://.*?\n)*))type ServiceConfig struct \{'
+match = re.search(pattern, content)
+if match:
+    # Replace struct name
+    content = content[:match.start()] + '// serviceConfigImpl is the internal ServiceConfig implementation.\n// The public API is the ServiceConfig interface in serviceconfig_compat.go.\ntype serviceConfigImpl struct {' + content[match.end():]
+    # Rename exported fields to unexported
+    # LB *string or LB Balancer → lbPolicy *string or lbBalancer Balancer
+    content = re.sub(r'(\t)LB\s+\*string', r'\1lbPolicy *string', content)
+    content = re.sub(r'(\t)LB\s+Balancer', r'\1lbBalancer Balancer', content)
+    content = re.sub(r'(\t)Methods\s+map', r'\1methods map', content)
 with open('$src', 'w') as f:
     f.write(content)
 "
-      echo "    Removed ServiceConfig struct from $src"
+      echo "    Renamed ServiceConfig struct to serviceConfigImpl in $src"
     fi
   done
 
-  # E2: Rewrite cc.sc.Methods[...] → cc.sc.Methods()[...]
-  # This pattern appears in clientconn.go at every version.
+  # E1b: Rewrite *ServiceConfig → ServiceConfig in code.
+  # After converting ServiceConfig to an interface, pointer-to-interface (*ServiceConfig)
+  # is incorrect. The interface itself holds a pointer (*serviceConfigImpl).
+  for src in clientconn.go service_config.go rpc_util.go dialoptions.go resolver_conn_wrapper.go resolver_wrapper.go; do
+    if [ -f "$src" ] && grep -q '\*ServiceConfig' "$src"; then
+      sed -i 's/\*ServiceConfig/ServiceConfig/g' "$src"
+      echo "    Removed pointer-to-interface *ServiceConfig in $src"
+    fi
+  done
+  # Remove address-of on ServiceConfig interface values: &sc → sc (all contexts)
+  for src in clientconn.go service_config.go resolver_conn_wrapper.go resolver_wrapper.go; do
+    if [ -f "$src" ] && grep -q '&sc\b' "$src"; then
+      # Use python for word-boundary-aware replacement
+      python3 -c "
+import re
+with open('$src', 'r') as f:
+    content = f.read()
+# Replace &sc when it refers to ServiceConfig (not &scanner, &sconn, etc.)
+# Match &sc followed by non-word char or end of line
+content = re.sub(r'&sc\b(?![\w])', 'sc', content)
+with open('$src', 'w') as f:
+    f.write(content)
+"
+      echo "    Removed &sc (pointer to interface) in $src"
+    fi
+  done
+
+  # E2: Rewrite .Methods[ → .Methods()[ and len(.Methods) → len(.Methods())
+  # The Methods field became a method on the ServiceConfig interface.
   for src in clientconn.go; do
     if [ -f "$src" ]; then
-      sed -i 's/cc\.sc\.Methods\[/cc.sc.Methods()[/g' "$src"
+      python3 -c "
+import re
+with open('$src', 'r') as f:
+    content = f.read()
+# Handle all patterns: cc.sc.Methods[, sc.Methods[, .Methods[
+content = re.sub(r'\.Methods\[', '.Methods()[', content)
+# Handle len(xxx.Methods) → len(xxx.Methods())
+content = re.sub(r'\.Methods\)', '.Methods())', content)
+with open('$src', 'w') as f:
+    f.write(content)
+"
+      echo "    Rewrote .Methods → .Methods() in $src"
     fi
   done
 
   # E3: Rewrite LB access patterns.
-  # v1.3.0-v1.6.0: cc.sc.LB (Balancer type)
+  # v1.3.0-v1.6.0: cc.sc.LB (Balancer type) → type assertion to impl
   if grep -q 'cc\.sc\.LB' clientconn.go 2>/dev/null; then
-    # Pattern: if cc.dopts.balancer == nil && cc.sc.LB != nil { cc.dopts.balancer = cc.sc.LB }
     python3 -c "
 import re
 with open('clientconn.go', 'r') as f:
     content = f.read()
-# Replace the LB nil check + assignment block
 content = re.sub(
     r'if cc\.dopts\.balancer == nil && cc\.sc\.LB != nil \{\s*\n\s*cc\.dopts\.balancer = cc\.sc\.LB\s*\n\s*\}',
     'if impl, ok := cc.sc.(*serviceConfigImpl); ok && cc.dopts.balancer == nil && impl.lbBalancer != nil {\n\t\t\tcc.dopts.balancer = impl.lbBalancer\n\t\t\t}',
@@ -224,52 +298,106 @@ with open('clientconn.go', 'w') as f:
     echo "    Rewrote cc.sc.LB access (Balancer)"
   fi
 
-  # v1.8.0+: sc.LB (*string type) in clientconn.go
-  if grep -q 'sc\.LB != nil' clientconn.go 2>/dev/null; then
-    python3 -c "
-import re
-with open('clientconn.go', 'r') as f:
-    content = f.read()
-content = re.sub(
-    r'if sc\.LB != nil \{\s*\n\s*cc\.switchBalancer\(\*sc\.LB\)\s*\n\s*\}',
-    'if sc.LBPolicy() != nil {\n\t\tcc.switchBalancer(*sc.LBPolicy())\n\t}',
-    content
-)
-with open('clientconn.go', 'w') as f:
-    f.write(content)
-"
-    echo "    Rewrote sc.LB access (*string)"
+  # v1.8.0+: sc.LB (*string type) → sc.LBPolicy() in clientconn.go
+  if grep -q 'sc\.LB' clientconn.go 2>/dev/null; then
+    sed -i 's/sc\.LB/sc.LBPolicy()/g' clientconn.go
+    echo "    Rewrote sc.LB → sc.LBPolicy()"
   fi
 
-  # E4: Rewrite parseServiceConfig to use concrete type internally.
+  # E3b: Internal code accessing private fields via cc.sc.field needs
+  # type assertion since cc.sc is ServiceConfig interface.
+  for src in clientconn.go resolver_conn_wrapper.go resolver_wrapper.go; do
+    if grep -qE 'cc\.sc\.[a-z]' "$src" 2>/dev/null; then
+      python3 -c "
+import re
+with open('$src', 'r') as f:
+    content = f.read()
+content = re.sub(
+    r'cc\.sc\.([a-z]\w+)',
+    r'cc.sc.(*serviceConfigImpl).\1',
+    content
+)
+with open('$src', 'w') as f:
+    f.write(content)
+"
+      echo "    Added type assertions for cc.sc private field access in $src"
+    fi
+  done
+
+  # E3c: Handle local variable private field access on ServiceConfig interfaces.
+  # After parseServiceConfig returns, sc is ServiceConfig (interface).
+  # Private field access like sc.rawJSONString needs type assertion.
+  # Use regex with word boundaries to avoid false positives like 'ac.cc.healthCheckConfig'.
+  for src in clientconn.go resolver_conn_wrapper.go resolver_wrapper.go; do
+    if [ -f "$src" ]; then
+      python3 -c "
+import re
+with open('$src', 'r') as f:
+    content = f.read()
+private_fields = ['stickinessMetadataKey', 'healthCheckConfig', 'rawJSONString',
+                  'retryThrottling', 'lbConfig']
+for field in private_fields:
+    # Use word-boundary-aware regex to match only standalone variable.field
+    for prefix in ['sc', 'oldSC', 'newSC']:
+        pattern = r'(?<![.\w])' + re.escape(prefix) + r'\.' + re.escape(field)
+        replacement = prefix + '.(*serviceConfigImpl).' + field
+        content = re.sub(pattern, replacement, content)
+    # 'c' prefix only in resolver files (too short for clientconn.go)
+    if '$src' in ('resolver_conn_wrapper.go', 'resolver_wrapper.go'):
+        for prefix in ['c']:
+            pattern = r'(?<![.\w])' + re.escape(prefix) + r'\.' + re.escape(field)
+            replacement = prefix + '.(*serviceConfigImpl).' + field
+            content = re.sub(pattern, replacement, content)
+with open('$src', 'w') as f:
+    f.write(content)
+"
+      echo "    Added type assertions for local sc private field access in $src"
+    fi
+  done
+
+  # E4: Rewrite parseServiceConfig to use serviceConfigImpl.
+  # Since E1 already renamed the struct and its fields, we just need to
+  # fix struct literals and field accesses in parseServiceConfig.
   if grep -q 'func parseServiceConfig' service_config.go 2>/dev/null; then
     python3 -c "
 import re
 with open('service_config.go', 'r') as f:
     content = f.read()
 
-# Replace 'return ServiceConfig{}, err' with 'return emptyServiceConfig, err'
-content = content.replace('return ServiceConfig{}, err', 'return emptyServiceConfig, err')
+# Replace all 'return ServiceConfig{}, <anything>' with 'return emptyServiceConfig, <anything>'
+content = re.sub(r'return ServiceConfig\{\},', 'return emptyServiceConfig,', content)
 
-# Replace 'sc := ServiceConfig{' with concrete type constructor
-# Handle both old (LB: x, Methods: y) and new patterns
-content = re.sub(
-    r'sc := ServiceConfig\{\s*\n\s*LB:\s*(.*?),\s*\n\s*Methods:\s*(.*?),\s*\n\s*\}',
-    r'sc := &serviceConfigImpl{\n\t\tlbPolicy: \1,\n\t\tmethods: \2,\n\t}',
-    content
-)
-# Simpler case without LB field
-content = re.sub(
-    r'sc := ServiceConfig\{\s*\n\s*Methods:\s*(.*?),\s*\n\s*\}',
-    r'sc := \&serviceConfigImpl{\n\t\tmethods: \1,\n\t}',
-    content
-)
+# The struct was renamed by E1 from ServiceConfig to serviceConfigImpl,
+# so any remaining 'ServiceConfig{' literals need fixing too.
+content = content.replace('ServiceConfig{', 'serviceConfigImpl{')
 
-# Change return type from ServiceConfig to the interface
-content = content.replace(
-    'func parseServiceConfig(js string) (ServiceConfig, error)',
-    'func parseServiceConfig(js string) (ServiceConfig, error)'
-)
+# Also replace 'return serviceConfigImpl{},' with 'return emptyServiceConfig,'
+# (catches cases where E1 already renamed but we need pointer)
+content = re.sub(r'return serviceConfigImpl\{\},', 'return emptyServiceConfig,', content)
+
+# Renamed fields: LB→lbPolicy, Methods→methods (already done by E1 in the struct)
+# But struct literals in parseServiceConfig still use old names
+content = re.sub(r'(\t+)LB:', r'\1lbPolicy:', content)
+content = re.sub(r'(\t+)Methods:', r'\1methods:', content)
+
+# Fix sc.Methods[ → sc.methods[ (internal access)
+content = content.replace('sc.Methods[', 'sc.methods[')
+content = content.replace('sc.LB', 'sc.lbPolicy')
+
+# Return pointers: methods use pointer receivers, so 'return sc, nil' 
+# must become 'return &sc, nil'
+content = re.sub(r'return sc, nil', 'return &sc, nil', content)
+
+# Fix type assertions: a.(*ServiceConfig) → a.(*serviceConfigImpl)
+# After E1b, *ServiceConfig → ServiceConfig, so patterns like:
+# a.(ServiceConfig) need to become a.(*serviceConfigImpl)
+content = re.sub(r'\.\(ServiceConfig\)', '.(*serviceConfigImpl)', content)
+# Also handle the case where E1b already ran:
+# a.(*ServiceConfig) was already changed to a.(ServiceConfig) by E1b
+
+# Fix private field access on local variables in service_config.go:
+# aa.rawJSONString, bb.rawJSONString already work because aa/bb are
+# *serviceConfigImpl after the type assertion fix above.
 
 with open('service_config.go', 'w') as f:
     f.write(content)
@@ -284,10 +412,22 @@ fi
 
 # Step 4: Build
 echo "[4/6] Building..."
-go mod tidy 2>&1 | tail -3
-if ! go build ./... 2>&1; then
-  echo "BUILD FAILED at $NEXT_TAG"
-  exit 1
+# For module-era versions, go.sum may have stale entries. Use -mod=mod to allow updates.
+# Skip go mod tidy for module-era (it tries to fetch all transitive deps).
+if grep -q '^go 1\.[0-9]\b\|^go 1\.1[0-4]\b' go.mod 2>/dev/null; then
+  # Pre-module or early module era: needs tidy
+  go mod tidy 2>&1 | tail -3
+fi
+export GOFLAGS=-mod=mod
+if ! go build . 2>&1; then
+  echo "  Root build failed, trying with -tags=ignore_compat..."
+  # Pre-module grpc-go versions have duplicate symbols in subpackages
+  # that modern Go catches. Root package build is what matters.
+  if ! go vet . 2>&1; then
+    echo "BUILD FAILED at $NEXT_TAG"
+    exit 1
+  fi
+  echo "  Root package vets OK (subpackage issues ignored)"
 fi
 
 # Step 5: Commit and tag

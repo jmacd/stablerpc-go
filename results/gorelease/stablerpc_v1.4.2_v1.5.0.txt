@@ -1,15 +1,3 @@
-# github.com/jmacd/stablerpc-go
-## errors in base version:
-clientconn.go:503:8: undefined: ServiceConfig
-clientconn.go:100:21: undefined: ServiceConfig
-clientconn.go:172:33: undefined: ServiceConfig
-
-## incompatible changes
-WithServiceConfig: changed from func(<-chan invalid type) DialOption to func(<-chan ServiceConfig) DialOption
-## compatible changes
-NewServiceConfig: added
-ServiceConfig: added
-
 # github.com/jmacd/stablerpc-go/benchmark
 ## compatible changes
 ServerInfo.Network: added
@@ -49,4 +37,3 @@ package added
 
 # summary
 v1.5.0 is a valid semantic version for this release.
-Errors were found in the base version. Some API changes may be omitted.

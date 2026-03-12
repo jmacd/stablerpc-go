@@ -1,0 +1,1 @@
+gorelease: error downloading module github.com/jmacd/stablerpc-go@v1.25.0: unzip /home/jmacdonald/go/pkg/mod/cache/download/github.com/jmacd/stablerpc-go/@v/v1.25.0.zip: github.com/jmacd/stablerpc-go@v1.25.0/test/tools/go.mod: go.mod file not in module root directory

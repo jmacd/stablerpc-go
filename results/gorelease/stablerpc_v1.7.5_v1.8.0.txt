@@ -1,10 +1,9 @@
 # github.com/jmacd/stablerpc-go
-## incompatible changes
-ServiceConfig.LB: changed from Balancer to *string
 ## compatible changes
 (*ClientConn).Invoke: added
 (*ClientConn).NewStream: added
 MethodFromServerStream: added
+ServiceConfig.LBPolicy: added
 SupportPackageIsVersion5: added
 UseCompressor: added
 

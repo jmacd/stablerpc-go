@@ -1,0 +1,8 @@
+gorelease: error downloading module github.com/jmacd/stablerpc-go@v1.46.2:
+unzip /home/jmacdonald/go/pkg/mod/cache/download/github.com/jmacd/stablerpc-go/@v/v1.46.2.zip: github.com/jmacd/stablerpc-go@v1.46.2/cmd/protoc-gen-go-grpc/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.46.2/examples/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.46.2/gcp/observability/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.46.2/security/advancedtls/examples/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.46.2/security/advancedtls/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.46.2/security/authorization/go.mod: go.mod file not in module root directory
+github.com/jmacd/stablerpc-go@v1.46.2/test/tools/go.mod: go.mod file not in module root directory

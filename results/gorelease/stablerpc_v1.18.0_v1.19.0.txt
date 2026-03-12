@@ -1,0 +1,49 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+ForceCodec: added
+ForceCodecCallOption: added
+WithContextDialer: added
+
+# github.com/jmacd/stablerpc-go/balancer/xds
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/xds/edsbalancer
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/features/authentication/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/features/authentication/oauth/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/authentication/oauth/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/authentication/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/features/keepalive/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/features/keepalive/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/features/reflection/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop
+## compatible changes
+DoGoogleDefaultCredentials: added
+
+# summary
+v1.19.0 is not a valid semantic version for this release.
+There are incompatible changes.

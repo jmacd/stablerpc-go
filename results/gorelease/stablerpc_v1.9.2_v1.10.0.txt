@@ -1,0 +1,42 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+CallContentSubtype: added
+CallCustomCodec: added
+
+# github.com/jmacd/stablerpc-go/encoding
+## compatible changes
+Codec: added
+GetCodec: added
+RegisterCodec: added
+
+# github.com/jmacd/stablerpc-go/encoding/gzip
+## compatible changes
+Name: added
+
+# github.com/jmacd/stablerpc-go/encoding/proto
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/metadata
+## compatible changes
+AppendToOutgoingContext: added
+FromOutgoingContextRaw: added
+
+# github.com/jmacd/stablerpc-go/resolver
+## incompatible changes
+BuildOption.UserOptions: removed
+
+# github.com/jmacd/stablerpc-go/status
+## compatible changes
+Convert: added
+
+# github.com/jmacd/stablerpc-go/transport
+## incompatible changes
+NewServerHandlerTransport: changed from func(net/http.ResponseWriter, *net/http.Request) (ServerTransport, error) to func(net/http.ResponseWriter, *net/http.Request, github.com/jmacd/stablerpc-go/stats.Handler) (ServerTransport, error)
+## compatible changes
+(*Stream).ContentSubtype: added
+CallHdr.ContentSubtype: added
+
+# summary
+v1.10.0 is not a valid semantic version for this release.
+There are incompatible changes.

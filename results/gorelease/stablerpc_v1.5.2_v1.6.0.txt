@@ -167,4 +167,3 @@ ServerTransport.Write: changed from func(*Stream, []byte, *Options) error to fun
 # summary
 v1.6.0 is not a valid semantic version for this release.
 There are incompatible changes.
-

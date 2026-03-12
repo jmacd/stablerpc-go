@@ -1,0 +1,31 @@
+# github.com/jmacd/stablerpc-go
+## incompatible changes
+WithWaitForHandshake: removed
+
+# github.com/jmacd/stablerpc-go/balancer/weightedroundrobin
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/xds
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/balancer/xds/edsbalancer
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/balancer/xds/lrs
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/balancer/xds/orca
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/xds/experimental
+## compatible changes
+package added
+
+# summary
+v1.23.0 is not a valid semantic version for this release.
+There are incompatible changes.
