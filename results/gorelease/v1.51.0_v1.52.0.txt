@@ -1,0 +1,50 @@
+v1.51.0 → v1.52.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/balancer/grpclb/grpclbstate
+## compatible changes
+package added
+
+# google.golang.org/grpc/balancer/grpclb/state
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:325:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+## incompatible changes
+MaxFeatureIndex: value changed from 12 to 16
+## compatible changes
+ClientReadBufferSize: added
+ClientWriteBufferSize: added
+Features.ClientReadBufferSize: added
+Features.ClientWriteBufferSize: added
+Features.ServerReadBufferSize: added
+Features.ServerWriteBufferSize: added
+ServerReadBufferSize: added
+ServerWriteBufferSize: added
+
+# google.golang.org/grpc/reflection/grpc_reflection_v1
+## compatible changes
+package added
+
+# google.golang.org/grpc/reflection/grpc_reflection_v1alpha
+## incompatible changes
+File_reflection_grpc_reflection_v1alpha_reflection_proto: removed
+## compatible changes
+File_grpc_reflection_v1alpha_reflection_proto: added
+
+# google.golang.org/grpc/reflection/grpc_testing
+## incompatible changes
+(*ToBeExtended).ExtensionRangeArray: removed
+
+# google.golang.org/grpc/xds/googledirectpath
+## errors in release version:
+xds/googledirectpath/googlec2p.go:196:75: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# summary
+v1.52.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

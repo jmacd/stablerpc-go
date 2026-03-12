@@ -1,0 +1,21 @@
+v1.5.1 → v1.5.2:
+# google.golang.org/grpc
+## incompatible changes
+Connecting: removed
+ConnectivityState: removed
+Idle: removed
+Ready: removed
+Shutdown: removed
+TransientFailure: removed
+Version: changed from const to func
+## compatible changes
+(*ClientConn).GetState: added
+(*ClientConn).WaitForStateChange: added
+
+# google.golang.org/grpc/connectivity
+## compatible changes
+package added
+
+# summary
+v1.5.2 is not a valid semantic version for this release.
+There are incompatible changes.

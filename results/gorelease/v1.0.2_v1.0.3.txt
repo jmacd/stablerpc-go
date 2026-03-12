@@ -1,0 +1,66 @@
+v1.0.2 → v1.0.3:
+# google.golang.org/grpc
+## incompatible changes
+ServerStream.SetHeader: added
+## compatible changes
+SetHeader: added
+
+# google.golang.org/grpc/benchmark/grpc_testing
+## incompatible changes
+google.golang.org/grpc.ServerStream.SetHeader: added
+
+# google.golang.org/grpc/examples/route_guide/routeguide
+## incompatible changes
+google.golang.org/grpc.ServerStream.SetHeader: added
+
+# google.golang.org/grpc/grpclb
+## compatible changes
+AddressType: added
+Backend: added
+GRPCLB: added
+Metadata: added
+
+# google.golang.org/grpc/grpclb/grpc_lb_v1
+## incompatible changes
+google.golang.org/grpc.ServerStream.SetHeader: added
+
+# google.golang.org/grpc/interop
+## compatible changes
+DoStatusCodeAndMessage: added
+
+# google.golang.org/grpc/interop/grpc_testing
+## incompatible changes
+google.golang.org/grpc.ServerStream.SetHeader: added
+## compatible changes
+(*SimpleRequest).GetResponseStatus: added
+(*StreamingOutputCallRequest).GetResponseStatus: added
+EchoStatus: added
+SimpleRequest.ResponseStatus: added
+StreamingOutputCallRequest.ResponseStatus: added
+
+# google.golang.org/grpc/reflection/grpc_reflection_v1alpha
+## incompatible changes
+google.golang.org/grpc.ServerStream.SetHeader: added
+
+# google.golang.org/grpc/reflection/grpc_testing
+## incompatible changes
+google.golang.org/grpc.ServerStream.SetHeader: added
+
+# google.golang.org/grpc/stress/grpc_testing
+## incompatible changes
+google.golang.org/grpc.ServerStream.SetHeader: added
+
+# google.golang.org/grpc/test/grpc_testing
+## incompatible changes
+google.golang.org/grpc.ServerStream.SetHeader: added
+
+# google.golang.org/grpc/transport
+## incompatible changes
+NewClientTransport: changed from func(golang.org/x/net/context.Context, string, ConnectOptions) (ClientTransport, error) to func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions) (ClientTransport, error)
+## compatible changes
+(*Stream).SetHeader: added
+TargetInfo: added
+
+# summary
+v1.0.3 is not a valid semantic version for this release.
+There are incompatible changes.

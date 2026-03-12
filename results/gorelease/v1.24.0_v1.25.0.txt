@@ -1,0 +1,68 @@
+v1.24.0 → v1.25.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+## compatible changes
+ConnectParams: added
+HeaderTableSize: added
+WithConnectParams: added
+
+# google.golang.org/grpc/backoff
+## compatible changes
+package added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+V2Balancer.ResolverError: added
+V2Balancer.UpdateClientConnState: changed from func(ClientConnState) to func(ClientConnState) error
+## compatible changes
+ErrBadResolverState: added
+
+# google.golang.org/grpc/credentials
+## compatible changes
+RequestInfo: added
+RequestInfoFromContext: added
+
+# google.golang.org/grpc/examples/features/retry/client
+## compatible changes
+package added
+
+# google.golang.org/grpc/examples/features/retry/server
+## compatible changes
+package added
+
+# google.golang.org/grpc/resolver
+## incompatible changes
+BuildOption: old is comparable, new is not
+ClientConn.ParseServiceConfig: added
+ClientConn.ReportError: added
+State.ServiceConfig: changed from google.golang.org/grpc/serviceconfig.Config to *google.golang.org/grpc/serviceconfig.ParseResult
+## compatible changes
+BuildOption.CredsBundle: added
+BuildOption.DialCreds: added
+BuildOption.Dialer: added
+
+# google.golang.org/grpc/resolver/dns
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/resolver/manual
+## incompatible changes
+Resolver: old is comparable, new is not
+## compatible changes
+Resolver.CC: added
+Resolver.ResolveNowCallback: added
+
+# google.golang.org/grpc/resolver/passthrough
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/serviceconfig
+## incompatible changes
+Parse: removed
+## compatible changes
+ParseResult: added
+
+# summary
+v1.25.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,17 @@
+v1.69.2 → v1.69.4:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:344:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/stats/opentelemetry
+## errors in release version:
+stats/opentelemetry/client_metrics.go:48:105: cannot use grpc.Version (value of type func() string) as string value in argument to otelmetric.WithInstrumentationVersion
+stats/opentelemetry/server_metrics.go:48:105: cannot use grpc.Version (value of type func() string) as string value in argument to otelmetric.WithInstrumentationVersion
+
+# summary
+v1.69.4 is not a valid semantic version for this release.
+Errors were found in one or more packages.

@@ -1,0 +1,53 @@
+v1.8.2 → v1.9.0:
+# google.golang.org/grpc
+## incompatible changes
+NewGRPCLBBalancer: removed
+Version: changed from const to func
+WithBalancerBuilder: removed
+## compatible changes
+NewLBBuilderWithFallbackTimeout: added
+PickFirstBalancerName: added
+WithBalancerName: added
+WithResolverUserOptions: added
+WithWaitForHandshake: added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+ClientConn.ResolveNow: added
+## compatible changes
+DoneInfo.BytesReceived: added
+DoneInfo.BytesSent: added
+
+# google.golang.org/grpc/balancer/base
+## compatible changes
+package added
+
+# google.golang.org/grpc/balancer/roundrobin
+## compatible changes
+Name: added
+
+# google.golang.org/grpc/codes
+## compatible changes
+(*Code).UnmarshalJSON: added
+
+# google.golang.org/grpc/resolver
+## compatible changes
+BuildOption.UserOptions: added
+
+# google.golang.org/grpc/resolver/manual
+## incompatible changes
+Resolver: old is comparable, new is not
+## compatible changes
+(*Resolver).InitialAddrs: added
+
+# google.golang.org/grpc/status
+## compatible changes
+Code: added
+
+# google.golang.org/grpc/transport
+## incompatible changes
+NewClientTransport: changed from func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions, time.Duration) (ClientTransport, error) to func(golang.org/x/net/context.Context, golang.org/x/net/context.Context, TargetInfo, ConnectOptions, func()) (ClientTransport, error)
+
+# summary
+v1.9.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,90 @@
+v1.0.5 → v1.2.0:
+# google.golang.org/grpc
+## compatible changes
+MethodConfig: added
+Peer: added
+ServiceConfig: added
+StatsHandler: added
+UnknownServiceHandler: added
+WithAuthority: added
+WithKeepaliveParams: added
+WithMaxMsgSize: added
+WithServiceConfig: added
+WithStatsHandler: added
+
+# google.golang.org/grpc/examples/helloworld/mock
+## compatible changes
+package added
+
+# google.golang.org/grpc/examples/helloworld/mock/mock_helloworld
+## compatible changes
+package added
+
+# google.golang.org/grpc/interop
+## incompatible changes
+DoCancelAfterBegin: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoCancelAfterFirstResponse: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoClientStreaming: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoCustomMetadata: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoEmptyStream: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoEmptyUnaryCall: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoLargeUnaryCall: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoPingPong: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoServerStreaming: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoStatusCodeAndMessage: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoTimeoutOnSleepingServer: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+## compatible changes
+ClientNewPayload: added
+
+# google.golang.org/grpc/interop/http2
+## compatible changes
+package added
+
+# google.golang.org/grpc/keepalive
+## compatible changes
+package added
+
+# google.golang.org/grpc/reflection/grpc_testing
+## incompatible changes
+(*Extension).GetBaz: removed
+Extension.Baz: removed
+ToBeExtened: removed
+## compatible changes
+(*Extension).GetWhatzit: added
+(*SearchRequest).GetQuery: added
+(*SearchResponse_Result).GetSnippets: added
+(*SearchResponse_Result).GetTitle: added
+(*SearchResponse_Result).GetUrl: added
+AnotherExtension: added
+E_Foo: added
+E_Frob: added
+E_Nitz: added
+Extension.Whatzit: added
+ToBeExtended: added
+
+# google.golang.org/grpc/stats
+## incompatible changes
+HandleConn: removed
+HandleRPC: removed
+On: removed
+RegisterConnHandler: removed
+RegisterConnTagger: removed
+RegisterRPCHandler: removed
+RegisterRPCTagger: removed
+Start: removed
+Stop: removed
+TagConn: removed
+TagRPC: removed
+## compatible changes
+Handler: added
+
+# google.golang.org/grpc/transport
+## compatible changes
+ConnectOptions.Authority: added
+ConnectOptions.KeepaliveParams: added
+ConnectOptions.StatsHandler: added
+ServerConfig.StatsHandler: added
+
+# summary
+v1.2.0 is not a valid semantic version for this release.
+There are incompatible changes.

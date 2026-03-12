@@ -1,0 +1,271 @@
+v1.29.1 → v1.30.0:
+# google.golang.org/grpc
+## incompatible changes
+Address: removed
+Balancer: removed
+BalancerConfig: removed
+BalancerGetOptions: removed
+RoundRobin: removed
+Version: changed from const to func
+WithBalancer: removed
+## compatible changes
+NumStreamWorkers: added
+WithReturnConnectionError: added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+Balancer.HandleResolvedAddrs: removed
+Balancer.HandleSubConnStateChange: removed
+Balancer.ResolverError: added
+Balancer.UpdateClientConnState: added
+Balancer.UpdateSubConnState: added
+ClientConn.UpdateBalancerState: removed
+Picker.Pick: changed from func(context.Context, PickInfo) (SubConn, func(DoneInfo), error) to func(PickInfo) (PickResult, error)
+
+# google.golang.org/grpc/balancer/base
+## incompatible changes
+NewBalancerBuilder: changed from func(string, PickerBuilder) google.golang.org/grpc/balancer.Builder to func(string, PickerBuilder, Config) google.golang.org/grpc/balancer.Builder
+NewBalancerBuilderWithConfig: removed
+NewErrPickerV2: changed from func(error) google.golang.org/grpc/balancer.V2Picker to func(error) google.golang.org/grpc/balancer.Picker
+PickerBuilder.Build: changed from func(map[google.golang.org/grpc/resolver.Address]google.golang.org/grpc/balancer.SubConn) google.golang.org/grpc/balancer.Picker to func(PickerBuildInfo) google.golang.org/grpc/balancer.Picker
+V2PickerBuilder.Build: changed from func(PickerBuildInfo) google.golang.org/grpc/balancer.V2Picker to func(PickerBuildInfo) google.golang.org/grpc/balancer.Picker
+## compatible changes
+NewBalancerBuilderV2: changed from func to var
+NewErrPickerV2: changed from func to var
+
+# google.golang.org/grpc/balancer/grpclb/state
+## compatible changes
+package added
+
+# google.golang.org/grpc/balancer/weightedroundrobin
+## compatible changes
+GetAddrInfo: added
+SetAddrInfo: added
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/binarylog/grpc_binarylog_v1
+## incompatible changes
+(*GrpcLogEntry).XXX_OneofFuncs: removed
+## compatible changes
+(*GrpcLogEntry).XXX_OneofWrappers: added
+
+# google.golang.org/grpc/credentials
+## compatible changes
+ClientHandshakeInfo: added
+ClientHandshakeInfoFromContext: added
+Invalid: added
+
+# google.golang.org/grpc/credentials/local
+## compatible changes
+package added
+
+# google.golang.org/grpc/examples/features/authentication/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/authentication/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/cancellation/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/cancellation/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/compression/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/compression/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/deadline/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/deadline/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/debugging/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/debugging/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/encryption/ALTS/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/encryption/ALTS/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/encryption/TLS/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/encryption/TLS/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/errors/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/errors/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/health/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/health/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/interceptor/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/interceptor/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/keepalive/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/keepalive/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/load_balancing/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/load_balancing/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/metadata/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/metadata/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/multiplex/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/multiplex/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/name_resolving/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/name_resolving/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/profiling/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/profiling/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/proto
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/proto/echo
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/reflection/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/retry/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/retry/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/wait_for_ready
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/xds/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/features/xds/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/helloworld/greeter_client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/helloworld/greeter_server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/helloworld/helloworld
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/helloworld/mock_helloworld
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/route_guide/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/route_guide/mock_routeguide
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/route_guide/routeguide
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/examples/route_guide/server
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/health
+## compatible changes
+Server.UnimplementedHealthServer: added
+
+# google.golang.org/grpc/naming
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/xds
+## compatible changes
+package added
+
+# summary
+v1.30.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

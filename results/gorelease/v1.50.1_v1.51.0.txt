@@ -1,0 +1,34 @@
+v1.50.1 → v1.51.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+SubConn.GetOrBuildProducer: added
+## compatible changes
+(*ConnectivityStateEvaluator).CurrentState: added
+Producer: added
+ProducerBuilder: added
+
+# google.golang.org/grpc/balancer/weightedtarget/weightedaggregator
+## incompatible changes
+(*Aggregator).BuildAndUpdate: removed
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/orca
+## compatible changes
+OOBListener: added
+OOBListenerOptions: added
+RegisterOOBListener: added
+
+# google.golang.org/grpc/xds/googledirectpath
+## errors in release version:
+xds/googledirectpath/googlec2p.go:196:75: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# summary
+v1.51.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

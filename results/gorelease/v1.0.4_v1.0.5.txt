@@ -1,0 +1,43 @@
+v1.0.4 → v1.0.5:
+# google.golang.org/grpc
+## compatible changes
+FailOnNonTempDialError: added
+InTapHandle: added
+
+# google.golang.org/grpc/interop
+## compatible changes
+DoCustomMetadata: added
+DoUnimplementedMethod: added
+DoUnimplementedService: added
+
+# google.golang.org/grpc/interop/grpc_testing
+## compatible changes
+NewUnimplementedServiceClient: added
+RegisterUnimplementedServiceServer: added
+UnimplementedServiceClient: added
+UnimplementedServiceServer: added
+
+# google.golang.org/grpc/stats
+## compatible changes
+package added
+
+# google.golang.org/grpc/stats/grpc_testing
+## compatible changes
+package added
+
+# google.golang.org/grpc/tap
+## compatible changes
+package added
+
+# google.golang.org/grpc/transport
+## incompatible changes
+(*Stream).TraceContext: removed
+NewServerTransport: changed from func(string, net.Conn, uint32, google.golang.org/grpc/credentials.AuthInfo) (ServerTransport, error) to func(string, net.Conn, *ServerConfig) (ServerTransport, error)
+ServerTransport.HandleStreams: changed from func(func(*Stream)) to func(func(*Stream), func(golang.org/x/net/context.Context, string) golang.org/x/net/context.Context)
+## compatible changes
+ConnectOptions.FailOnNonTempDialError: added
+ServerConfig: added
+
+# summary
+v1.0.5 is not a valid semantic version for this release.
+There are incompatible changes.

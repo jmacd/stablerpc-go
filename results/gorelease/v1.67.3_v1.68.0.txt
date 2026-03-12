@@ -1,0 +1,32 @@
+v1.67.3 → v1.68.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/balancer/pickfirst/pickfirstleaf
+## compatible changes
+package added
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:344:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/orca
+## incompatible changes
+Register: changed from func(*google.golang.org/grpc.Server, ServiceOptions) error to func(google.golang.org/grpc.ServiceRegistrar, ServiceOptions) error
+
+# google.golang.org/grpc/reflection/test
+## compatible changes
+package added
+
+# google.golang.org/grpc/stats/opentelemetry
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/stats/opentelemetry/csm
+## incompatible changes
+package removed
+
+# summary
+v1.68.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

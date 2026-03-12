@@ -1,0 +1,41 @@
+v1.41.1 → v1.42.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/attributes
+## incompatible changes
+(*Attributes).WithValues: removed
+New: changed from func(...interface{}) *Attributes to func(interface{}, interface{}) *Attributes
+## compatible changes
+(*Attributes).Equal: added
+(*Attributes).WithValue: added
+
+# google.golang.org/grpc/authz
+## compatible changes
+FileWatcherInterceptor: added
+NewFileWatcher: added
+
+# google.golang.org/grpc/balancer/weightedroundrobin
+## compatible changes
+AddrInfo.Equal: added
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/resolver
+## compatible changes
+(*Address).Equal: added
+Address.BalancerAttributes: added
+AddressMap: added
+NewAddressMap: added
+Target.URL: added
+
+# google.golang.org/grpc/xds/googledirectpath
+## errors in release version:
+xds/googledirectpath/googlec2p.go:162:75: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# summary
+v1.42.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

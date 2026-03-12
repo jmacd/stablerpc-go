@@ -1,0 +1,12 @@
+v1.67.1 → v1.67.2:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:344:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# summary
+v1.67.2 is not a valid semantic version for this release.
+Errors were found in one or more packages.

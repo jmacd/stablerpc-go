@@ -1,0 +1,24 @@
+v1.49.0 → v1.50.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/metadata
+## compatible changes
+ValueFromIncomingContext: added
+
+# google.golang.org/grpc/orca
+## compatible changes
+package added
+
+# google.golang.org/grpc/xds/googledirectpath
+## errors in release version:
+xds/googledirectpath/googlec2p.go:164:75: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# summary
+v1.50.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

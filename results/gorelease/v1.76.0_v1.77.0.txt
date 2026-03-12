@@ -1,0 +1,61 @@
+v1.76.0 → v1.77.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/balancer/pickfirst
+## incompatible changes
+ShuffleAddressListForTesting: removed
+Shuffler: removed
+## compatible changes
+EnableHealthListener: added
+
+# google.golang.org/grpc/balancer/pickfirst/pickfirstleaf
+## incompatible changes
+Name: changed from var to const
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:344:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/experimental/stats
+## incompatible changes
+MetricsRecorder.RecordInt64UpDownCount: added
+## compatible changes
+Int64UpDownCountHandle: added
+MetricTypeIntUpDownCount: added
+RegisterInt64UpDownCount: added
+
+# google.golang.org/grpc/mem
+## incompatible changes
+BufferSlice.Reader: changed from func() Reader to func() *Reader
+Reader: changed from interface{Close() error; Remaining() int; Reset(s BufferSlice); io.Reader; io.ByteReader} to struct{data BufferSlice; len int; bufferIdx int}
+
+# google.golang.org/grpc/orca
+## incompatible changes
+(*Service).StreamCoreMetrics: changed from func(*github.com/cncf/xds/go/xds/service/orca/v3.OrcaLoadReportRequest, github.com/cncf/xds/go/xds/service/orca/v3.OpenRcaService_StreamCoreMetricsServer) error to func(*github.com/cncf/xds/go/xds/service/orca/v3.OrcaLoadReportRequest, github.com/cncf/xds/go/xds/service/orca/v3.OpenRcaService_StreamCoreMetricsServer) error
+
+# google.golang.org/grpc/stats/opentelemetry
+## errors in release version:
+stats/opentelemetry/client_metrics.go:47:105: cannot use grpc.Version (value of type func() string) as string value in argument to otelmetric.WithInstrumentationVersion
+stats/opentelemetry/client_tracing.go:96:102: cannot use grpc.Version (value of type func() string) as string value in argument to trace.WithInstrumentationVersion
+stats/opentelemetry/client_tracing.go:108:102: cannot use grpc.Version (value of type func() string) as string value in argument to trace.WithInstrumentationVersion
+stats/opentelemetry/server_metrics.go:48:105: cannot use grpc.Version (value of type func() string) as string value in argument to otelmetric.WithInstrumentationVersion
+stats/opentelemetry/server_tracing.go:58:102: cannot use grpc.Version (value of type func() string) as string value in argument to trace.WithInstrumentationVersion
+
+# google.golang.org/grpc/xds/bootstrap
+## incompatible changes
+Credentials: removed
+GetCredentials: removed
+RegisterCredentials: removed
+## compatible changes
+CallCredentials: added
+ChannelCredentials: added
+GetCallCredentials: added
+GetChannelCredentials: added
+RegisterCallCredentials: added
+RegisterChannelCredentials: added
+
+# summary
+v1.77.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

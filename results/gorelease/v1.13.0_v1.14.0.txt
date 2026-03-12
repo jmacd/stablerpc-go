@@ -1,0 +1,49 @@
+v1.13.0 → v1.14.0:
+# google.golang.org/grpc
+## incompatible changes
+DialOption: changed from func(*dialOptions) to interface{apply(*dialOptions)}
+Version: changed from const to func
+## compatible changes
+(*ClientConn).Target: added
+EmptyDialOption: added
+MaxHeaderListSize: added
+MaxRetryRPCBufferSize: added
+MaxRetryRPCBufferSizeCallOption: added
+WithDisableRetry: added
+WithMaxHeaderListSize: added
+
+# google.golang.org/grpc/balancer
+## compatible changes
+PickOptions.FullMethodName: added
+
+# google.golang.org/grpc/credentials
+## compatible changes
+ChannelzSecurityInfo: added
+ChannelzSecurityValue: added
+OtherChannelzSecurityValue: added
+TLSChannelzSecurityValue: added
+TLSInfo.GetChannelzSecurityValue: added
+
+# google.golang.org/grpc/grpclb
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/grpclb/grpc_lb_v1/messages
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/grpclb/grpc_lb_v1/service
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/interop
+## compatible changes
+DoSpecialStatusMessage: added
+
+# google.golang.org/grpc/transport
+## incompatible changes
+package removed
+
+# summary
+v1.14.0 is not a valid semantic version for this release.
+There are incompatible changes.

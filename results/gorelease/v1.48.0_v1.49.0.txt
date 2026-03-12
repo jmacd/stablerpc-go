@@ -1,0 +1,25 @@
+v1.48.0 → v1.49.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/balancer/weightedtarget/weightedaggregator
+## compatible changes
+(*Aggregator).PauseStateUpdates: added
+(*Aggregator).ResumeStateUpdates: added
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/xds
+## compatible changes
+NewXDSResolverWithConfigForTesting: added
+
+# google.golang.org/grpc/xds/googledirectpath
+## errors in release version:
+xds/googledirectpath/googlec2p.go:164:75: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# summary
+v1.49.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

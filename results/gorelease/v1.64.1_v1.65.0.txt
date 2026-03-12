@@ -1,0 +1,31 @@
+v1.64.1 → v1.65.0:
+# google.golang.org/grpc
+## incompatible changes
+PickFirstBalancerName: changed from const to var
+Version: changed from const to func
+## compatible changes
+WithMaxCallAttempts: added
+
+# google.golang.org/grpc/balancer/pickfirst
+## compatible changes
+package added
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:344:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/interop/xds
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/interop/xds/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/interop/xds/server
+## incompatible changes
+package removed
+
+# summary
+v1.65.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

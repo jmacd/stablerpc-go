@@ -1,0 +1,97 @@
+v1.2.1 → v1.3.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+## compatible changes
+AddrMetadataGRPCLB: added
+AddressType: added
+Backend: added
+GRPCLB: added
+KeepaliveEnforcementPolicy: added
+KeepaliveParams: added
+NewGRPCLBBalancer: added
+
+# google.golang.org/grpc/grpclb
+## incompatible changes
+AddressType: removed
+Backend: removed
+Balancer: removed
+GRPCLB: removed
+Metadata: removed
+
+# google.golang.org/grpc/grpclb/grpc_lb_v1
+## incompatible changes
+ClientStats.ClientRpcErrors: removed
+ClientStats.DroppedRequests: removed
+ClientStats.TotalRequests: removed
+LoadBalancerClient: removed
+LoadBalancerServer: removed
+LoadBalancer_BalanceLoadClient: removed
+LoadBalancer_BalanceLoadServer: removed
+NewLoadBalancerClient: removed
+RegisterLoadBalancerServer: removed
+Server.DropRequest: removed
+## compatible changes
+(*ClientStats).GetNumCallsFinished: added
+(*ClientStats).GetNumCallsFinishedKnownReceived: added
+(*ClientStats).GetNumCallsFinishedWithClientFailedToSend: added
+(*ClientStats).GetNumCallsFinishedWithDropForLoadBalancing: added
+(*ClientStats).GetNumCallsFinishedWithDropForRateLimiting: added
+(*ClientStats).GetNumCallsStarted: added
+(*ClientStats).GetTimestamp: added
+(*Duration).GetNanos: added
+(*Duration).GetSeconds: added
+(*InitialLoadBalanceRequest).GetName: added
+(*InitialLoadBalanceResponse).GetLoadBalancerDelegate: added
+(*Server).GetDropForLoadBalancing: added
+(*Server).GetDropForRateLimiting: added
+(*Server).GetIpAddress: added
+(*Server).GetLoadBalanceToken: added
+(*Server).GetPort: added
+ClientStats.NumCallsFinished: added
+ClientStats.NumCallsFinishedKnownReceived: added
+ClientStats.NumCallsFinishedWithClientFailedToSend: added
+ClientStats.NumCallsFinishedWithDropForLoadBalancing: added
+ClientStats.NumCallsFinishedWithDropForRateLimiting: added
+ClientStats.NumCallsStarted: added
+ClientStats.Timestamp: added
+Server.DropForLoadBalancing: added
+Server.DropForRateLimiting: added
+Timestamp: added
+
+# google.golang.org/grpc/keepalive
+## compatible changes
+EnforcementPolicy: added
+ServerParameters: added
+
+# google.golang.org/grpc/metadata
+## compatible changes
+FromIncomingContext: added
+FromOutgoingContext: added
+NewIncomingContext: added
+NewOutgoingContext: added
+
+# google.golang.org/grpc/status
+## compatible changes
+package added
+
+# google.golang.org/grpc/transport
+## incompatible changes
+(*Stream).StatusCode: removed
+(*Stream).StatusDesc: removed
+ClientTransport.GetGoAwayReason: added
+ServerTransport.WriteStatus: changed from func(*Stream, google.golang.org/grpc/codes.Code, string) error to func(*Stream, *google.golang.org/grpc/status.Status) error
+## compatible changes
+(*Stream).BytesReceived: added
+(*Stream).BytesSent: added
+(*Stream).Status: added
+GoAwayReason: added
+Invalid: added
+NoReason: added
+ServerConfig.KeepaliveParams: added
+ServerConfig.KeepalivePolicy: added
+TooManyPings: added
+
+# summary
+v1.3.0 is not a valid semantic version for this release.
+There are incompatible changes.

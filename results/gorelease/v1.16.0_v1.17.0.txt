@@ -1,0 +1,44 @@
+v1.16.0 → v1.17.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+## compatible changes
+WithDisableHealthCheck: added
+
+# google.golang.org/grpc/balancer
+## compatible changes
+NewSubConnOptions.HealthCheckEnabled: added
+
+# google.golang.org/grpc/balancer/base
+## compatible changes
+Config: added
+NewBalancerBuilderWithConfig: added
+
+# google.golang.org/grpc/channelz/grpc_channelz_v1
+## incompatible changes
+ChannelzClient.GetServer: added
+ChannelzServer.GetServer: added
+## compatible changes
+(*GetServerSocketsRequest).GetMaxResults: added
+(*GetServersRequest).GetMaxResults: added
+(*GetSocketRequest).GetSummary: added
+(*GetTopChannelsRequest).GetMaxResults: added
+GetServerRequest: added
+GetServerResponse: added
+GetServerSocketsRequest.MaxResults: added
+GetServersRequest.MaxResults: added
+GetSocketRequest.Summary: added
+GetTopChannelsRequest.MaxResults: added
+
+# google.golang.org/grpc/credentials
+## incompatible changes
+TLSInfo.GetChannelzSecurityValue: removed
+## compatible changes
+TLSInfo.GetSecurityValue: added
+
+# diagnostics
+go.mod: go directive is missing
+
+# summary
+v1.17.0 is not a valid semantic version for this release.
+There are incompatible changes.

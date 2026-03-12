@@ -1,0 +1,113 @@
+v1.33.3 → v1.34.0:
+# google.golang.org/grpc
+## incompatible changes
+(*ClientConn).GetMethodConfig: changed from func(string) MethodConfig to func(string) MethodConfig
+MethodConfig: changed from MethodConfig to google.golang.org/grpc/internal/serviceconfig.MethodConfig
+ServiceConfig.Methods: changed from map[string]MethodConfig to map[string]MethodConfig
+Version: changed from const to func
+
+# google.golang.org/grpc/balancer
+## compatible changes
+BuildOptions.CustomUserAgent: added
+
+# google.golang.org/grpc/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+RegisterLoadBalancerServer: changed from func(*google.golang.org/grpc.Server, LoadBalancerServer) to func(google.golang.org/grpc.ServiceRegistrar, LoadBalancerServer)
+
+# google.golang.org/grpc/benchmark/grpc_testing
+## incompatible changes
+RegisterBenchmarkServiceServer: changed from func(*google.golang.org/grpc.Server, BenchmarkServiceServer) to func(google.golang.org/grpc.ServiceRegistrar, BenchmarkServiceServer)
+RegisterWorkerServiceServer: changed from func(*google.golang.org/grpc.Server, WorkerServiceServer) to func(google.golang.org/grpc.ServiceRegistrar, WorkerServiceServer)
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/channelz/grpc_channelz_v1
+## incompatible changes
+RegisterChannelzServer: changed from func(*google.golang.org/grpc.Server, ChannelzServer) to func(google.golang.org/grpc.ServiceRegistrar, ChannelzServer)
+
+# google.golang.org/grpc/credentials
+## incompatible changes
+(*CommonAuthInfo).GetCommonAuthInfo: changed from func() *CommonAuthInfo to func() CommonAuthInfo
+CheckSecurityLevel: changed from func(context.Context, SecurityLevel) error to func(AuthInfo, SecurityLevel) error
+Invalid: removed
+## compatible changes
+CommonAuthInfo.GetCommonAuthInfo: added
+InvalidSecurityLevel: added
+
+# google.golang.org/grpc/credentials/insecure
+## compatible changes
+package added
+
+# google.golang.org/grpc/credentials/local
+## incompatible changes
+Info: removed
+
+# google.golang.org/grpc/credentials/tls/certprovider
+## incompatible changes
+Builder.Build: removed
+Builder.ParseConfig: changed from func(interface{}) (StableConfig, error) to func(interface{}) (*BuildableConfig, error)
+Options: removed
+StableConfig: removed
+## compatible changes
+BuildOptions: added
+BuildableConfig: added
+NewBuildableConfig: added
+ParseConfig: added
+
+# google.golang.org/grpc/credentials/tls/certprovider/pemfile
+## compatible changes
+package added
+
+# google.golang.org/grpc/credentials/xds
+## compatible changes
+(*HandshakeInfo).UseFallbackCreds: added
+
+# google.golang.org/grpc/health/grpc_health_v1
+## incompatible changes
+RegisterHealthServer: changed from func(*google.golang.org/grpc.Server, HealthServer) to func(google.golang.org/grpc.ServiceRegistrar, HealthServer)
+
+# google.golang.org/grpc/interop/grpc_testing
+## incompatible changes
+RegisterLoadBalancerStatsServiceServer: changed from func(*google.golang.org/grpc.Server, LoadBalancerStatsServiceServer) to func(google.golang.org/grpc.ServiceRegistrar, LoadBalancerStatsServiceServer)
+RegisterTestServiceServer: changed from func(*google.golang.org/grpc.Server, TestServiceServer) to func(google.golang.org/grpc.ServiceRegistrar, TestServiceServer)
+RegisterUnimplementedServiceServer: changed from func(*google.golang.org/grpc.Server, UnimplementedServiceServer) to func(google.golang.org/grpc.ServiceRegistrar, UnimplementedServiceServer)
+
+# google.golang.org/grpc/profiling/proto
+## incompatible changes
+RegisterProfilingServer: changed from func(*google.golang.org/grpc.Server, ProfilingServer) to func(google.golang.org/grpc.ServiceRegistrar, ProfilingServer)
+
+# google.golang.org/grpc/reflection/grpc_reflection_v1alpha
+## incompatible changes
+RegisterServerReflectionServer: changed from func(*google.golang.org/grpc.Server, ServerReflectionServer) to func(google.golang.org/grpc.ServiceRegistrar, ServerReflectionServer)
+
+# google.golang.org/grpc/reflection/grpc_testing
+## incompatible changes
+RegisterSearchServiceServer: changed from func(*google.golang.org/grpc.Server, SearchServiceServer) to func(google.golang.org/grpc.ServiceRegistrar, SearchServiceServer)
+
+# google.golang.org/grpc/resolver/manual
+## incompatible changes
+GenerateAndRegisterManualResolver: removed
+
+# google.golang.org/grpc/stats/grpc_testing
+## incompatible changes
+RegisterTestServiceServer: changed from func(*google.golang.org/grpc.Server, TestServiceServer) to func(google.golang.org/grpc.ServiceRegistrar, TestServiceServer)
+
+# google.golang.org/grpc/stress/grpc_testing
+## incompatible changes
+RegisterMetricsServiceServer: changed from func(*google.golang.org/grpc.Server, MetricsServiceServer) to func(google.golang.org/grpc.ServiceRegistrar, MetricsServiceServer)
+
+# google.golang.org/grpc/test/grpc_testing
+## incompatible changes
+RegisterTestServiceServer: changed from func(*google.golang.org/grpc.Server, TestServiceServer) to func(google.golang.org/grpc.ServiceRegistrar, TestServiceServer)
+
+# google.golang.org/grpc/xds
+## compatible changes
+GRPCServer: added
+NewGRPCServer: added
+ServeOptions: added
+
+# summary
+v1.34.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

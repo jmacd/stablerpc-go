@@ -1,0 +1,46 @@
+v1.9.2 → v1.10.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+WithResolverUserOptions: removed
+## compatible changes
+CallContentSubtype: added
+CallCustomCodec: added
+
+# google.golang.org/grpc/encoding
+## compatible changes
+Codec: added
+GetCodec: added
+RegisterCodec: added
+
+# google.golang.org/grpc/encoding/gzip
+## compatible changes
+Name: added
+
+# google.golang.org/grpc/encoding/proto
+## compatible changes
+package added
+
+# google.golang.org/grpc/metadata
+## compatible changes
+AppendToOutgoingContext: added
+FromOutgoingContextRaw: added
+
+# google.golang.org/grpc/resolver
+## incompatible changes
+BuildOption.UserOptions: removed
+
+# google.golang.org/grpc/status
+## compatible changes
+Convert: added
+
+# google.golang.org/grpc/transport
+## incompatible changes
+NewServerHandlerTransport: changed from func(net/http.ResponseWriter, *net/http.Request) (ServerTransport, error) to func(net/http.ResponseWriter, *net/http.Request, google.golang.org/grpc/stats.Handler) (ServerTransport, error)
+## compatible changes
+(*Stream).ContentSubtype: added
+CallHdr.ContentSubtype: added
+
+# summary
+v1.10.0 is not a valid semantic version for this release.
+There are incompatible changes.

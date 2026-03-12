@@ -1,0 +1,47 @@
+v1.4.2 → v1.5.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+## compatible changes
+SupportPackageIsVersion3: added
+
+# google.golang.org/grpc/benchmark
+## compatible changes
+ServerInfo.Network: added
+
+# google.golang.org/grpc/benchmark/latency
+## compatible changes
+package added
+
+# google.golang.org/grpc/benchmark/stats
+## compatible changes
+(*Histogram).PrintWithUnit: added
+
+# google.golang.org/grpc/grpclog
+## compatible changes
+Error: added
+Errorf: added
+Errorln: added
+Info: added
+Infof: added
+Infoln: added
+LoggerV2: added
+NewLoggerV2: added
+NewLoggerV2WithVerbosity: added
+SetLoggerV2: added
+V: added
+Warning: added
+Warningf: added
+Warningln: added
+
+# google.golang.org/grpc/reflection/grpc_testingv3
+## compatible changes
+package added
+
+# google.golang.org/grpc/test/bufconn
+## compatible changes
+package added
+
+# summary
+v1.5.0 is not a valid semantic version for this release.
+There are incompatible changes.

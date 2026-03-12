@@ -1,0 +1,84 @@
+v1.6.0 → v1.7.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+## compatible changes
+ReadBufferSize: added
+WithBalancerBuilder: added
+WithReadBufferSize: added
+WithWriteBufferSize: added
+WriteBufferSize: added
+
+# google.golang.org/grpc/balancer
+## compatible changes
+package added
+
+# google.golang.org/grpc/balancer/roundrobin
+## compatible changes
+package added
+
+# google.golang.org/grpc/benchmark
+## incompatible changes
+Features: removed
+
+# google.golang.org/grpc/benchmark/benchresult
+## compatible changes
+package added
+
+# google.golang.org/grpc/benchmark/latency
+## compatible changes
+LAN: added
+Local: added
+Longhaul: added
+WAN: added
+
+# google.golang.org/grpc/benchmark/primitives
+## compatible changes
+package added
+
+# google.golang.org/grpc/benchmark/stats
+## compatible changes
+(*Stats).BenchString: added
+(*Stats).GetBenchmarkResults: added
+(*Stats).SetBenchmarkResult: added
+(*Stats).SortLatency: added
+BenchResults: added
+Features: added
+PartialPrintString: added
+
+# google.golang.org/grpc/resolver
+## compatible changes
+package added
+
+# google.golang.org/grpc/resolver/dns
+## compatible changes
+package added
+
+# google.golang.org/grpc/resolver/manual
+## compatible changes
+package added
+
+# google.golang.org/grpc/resolver/passthrough
+## compatible changes
+package added
+
+# google.golang.org/grpc/stats
+## incompatible changes
+OutHeader.WireLength: removed
+
+# google.golang.org/grpc/test/leakcheck
+## compatible changes
+package added
+
+# google.golang.org/grpc/transport
+## incompatible changes
+NewClientTransport: changed from func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions) (ClientTransport, error) to func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions, time.Duration) (ClientTransport, error)
+## compatible changes
+ConnectOptions.ReadBufferSize: added
+ConnectOptions.WriteBufferSize: added
+ServerConfig.ReadBufferSize: added
+ServerConfig.WriteBufferSize: added
+
+# summary
+v1.7.0 is not a valid semantic version for this release.
+There are incompatible changes.

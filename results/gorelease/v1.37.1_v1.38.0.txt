@@ -1,0 +1,41 @@
+v1.37.1 → v1.38.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+## compatible changes
+ForceServerCodec: added
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/credentials/tls/certprovider/meshca
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/reflection
+## incompatible changes
+Register: changed from func(*google.golang.org/grpc.Server) to func(GRPCServer)
+## compatible changes
+GRPCServer: added
+
+# google.golang.org/grpc/resolver
+## incompatible changes
+ClientConn.UpdateState: changed from func(State) to func(State) error
+
+# google.golang.org/grpc/xds
+## compatible changes
+ServingMode: added
+ServingModeCallback: added
+ServingModeCallbackFunc: added
+ServingModeChangeArgs: added
+ServingModeNotServing: added
+ServingModeServing: added
+
+# google.golang.org/grpc/xds/googledirectpath
+## errors in release version:
+xds/googledirectpath/googlec2p.go:163:75: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# summary
+v1.38.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

@@ -1,0 +1,11 @@
+v1.18.0 → v1.18.1:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# diagnostics
+go.mod: go directive is missing
+
+# summary
+v1.18.1 is not a valid semantic version for this release.
+There are incompatible changes.

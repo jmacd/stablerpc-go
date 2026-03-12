@@ -1,0 +1,12 @@
+v1.7.4 → v1.7.5:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/grpclb/grpc_lb_v1
+## compatible changes
+package added
+
+# summary
+v1.7.5 is not a valid semantic version for this release.
+There are incompatible changes.

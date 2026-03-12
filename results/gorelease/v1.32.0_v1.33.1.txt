@@ -1,0 +1,194 @@
+v1.32.0 → v1.33.1:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+LoadBalancerService: removed
+NewLoadBalancerService: removed
+RegisterLoadBalancerService: removed
+UnstableLoadBalancerService: removed
+## compatible changes
+UnimplementedLoadBalancerServer.BalanceLoad: added
+UnsafeLoadBalancerServer: added
+
+# google.golang.org/grpc/benchmark/grpc_testing
+## incompatible changes
+BenchmarkServiceService: removed
+NewBenchmarkServiceService: removed
+NewWorkerServiceService: removed
+RegisterBenchmarkServiceService: removed
+RegisterWorkerServiceService: removed
+UnstableBenchmarkServiceService: removed
+UnstableWorkerServiceService: removed
+WorkerServiceService: removed
+## compatible changes
+BenchmarkServiceServer: added
+RegisterBenchmarkServiceServer: added
+RegisterWorkerServiceServer: added
+UnimplementedBenchmarkServiceServer: added
+UnimplementedWorkerServiceServer: added
+UnsafeBenchmarkServiceServer: added
+UnsafeWorkerServiceServer: added
+WorkerServiceServer: added
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/binarylog
+## compatible changes
+package added
+
+# google.golang.org/grpc/channelz/grpc_channelz_v1
+## incompatible changes
+ChannelzService: removed
+NewChannelzService: removed
+RegisterChannelzService: removed
+UnstableChannelzService: removed
+## compatible changes
+UnimplementedChannelzServer.GetChannel: added
+UnimplementedChannelzServer.GetServer: added
+UnimplementedChannelzServer.GetServerSockets: added
+UnimplementedChannelzServer.GetServers: added
+UnimplementedChannelzServer.GetSocket: added
+UnimplementedChannelzServer.GetSubchannel: added
+UnimplementedChannelzServer.GetTopChannels: added
+UnsafeChannelzServer: added
+
+# google.golang.org/grpc/connectivity
+## incompatible changes
+Reporter: removed
+
+# google.golang.org/grpc/credentials/sts
+## compatible changes
+Options.String: added
+
+# google.golang.org/grpc/credentials/tls/certprovider/meshca
+## compatible changes
+package added
+
+# google.golang.org/grpc/credentials/xds
+## compatible changes
+package added
+
+# google.golang.org/grpc/health/grpc_health_v1
+## incompatible changes
+HealthService: removed
+NewHealthService: removed
+RegisterHealthService: removed
+UnstableHealthService: removed
+## compatible changes
+UnimplementedHealthServer.Check: added
+UnimplementedHealthServer.Watch: added
+UnsafeHealthServer: added
+
+# google.golang.org/grpc/interop
+## incompatible changes
+NewTestServer: changed from func() *google.golang.org/grpc/interop/grpc_testing.TestServiceService to func() google.golang.org/grpc/interop/grpc_testing.TestServiceServer
+
+# google.golang.org/grpc/interop/grpc_testing
+## incompatible changes
+LoadBalancerStatsServiceService: removed
+NewLoadBalancerStatsServiceService: removed
+NewTestServiceService: removed
+NewUnimplementedServiceService: removed
+RegisterLoadBalancerStatsServiceService: removed
+RegisterTestServiceService: removed
+RegisterUnimplementedServiceService: removed
+TestServiceService: removed
+UnimplementedServiceService: removed
+UnstableLoadBalancerStatsServiceService: removed
+UnstableTestServiceService: removed
+UnstableUnimplementedServiceService: removed
+## compatible changes
+LoadBalancerStatsServiceServer: added
+RegisterLoadBalancerStatsServiceServer: added
+RegisterTestServiceServer: added
+RegisterUnimplementedServiceServer: added
+TestServiceServer: added
+UnimplementedLoadBalancerStatsServiceServer: added
+UnimplementedServiceServer: added
+UnimplementedTestServiceServer: added
+UnimplementedUnimplementedServiceServer: added
+UnsafeLoadBalancerStatsServiceServer: added
+UnsafeTestServiceServer: added
+UnsafeUnimplementedServiceServer: added
+
+# google.golang.org/grpc/profiling/proto
+## incompatible changes
+NewProfilingService: removed
+ProfilingService: removed
+RegisterProfilingService: removed
+UnstableProfilingService: removed
+## compatible changes
+UnimplementedProfilingServer.Enable: added
+UnimplementedProfilingServer.GetStreamStats: added
+UnsafeProfilingServer: added
+
+# google.golang.org/grpc/reflection/grpc_reflection_v1alpha
+## incompatible changes
+NewServerReflectionService: removed
+RegisterServerReflectionService: removed
+ServerReflectionService: removed
+UnstableServerReflectionService: removed
+## compatible changes
+UnimplementedServerReflectionServer.ServerReflectionInfo: added
+UnsafeServerReflectionServer: added
+
+# google.golang.org/grpc/reflection/grpc_testing
+## incompatible changes
+NewSearchServiceService: removed
+RegisterSearchServiceService: removed
+SearchServiceService: removed
+UnstableSearchServiceService: removed
+## compatible changes
+RegisterSearchServiceServer: added
+SearchServiceServer: added
+UnimplementedSearchServiceServer: added
+UnsafeSearchServiceServer: added
+
+# google.golang.org/grpc/stats/grpc_testing
+## incompatible changes
+NewTestServiceService: removed
+RegisterTestServiceService: removed
+TestServiceService: removed
+UnstableTestServiceService: removed
+## compatible changes
+RegisterTestServiceServer: added
+TestServiceServer: added
+UnimplementedTestServiceServer: added
+UnsafeTestServiceServer: added
+
+# google.golang.org/grpc/stress/grpc_testing
+## incompatible changes
+MetricsServiceService: removed
+NewMetricsServiceService: removed
+RegisterMetricsServiceService: removed
+UnstableMetricsServiceService: removed
+## compatible changes
+MetricsServiceServer: added
+RegisterMetricsServiceServer: added
+UnimplementedMetricsServiceServer: added
+UnsafeMetricsServiceServer: added
+
+# google.golang.org/grpc/test/go_vet
+## compatible changes
+package added
+
+# google.golang.org/grpc/test/grpc_testing
+## incompatible changes
+NewTestServiceService: removed
+RegisterTestServiceService: removed
+TestServiceService: removed
+UnstableTestServiceService: removed
+## compatible changes
+RegisterTestServiceServer: added
+TestServiceServer: added
+UnimplementedTestServiceServer: added
+UnsafeTestServiceServer: added
+
+# summary
+v1.33.1 is not a valid semantic version for this release.
+Errors were found in one or more packages.

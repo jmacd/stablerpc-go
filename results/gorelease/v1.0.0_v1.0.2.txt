@@ -1,0 +1,66 @@
+v1.0.0 → v1.0.2:
+# google.golang.org/grpc
+## incompatible changes
+(*Server).GetServiceInfo: changed from func() map[string]*ServiceInfo to func() map[string]ServiceInfo
+Balancer.Start: changed from func(string) error to func(string, BalancerConfig) error
+## compatible changes
+(*Server).GracefulStop: added
+BalancerConfig: added
+DialContext: added
+MaxMsgSize: added
+StreamClientInterceptor: added
+Streamer: added
+UnaryClientInterceptor: added
+UnaryInvoker: added
+WithStreamInterceptor: added
+WithUnaryInterceptor: added
+
+# google.golang.org/grpc/credentials
+## incompatible changes
+TransportCredentials.ClientHandshake: changed from func(string, net.Conn, time.Duration) (net.Conn, AuthInfo, error) to func(golang.org/x/net/context.Context, string, net.Conn) (net.Conn, AuthInfo, error)
+TransportCredentials.Clone: added
+TransportCredentials.OverrideServerName: added
+## compatible changes
+ErrConnDispatched: added
+ProtocolInfo.ServerName: added
+
+# google.golang.org/grpc/grpclb
+## compatible changes
+package added
+
+# google.golang.org/grpc/grpclb/grpc_lb_v1
+## compatible changes
+package added
+
+# google.golang.org/grpc/health
+## incompatible changes
+HealthServer: removed
+NewHealthServer: removed
+## compatible changes
+NewServer: added
+Server: added
+
+# google.golang.org/grpc/metadata
+## compatible changes
+Join: added
+
+# google.golang.org/grpc/transport
+## incompatible changes
+ClientTransport.GoAway: added
+ConnectOptions.Dialer: changed from func(string, time.Duration) (net.Conn, error) to func(golang.org/x/net/context.Context, string) (net.Conn, error)
+ConnectOptions.Timeout: removed
+ConnectionErrorf: removed
+ErrIllegalTrailerSet: removed
+NewClientTransport: changed from func(string, *ConnectOptions) (ClientTransport, error) to func(golang.org/x/net/context.Context, string, ConnectOptions) (ClientTransport, error)
+ServerTransport.Drain: added
+StreamErrorf: removed
+## compatible changes
+(*Stream).Done: added
+(*Stream).GoAway: added
+ConnectionError.Origin: added
+ConnectionError.Temporary: added
+ErrStreamDrain: added
+
+# summary
+v1.0.2 is not a valid semantic version for this release.
+There are incompatible changes.

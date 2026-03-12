@@ -1,0 +1,31 @@
+v1.45.0 → v1.46.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+WithBalancerName: removed
+WithChannelzParentID: changed from func(int64) DialOption to func(*google.golang.org/grpc/channelz.Identifier) DialOption
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+BuildOptions.ChannelzParentID: changed from int64 to *google.golang.org/grpc/channelz.Identifier
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/channelz
+## compatible changes
+package added
+
+# google.golang.org/grpc/resolver
+## compatible changes
+Address.Equal: added
+Address.String: added
+
+# google.golang.org/grpc/xds/googledirectpath
+## errors in release version:
+xds/googledirectpath/googlec2p.go:164:75: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# summary
+v1.46.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

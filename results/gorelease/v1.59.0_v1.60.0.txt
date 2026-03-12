@@ -1,0 +1,57 @@
+v1.59.0 → v1.60.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+WithServiceConfig: removed
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:344:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/experimental
+## compatible changes
+package added
+
+# google.golang.org/grpc/interop/stress/client
+## compatible changes
+package added
+
+# google.golang.org/grpc/interop/stress/grpc_testing
+## compatible changes
+package added
+
+# google.golang.org/grpc/interop/stress/metrics_client
+## compatible changes
+package added
+
+# google.golang.org/grpc/peer
+## compatible changes
+Peer.LocalAddr: added
+
+# google.golang.org/grpc/resolver
+## incompatible changes
+ClientConn.NewServiceConfig: removed
+## compatible changes
+EndpointMap: added
+NewEndpointMap: added
+Target.String: added
+
+# google.golang.org/grpc/stress/client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/stress/grpc_testing
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/stress/metrics_client
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/xds/googledirectpath
+## errors in release version:
+xds/googledirectpath/googlec2p.go:184:75: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# summary
+v1.60.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

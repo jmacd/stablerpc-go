@@ -1,0 +1,38 @@
+v1.52.3 → v1.53.0:
+# google.golang.org/grpc
+## incompatible changes
+Version: changed from const to func
+
+# google.golang.org/grpc/balancer
+## compatible changes
+PickResult.Metatada: added
+
+# google.golang.org/grpc/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:325:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# google.golang.org/grpc/interop/xds_federation
+## compatible changes
+package added
+
+# google.golang.org/grpc/resolver
+## incompatible changes
+Target.Endpoint: removed
+## compatible changes
+Target.Endpoint: added
+
+# google.golang.org/grpc/xds
+## incompatible changes
+GRPCServer: old is comparable, new is not
+
+# google.golang.org/grpc/xds/csds
+## incompatible changes
+ClientStatusDiscoveryServer: old is comparable, new is not
+
+# google.golang.org/grpc/xds/googledirectpath
+## errors in release version:
+xds/googledirectpath/googlec2p.go:196:75: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# summary
+v1.53.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.
