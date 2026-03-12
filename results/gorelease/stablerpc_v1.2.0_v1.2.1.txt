@@ -1,0 +1,12 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+Version: added
+
+# github.com/jmacd/stablerpc-go/transport
+## compatible changes
+(*Stream).GoString: added
+
+# summary
+v1.2.1 is not a valid semantic version for this release.
+There are compatible changes, but the minor version is not incremented
+over the base version (v1.2.0).

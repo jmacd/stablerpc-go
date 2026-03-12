@@ -1,0 +1,22 @@
+# github.com/jmacd/stablerpc-go
+## errors in base version:
+clientconn.go:489:8: undefined: ServiceConfig
+clientconn.go:85:21: undefined: ServiceConfig
+clientconn.go:157:33: undefined: ServiceConfig
+
+## incompatible changes
+WithServiceConfig: changed from func(<-chan invalid type) DialOption to func(<-chan ServiceConfig) DialOption
+## compatible changes
+(*ClientConn).GetState: added
+(*ClientConn).WaitForStateChange: added
+NewServiceConfig: added
+ServiceConfig: added
+
+# github.com/jmacd/stablerpc-go/connectivity
+## compatible changes
+package added
+
+# summary
+v1.5.2 is not a valid semantic version for this release.
+There are compatible changes, but the minor version is not incremented
+over the base version (v1.5.1).

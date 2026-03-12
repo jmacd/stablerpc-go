@@ -51,8 +51,28 @@ ls "$PROXY_DIR"/*.info | sed 's|.*/||;s|\.info||' | sort -V > "$PROXY_DIR/list"
 # Step 2: Extract grpc-go at next_tag
 echo "[2/6] Extracting grpc-go $NEXT_TAG..."
 cd "$STABLERPC"
+
 git rm -rf . --quiet 2>/dev/null || true
 git -C "$GRPC" archive "$NEXT_TAG" | tar -x
+
+# Apply accumulated compat files from patches/ directory.
+# Each patches/vX.Y.Z/ directory contains files introduced at that version;
+# all patches at or before NEXT_TAG are applied, in version order.
+PATCHES_DIR="$BASE/patches"
+if [ -d "$PATCHES_DIR" ]; then
+  for patch_ver_dir in $(ls -d "$PATCHES_DIR"/v* 2>/dev/null | sort -V); do
+    [ -d "$patch_ver_dir" ] || continue
+    patch_ver=$(basename "$patch_ver_dir")
+    # Apply if patch version <= NEXT_TAG (using sort -V for semver comparison)
+    if printf '%s\n%s\n' "$patch_ver" "$NEXT_TAG" | sort -V | head -1 | grep -qx "$patch_ver"; then
+      for f in "$patch_ver_dir"/*.go; do
+        [ -f "$f" ] || continue
+        cp "$f" .
+        echo "  Applied patch: $patch_ver/$(basename $f)"
+      done
+    fi
+  done
+fi
 
 # Rewrite imports
 find . -name '*.go' -exec sed -i "s|google\.golang\.org/grpc|$MODULE_PATH|g" {} +
@@ -146,6 +166,121 @@ if grep -q '^const Version = ' rpc_util.go 2>/dev/null; then
   sed -i 's|^const grpcUA = "grpc-go/" + Version|var grpcUA = "grpc-go/" + Version()|' rpc_util.go
   echo "  Converted Version const to func ($VERSION_VAL)"
 fi
+# Fix D2: grpcUA in clientconn.go (local var using Version)
+if grep -q '"grpc-go/" + Version' clientconn.go 2>/dev/null; then
+  sed -i 's|"grpc-go/" + Version|"grpc-go/" + Version()|' clientconn.go
+  echo "  Fixed grpcUA in clientconn.go"
+fi
+
+# Fix E: ServiceConfig struct → sealed interface
+# The interface definition is in patches/vX.Y.Z/serviceconfig_compat.go.
+# Here we remove the struct and rewrite field accesses to method calls.
+if [ -f serviceconfig_compat.go ]; then
+  echo "  Applying ServiceConfig interface conversion..."
+
+  # E1: Remove ServiceConfig struct definition from source.
+  # It could be in rpc_util.go (v1.3.0-v1.7.5) or service_config.go (v1.8.0+).
+  for src in rpc_util.go service_config.go; do
+    if [ -f "$src" ] && grep -q 'type ServiceConfig struct' "$src"; then
+      python3 -c "
+import re
+with open('$src', 'r') as f:
+    content = f.read()
+# Remove the struct definition and its comment block
+pattern = r'(?:// ServiceConfig .*?\n(?://.*?\n)*)type ServiceConfig struct \{[^}]*\}\n'
+content = re.sub(pattern, '// ServiceConfig is defined in serviceconfig_compat.go.\n', content)
+with open('$src', 'w') as f:
+    f.write(content)
+"
+      echo "    Removed ServiceConfig struct from $src"
+    fi
+  done
+
+  # E2: Rewrite cc.sc.Methods[...] → cc.sc.Methods()[...]
+  # This pattern appears in clientconn.go at every version.
+  for src in clientconn.go; do
+    if [ -f "$src" ]; then
+      sed -i 's/cc\.sc\.Methods\[/cc.sc.Methods()[/g' "$src"
+    fi
+  done
+
+  # E3: Rewrite LB access patterns.
+  # v1.3.0-v1.6.0: cc.sc.LB (Balancer type)
+  if grep -q 'cc\.sc\.LB' clientconn.go 2>/dev/null; then
+    # Pattern: if cc.dopts.balancer == nil && cc.sc.LB != nil { cc.dopts.balancer = cc.sc.LB }
+    python3 -c "
+import re
+with open('clientconn.go', 'r') as f:
+    content = f.read()
+# Replace the LB nil check + assignment block
+content = re.sub(
+    r'if cc\.dopts\.balancer == nil && cc\.sc\.LB != nil \{\s*\n\s*cc\.dopts\.balancer = cc\.sc\.LB\s*\n\s*\}',
+    'if impl, ok := cc.sc.(*serviceConfigImpl); ok && cc.dopts.balancer == nil && impl.lbBalancer != nil {\n\t\t\tcc.dopts.balancer = impl.lbBalancer\n\t\t\t}',
+    content
+)
+with open('clientconn.go', 'w') as f:
+    f.write(content)
+"
+    echo "    Rewrote cc.sc.LB access (Balancer)"
+  fi
+
+  # v1.8.0+: sc.LB (*string type) in clientconn.go
+  if grep -q 'sc\.LB != nil' clientconn.go 2>/dev/null; then
+    python3 -c "
+import re
+with open('clientconn.go', 'r') as f:
+    content = f.read()
+content = re.sub(
+    r'if sc\.LB != nil \{\s*\n\s*cc\.switchBalancer\(\*sc\.LB\)\s*\n\s*\}',
+    'if sc.LBPolicy() != nil {\n\t\tcc.switchBalancer(*sc.LBPolicy())\n\t}',
+    content
+)
+with open('clientconn.go', 'w') as f:
+    f.write(content)
+"
+    echo "    Rewrote sc.LB access (*string)"
+  fi
+
+  # E4: Rewrite parseServiceConfig to use concrete type internally.
+  if grep -q 'func parseServiceConfig' service_config.go 2>/dev/null; then
+    python3 -c "
+import re
+with open('service_config.go', 'r') as f:
+    content = f.read()
+
+# Replace 'return ServiceConfig{}, err' with 'return emptyServiceConfig, err'
+content = content.replace('return ServiceConfig{}, err', 'return emptyServiceConfig, err')
+
+# Replace 'sc := ServiceConfig{' with concrete type constructor
+# Handle both old (LB: x, Methods: y) and new patterns
+content = re.sub(
+    r'sc := ServiceConfig\{\s*\n\s*LB:\s*(.*?),\s*\n\s*Methods:\s*(.*?),\s*\n\s*\}',
+    r'sc := &serviceConfigImpl{\n\t\tlbPolicy: \1,\n\t\tmethods: \2,\n\t}',
+    content
+)
+# Simpler case without LB field
+content = re.sub(
+    r'sc := ServiceConfig\{\s*\n\s*Methods:\s*(.*?),\s*\n\s*\}',
+    r'sc := \&serviceConfigImpl{\n\t\tmethods: \1,\n\t}',
+    content
+)
+
+# Change return type from ServiceConfig to the interface
+content = content.replace(
+    'func parseServiceConfig(js string) (ServiceConfig, error)',
+    'func parseServiceConfig(js string) (ServiceConfig, error)'
+)
+
+with open('service_config.go', 'w') as f:
+    f.write(content)
+"
+    echo "    Rewrote parseServiceConfig"
+  fi
+
+  # E5: Rewrite zero-value ServiceConfig in declarations.
+  # cc.sc is declared as ServiceConfig (interface) — needs no init, zero value is nil.
+  # But if there's 'sc    ServiceConfig' in a struct, that's fine as an interface field.
+fi
 
 # Step 4: Build
 echo "[4/6] Building..."
@@ -166,6 +301,7 @@ git tag "$NEXT_TAG"
 # Step 6: Run gorelease
 echo "[6/6] Running gorelease $PREV_TAG → $NEXT_TAG..."
 GOPATH=$(go env GOPATH)
+go clean -cache 2>/dev/null
 rm -rf "$GOPATH/pkg/mod/cache/download/$MODULE_PATH"
 chmod -R u+w "$GOPATH/pkg/mod/$(echo $MODULE_PATH | sed 's|/|/|')@$PREV_TAG" 2>/dev/null || true
 rm -rf "$GOPATH/pkg/mod/$MODULE_PATH@$PREV_TAG" 2>/dev/null || true
@@ -177,7 +313,8 @@ echo "$RESULT"
 echo "$RESULT" > "$RESULTS/stablerpc_${PREV_TAG}_${NEXT_TAG}.txt"
 
 # Check for root package incompatible changes
-ROOT_INCOMPAT=$(echo "$RESULT" | sed -n "/^# $MODULE_PATH$/,/^# $MODULE_PATH\//{ /^## incompatible/,/^## compatible\|^$/p }" | grep -v '^##' | grep -v '^$' || true)
+ESCAPED_PATH=$(echo "$MODULE_PATH" | sed 's/[.\/]/\\&/g')
+ROOT_INCOMPAT=$(echo "$RESULT" | sed -n "/^# ${ESCAPED_PATH}$/,/^# ${ESCAPED_PATH}\//{ /^## incompatible/,/^## compatible\|^$/p }" | grep -v '^##' | grep -v '^$' || true)
 if [ -n "$ROOT_INCOMPAT" ]; then
   echo ""
   echo "⚠️  ROOT PACKAGE INCOMPATIBLE CHANGES:"

@@ -1,6 +1,7 @@
 # github.com/jmacd/stablerpc-go
 ## compatible changes
 MethodConfig: added
+NewServiceConfig: added
 Peer: added
 ServiceConfig: added
 StatsHandler: added

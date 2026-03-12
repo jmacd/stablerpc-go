@@ -1,0 +1,52 @@
+# github.com/jmacd/stablerpc-go
+## errors in base version:
+clientconn.go:503:8: undefined: ServiceConfig
+clientconn.go:100:21: undefined: ServiceConfig
+clientconn.go:172:33: undefined: ServiceConfig
+
+## incompatible changes
+WithServiceConfig: changed from func(<-chan invalid type) DialOption to func(<-chan ServiceConfig) DialOption
+## compatible changes
+NewServiceConfig: added
+ServiceConfig: added
+
+# github.com/jmacd/stablerpc-go/benchmark
+## compatible changes
+ServerInfo.Network: added
+
+# github.com/jmacd/stablerpc-go/benchmark/latency
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/stats
+## compatible changes
+(*Histogram).PrintWithUnit: added
+
+# github.com/jmacd/stablerpc-go/grpclog
+## compatible changes
+Error: added
+Errorf: added
+Errorln: added
+Info: added
+Infof: added
+Infoln: added
+LoggerV2: added
+NewLoggerV2: added
+NewLoggerV2WithVerbosity: added
+SetLoggerV2: added
+V: added
+Warning: added
+Warningf: added
+Warningln: added
+
+# github.com/jmacd/stablerpc-go/reflection/grpc_testingv3
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/test/bufconn
+## compatible changes
+package added
+
+# summary
+v1.5.0 is a valid semantic version for this release.
+Errors were found in the base version. Some API changes may be omitted.
