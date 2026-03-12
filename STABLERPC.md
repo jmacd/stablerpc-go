@@ -224,6 +224,39 @@ API (callers change `grpc.Version` to `stablerpc.Version()`), eliminates
 the `gorelease` noise permanently, and is semantically correct — a
 version should be queried, not compiled in.
 
+#### 5. The protoc plugin
+
+grpc-go's code generator, `protoc-gen-go-grpc`, emits Go source files
+that hard-code `import "google.golang.org/grpc"` (and sub-packages like
+`codes`, `status`, `metadata`). stablerpc-go uses different import
+paths (`stablerpc.io/grpc`), so the upstream plugin generates code that
+won't compile against stablerpc-go modules.
+
+This is the same migration cost that Connect imposes:
+`protoc-gen-connect-go` generates code importing `connectrpc.com/connect`
+instead of `google.golang.org/grpc`. Any project that changes grpc-go's
+module path — whether by rewriting the API (Connect) or repackaging it
+(stablerpc-go) — inherits this problem.
+
+**Decision:** stablerpc-go ships a forked protoc plugin,
+`protoc-gen-stablerpc-go`, that generates identical service stubs but
+with `stablerpc.io/grpc` import paths. The plugin is maintained as a
+separate module (`stablerpc.io/grpc/cmd/protoc-gen-stablerpc-go`, v0.x)
+and is included in the release verification pipeline (see §8).
+
+This brings `google.golang.org/protobuf` — the protobuf runtime that
+both plugins depend on — into the project's dependency and compatibility
+surface. Changes in the protobuf runtime or in `protoc-gen-go-grpc`'s
+code generation templates may require corresponding updates to
+`protoc-gen-stablerpc-go`. If those changes are incompatible with the
+stable core's v1.x contract — for example, if a new protobuf major
+version alters the generated service registration API in ways that
+cannot be absorbed by the playbook techniques — **that is an acceptable
+reason for a v2.x release of `stablerpc.io/grpc`.** Google/Go protobuf
+ecosystem changes are outside our control and outside the scope of
+the stability pledge; a v2.x forced by protobuf is honest semver
+working exactly as intended.
+
 ## 5. Module Dependency Graph
 
 ```
@@ -332,7 +365,10 @@ For each grpc-go version transition (e.g., v1.X.0 → v1.(X+1).0):
 
 6. **Verify.** Run `gorelease` against the previous stablerpc-go
    release for the v1.x module. **It must pass clean.** Run
-   `go build ./...` and `go vet ./...` on all modules.
+   `go build ./...` and `go vet ./...` on all modules. Verify that
+   `protoc-gen-stablerpc-go` generates code that compiles against
+   the current stablerpc-go modules — regenerate the test service
+   stubs and build them.
 
 7. **Record.** Produce a per-version artifact containing:
    - The change summary
@@ -587,6 +623,8 @@ Verify the current state:
 - Run `gorelease` on all modules
 - Run `go build ./...` on all modules
 - Run `go vet ./...` on all modules
+- Regenerate protoc stubs with `protoc-gen-stablerpc-go` and verify
+  they compile against current modules
 - Report module version consistency
 
 ### `cmd/stablerpc-validate`
@@ -770,11 +808,11 @@ Orchestrate a full stabilization pass:
 
 ### Community Discussion
 
-- [Connect: A better gRPC](https://buf.build/blog/connect-a-better-grpc) — Buf's Connect framework, partially motivated by grpc-go compatibility issues.
 - [gRPC: The Ugly Parts](https://kmcd.dev/posts/grpc-the-ugly-parts/) — Blog post on grpc-go pain points.
 - [HN: Curl 8.0.1 thread](https://news.ycombinator.com/item?id=35244488) — sethammons citing grpc-go as semver anti-example.
 - [HN: gRPC Ugly Parts thread](https://news.ycombinator.com/item?id=41431679) — Groxx on grpc-go stability.
-- [HN: Connect thread](https://news.ycombinator.com/item?id=31584555) — alecthomas on grpc-go alternatives.
+- [HN: Connect thread](https://news.ycombinator.com/item?id=31584555) — 308 points. Community reaction to Connect's launch; see [CONNECT.md](./CONNECT.md) for detailed analysis.
+- [Connect: A better gRPC](https://buf.build/blog/connect-a-better-grpc) — Buf's Connect framework. Full comparison in [CONNECT.md](./CONNECT.md).
 
 ### Local Analysis Documents
 

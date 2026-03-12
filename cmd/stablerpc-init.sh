@@ -108,21 +108,27 @@ git archive "$TAG" | tar -x -C "$OUTPUT_DIR"
 
 cd "$OUTPUT_DIR"
 
-# --- Step 3: Synthesize go.mod if missing ---
+# --- Step 3: Synthesize or install go.mod ---
+SYNTH_DIR="$PROJECT_DIR/gomod-synth/$TAG"
 if [ ! -f go.mod ]; then
-  echo "Synthesizing go.mod (pre-module tag: $TAG) ..."
-  # Determine Go version to declare. Pre-module grpc-go used Go 1.6-1.11.
-  # We'll declare go 1.11 as the minimum for module support.
-  cat > go.mod <<EOF
+  if [ -f "$SYNTH_DIR/go.mod" ]; then
+    echo "Installing pre-synthesized go.mod from gomod-synth/$TAG ..."
+    cp "$SYNTH_DIR/go.mod" go.mod
+    [ -f "$SYNTH_DIR/go.sum" ] && cp "$SYNTH_DIR/go.sum" go.sum
+    SYNTH_GOMOD=false  # already solved
+    echo "  Installed (module path already set to $NEW_MODULE)"
+  else
+    echo "Synthesizing go.mod (pre-module tag: $TAG) ..."
+    cat > go.mod <<EOF
 module $OLD_MODULE
 
 go 1.11
 EOF
-  # We won't synthesize full dependency requirements here; that would
-  # require analyzing all imports. For the init script, we just need
-  # the module declaration. The advance script and build verification
-  # will handle dependency resolution.
-  echo "  Created synthetic go.mod"
+    SYNTH_GOMOD=true
+    echo "  Created synthetic go.mod"
+  fi
+else
+  SYNTH_GOMOD=false
 fi
 
 # --- Step 4: Rewrite module path in go.mod ---
@@ -131,21 +137,30 @@ sed -i "s|module $OLD_MODULE|module $NEW_MODULE|" go.mod
 
 # --- Step 5: Rewrite all import paths ---
 echo "Rewriting import paths in .go files ..."
-find . -name '*.go' -type f | while read -r gofile; do
-  # Replace the module import path. Handle both quoted forms:
-  #   "google.golang.org/grpc"          → "stablerpc.io/grpc"
-  #   "google.golang.org/grpc/codes"    → "stablerpc.io/grpc/codes"
-  sed -i "s|\"$OLD_MODULE\"|\"$NEW_MODULE\"|g" "$gofile"
-  sed -i "s|\"$OLD_MODULE/|\"$NEW_MODULE/|g" "$gofile"
-done
+find . -name '*.go' -type f -exec \
+  sed -i -e "s|\"$OLD_MODULE\"|\"$NEW_MODULE\"|g" \
+         -e "s|\"$OLD_MODULE/|\"$NEW_MODULE/|g" {} +
 
-# Also rewrite any import comments (// import "google.golang.org/grpc/...")
+# Also rewrite any import comments
 find . -name '*.go' -type f -exec \
   sed -i "s|// import \"$OLD_MODULE|// import \"$NEW_MODULE|g" {} +
 
 # Rewrite go.mod require/replace directives
-if grep -q "$OLD_MODULE" go.mod; then
+if grep -q "$OLD_MODULE" go.mod 2>/dev/null; then
   sed -i "s|$OLD_MODULE|$NEW_MODULE|g" go.mod
+fi
+
+# Add replace directive so transitive deps resolve google.golang.org/grpc → us
+if ! grep -q "^replace $OLD_MODULE" go.mod 2>/dev/null; then
+  echo "" >> go.mod
+  echo "replace $OLD_MODULE => ./" >> go.mod
+fi
+
+# --- Step 5b: Resolve dependencies for synthetic go.mod ---
+if [ "$SYNTH_GOMOD" = "true" ]; then
+  echo "Resolving dependencies (go mod tidy) ..."
+  go mod tidy 2>&1 | tail -5
+  echo "  Dependencies resolved."
 fi
 
 # --- Step 6: Identify which packages exist at this tag ---

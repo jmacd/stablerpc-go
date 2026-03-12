@@ -60,9 +60,13 @@ echo "  Diff: $DIFF_STAT"
 
 # Identify changed packages (directories containing changed .go files)
 CHANGED_PACKAGES=$(git diff --name-only "$PREV_TAG".."$NEW_TAG" -- '*.go' 2>/dev/null \
-  | sed 's|/[^/]*\.go$||' \
+  | while IFS= read -r f; do
+      case "$f" in
+        */*) dirname "$f" ;;
+        *)   echo "(root)" ;;
+      esac
+    done \
   | sort -u \
-  | grep -v '^\.' \
   || echo "(root)")
 
 echo "  Changed packages:"
@@ -244,24 +248,61 @@ echo ""
 
 # --- Step 7: Apply changes to stablerpc-go tree ---
 # This is the part that requires oracle input for Tier 1 breaks.
-# For mechanical updates (no Tier 1 API changes), we can auto-apply.
+# For mechanical updates (no Tier 1 API changes, or additions only), auto-apply.
 
-if [ "${#tier1_changes[@]}" -eq 0 ] || [ ! -s "$API_CHANGES" ]; then
-  echo "No Tier 1 API changes — applying mechanically."
+# Check if API changes contain any REMOVED lines (actual breaks)
+HAS_REMOVALS=false
+if [ -s "$API_CHANGES" ] && grep -q '## REMOVED' "$API_CHANGES" 2>/dev/null; then
+  HAS_REMOVALS=true
+fi
+
+if [ "${#tier1_changes[@]}" -eq 0 ] || [ ! -s "$API_CHANGES" ] || [ "$HAS_REMOVALS" = "false" ]; then
+  if [ -s "$API_CHANGES" ] && [ "$HAS_REMOVALS" = "false" ]; then
+    echo "Tier 1 changes are additions only — applying mechanically."
+  else
+    echo "No Tier 1 API changes — applying mechanically."
+  fi
   echo ""
 
   # Export the new tag's source
   cd "$GRPC_DIR"
+
+  # Check if new tag has its own go.mod
+  HAS_NATIVE_GOMOD=false
+  if git show "$NEW_TAG":go.mod >/dev/null 2>&1; then
+    HAS_NATIVE_GOMOD=true
+  fi
+
+  # Clean the tree completely before extraction to avoid stale files.
+  # Preserve only STABLERPC_META.json (our metadata).
+  META_BAK=""
+  if [ -f "$STABLERPC_DIR/STABLERPC_META.json" ]; then
+    META_BAK=$(cat "$STABLERPC_DIR/STABLERPC_META.json")
+  fi
+  rm -rf "$STABLERPC_DIR"
+  mkdir -p "$STABLERPC_DIR"
+  if [ -n "$META_BAK" ]; then
+    echo "$META_BAK" > "$STABLERPC_DIR/STABLERPC_META.json"
+  fi
+
   git archive "$NEW_TAG" | tar -x -C "$STABLERPC_DIR"
 
   # Re-apply import path rewriting
   cd "$STABLERPC_DIR"
 
-  # Rewrite module path
-  if [ -f go.mod ]; then
+  # Handle go.mod
+  SYNTH_DIR="$PROJECT_DIR/gomod-synth/$NEW_TAG"
+  if [ "$HAS_NATIVE_GOMOD" = "true" ]; then
+    # Tag has its own go.mod — rewrite module path
     sed -i "s|module $OLD_MODULE|module $NEW_MODULE|" go.mod
     sed -i "s|$OLD_MODULE|$NEW_MODULE|g" go.mod
+  elif [ -f "$SYNTH_DIR/go.mod" ]; then
+    # Pre-module tag — use pre-synthesized go.mod
+    echo "  Installing pre-synthesized go.mod for $NEW_TAG ..."
+    cp "$SYNTH_DIR/go.mod" go.mod
+    [ -f "$SYNTH_DIR/go.sum" ] && cp "$SYNTH_DIR/go.sum" go.sum
   else
+    # Fallback: synthesize on the fly
     cat > go.mod <<EOF2
 module $NEW_MODULE
 
@@ -271,12 +312,37 @@ EOF2
 
   # Rewrite imports
   find . -name '*.go' -type f -exec \
-    sed -i "s|\"$OLD_MODULE\"|\"$NEW_MODULE\"|g" {} +
-  find . -name '*.go' -type f -exec \
-    sed -i "s|\"$OLD_MODULE/|\"$NEW_MODULE/|g" {} +
+    sed -i -e "s|\"$OLD_MODULE\"|\"$NEW_MODULE\"|g" \
+           -e "s|\"$OLD_MODULE/|\"$NEW_MODULE/|g" {} +
+
+  # Add replace directive so transitive deps resolve google.golang.org/grpc → us
+  if ! grep -q "^replace $OLD_MODULE" go.mod 2>/dev/null; then
+    echo "" >> go.mod
+    echo "replace $OLD_MODULE => ./" >> go.mod
+  fi
 
   echo "  Import paths rewritten."
+
+  # Always run go mod tidy to resolve dependency graph after rewrite
+  echo "  Resolving dependencies (go mod tidy) ..."
+  go mod tidy 2>&1 | tail -3
+
   echo "  Applied mechanically. Ready for verification."
+
+  # Re-apply Version const→func fix
+  VERSION_FILE=$(grep -rl 'const Version' . --include='*.go' 2>/dev/null | head -1 || true)
+  if [ -n "$VERSION_FILE" ]; then
+    echo "  Re-applying Version const→func in $VERSION_FILE ..."
+    CURRENT_VERSION=$(grep 'const Version' "$VERSION_FILE" | grep -oP '"[^"]*"' | head -1)
+    if [ -n "$CURRENT_VERSION" ]; then
+      sed -i "s|const Version = $CURRENT_VERSION|var version = $CURRENT_VERSION\n\nfunc Version() string { return version }|" "$VERSION_FILE"
+      find . -name '*.go' -type f -exec \
+        sed -i -E -e 's/\+ Version\b/+ Version()/g' -e 's/= Version\b/= Version()/g' {} +
+      find . -name '*.go' -type f -exec \
+        sed -i 's/const grpcUA = "grpc-go\/" + Version()/var grpcUA = "grpc-go\/" + Version()/g' {} +
+      echo "  Version fix applied."
+    fi
+  fi
 else
   echo "Tier 1 API changes detected — oracle review required."
   echo "Review $ARTIFACT_DIR/summary.md and apply techniques from PLAYBOOK.md."
