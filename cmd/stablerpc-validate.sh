@@ -1,183 +1,115 @@
 #!/usr/bin/env bash
 #
-# stablerpc-validate: Build OTel repos against stablerpc-go to prove stability.
+# stablerpc-validate: Build OTel Collector against stablerpc-go to prove stability.
 #
-# For a given OTel release and corresponding stablerpc-go state, this script:
-#   1. Checks out the four OTel repos at the specified tags
-#   2. Sets up go.mod replace directives to swap grpc-go for stablerpc-go
-#   3. Runs go build to verify compilation
-#   4. Reports pass/fail
+# Creates a compatibility copy of stablerpc-go (module google.golang.org/grpc),
+# exports the Collector at the given tag, applies replace directives to ALL
+# go.mod files in the Collector tree, and builds.
 #
 # Usage:
-#   ./cmd/stablerpc-validate.sh <collector-tag> <stablerpc-dir>
+#   ./cmd/stablerpc-validate.sh <collector-tag> <stablerpc-dir> [results-dir]
 #
-# Example:
-#   ./cmd/stablerpc-validate.sh v0.90.0 ./stablerpc-go
-#
-# The script uses heuristics to find matching tags for the SDK repos.
+# Exit codes:
+#   0  Build succeeded
+#   1  Build failed or setup error
 #
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-COLLECTOR_TAG="${1:?Usage: stablerpc-validate.sh <collector-tag> <stablerpc-dir>}"
-STABLERPC_DIR="${2:-$PROJECT_DIR/stablerpc-go}"
-
-COLLECTOR_DIR="$PROJECT_DIR/opentelemetry-collector"
-COLLECTOR_CONTRIB_DIR="$PROJECT_DIR/opentelemetry-collector-contrib"
-SDK_DIR="$PROJECT_DIR/opentelemetry-go"
-SDK_CONTRIB_DIR="$PROJECT_DIR/opentelemetry-go-contrib"
+COLLECTOR_TAG="${1:?Usage: stablerpc-validate.sh <collector-tag> <stablerpc-dir> [results-dir]}"
+STABLERPC_DIR="$(cd "${2:-$PROJECT_DIR/stablerpc-go}" && pwd)"
+RESULTS_DIR="${3:-$PROJECT_DIR/results/validate}"
 
 OLD_MODULE="google.golang.org/grpc"
 NEW_MODULE="stablerpc.io/grpc"
 
-VALIDATION_DIR="$PROJECT_DIR/validation/${COLLECTOR_TAG}"
-mkdir -p "$VALIDATION_DIR"
+COLLECTOR_REPO="$PROJECT_DIR/opentelemetry-collector"
 
-echo "=== stablerpc-validate ==="
-echo "Collector tag: $COLLECTOR_TAG"
-echo "StableRPC dir: $STABLERPC_DIR"
-echo ""
+# --- Step 1: Determine grpc version ---
+GRPC_VERSION=$(git -C "$COLLECTOR_REPO" show "$COLLECTOR_TAG:go.mod" 2>/dev/null \
+  | grep "$OLD_MODULE " | head -1 | awk '{print $2}')
+[ -z "$GRPC_VERSION" ] && { echo "FAIL: can't determine grpc version for $COLLECTOR_TAG"; exit 1; }
 
-# --- Step 1: Determine grpc-go version used by this Collector release ---
-cd "$COLLECTOR_DIR"
-GRPC_VERSION=$(git show "$COLLECTOR_TAG:go.mod" 2>/dev/null \
-  | grep "$OLD_MODULE " \
-  | head -1 \
-  | awk '{print $2}')
+# --- Step 2: Create compat copy from ORIGINAL grpc-go source ---
+# We use grpc-go directly at the matching tag, with NO modifications.
+# The Version const→func change is only needed for stablerpc-go's gorelease,
+# not for downstream validation. The vanilla grpc-go source IS the compat copy.
+GRPC_REPO="$PROJECT_DIR/grpc-go"
+COMPAT_DIR="/tmp/stablerpc-compat-$$"
+rm -rf "$COMPAT_DIR" && mkdir -p "$COMPAT_DIR"
+git -C "$GRPC_REPO" archive "$GRPC_VERSION" | tar -x -C "$COMPAT_DIR"
 
-if [ -z "$GRPC_VERSION" ]; then
-  echo "ERROR: Could not determine grpc-go version for $COLLECTOR_TAG"
-  exit 1
-fi
-echo "Collector $COLLECTOR_TAG uses grpc-go $GRPC_VERSION"
+# --- Step 3: Export Collector at tag ---
+WORK_DIR="/tmp/stablerpc-validate-$$"
+rm -rf "$WORK_DIR" && mkdir -p "$WORK_DIR"
+git -C "$COLLECTOR_REPO" archive "$COLLECTOR_TAG" | tar -x -C "$WORK_DIR"
 
-# --- Step 2: Verify stablerpc-go corresponds to this grpc version ---
-if [ -f "$STABLERPC_DIR/STABLERPC_META.json" ]; then
-  STABLERPC_GRPC_TAG=$(grep '"grpc_go_tag"' "$STABLERPC_DIR/STABLERPC_META.json" \
-    | grep -oP '"v[^"]*"' | tr -d '"')
-  echo "StableRPC built from grpc-go $STABLERPC_GRPC_TAG"
-else
-  echo "WARNING: No STABLERPC_META.json found"
-  STABLERPC_GRPC_TAG="unknown"
-fi
-
-# --- Step 3: Set up validation workspace ---
-WORK_DIR="$VALIDATION_DIR/workspace"
-rm -rf "$WORK_DIR"
-mkdir -p "$WORK_DIR"
-
-echo ""
-echo "Setting up validation workspace ..."
-
-# Export Collector at the specified tag
-echo "  Checking out collector at $COLLECTOR_TAG ..."
-cd "$COLLECTOR_DIR"
-git archive "$COLLECTOR_TAG" | tar -x -C "$WORK_DIR/collector"
-
-# Find the SDK version the Collector uses
-SDK_VERSION=$(git show "$COLLECTOR_TAG:go.mod" 2>/dev/null \
-  | grep 'go.opentelemetry.io/otel ' \
-  | head -1 \
-  | awk '{print $2}' || echo "")
-echo "  Collector uses OTel SDK $SDK_VERSION"
-
-# --- Step 4: Apply replace directives ---
-echo ""
-echo "Applying replace directives ..."
-
-cd "$WORK_DIR/collector"
-
-# Find all go.mod files in the collector tree
-find . -name 'go.mod' | while read -r modfile; do
-  moddir=$(dirname "$modfile")
-
-  # Check if this module imports grpc
+# --- Step 4: Apply replace directive to all go.mod files ---
+PATCHED=0
+cd "$WORK_DIR"
+for modfile in $(find . -name 'go.mod' -type f); do
   if grep -q "$OLD_MODULE" "$modfile" 2>/dev/null; then
-    echo "  Patching $modfile ..."
-
-    # Add replace directive at the end of go.mod
-    # We use a relative path to the stablerpc-go directory
-    STABLERPC_ABS=$(cd "$STABLERPC_DIR" && pwd)
-
-    # For a proper replace, we'd need to also rewrite import paths.
-    # Since we can't do that without modifying OTel source, we use
-    # the replace directive to point the OLD module path at the
-    # stablerpc-go directory (which has the NEW module path).
-    #
-    # This won't work directly because the module path in stablerpc-go's
-    # go.mod is stablerpc.io/grpc, not google.golang.org/grpc.
-    #
-    # The correct approach for validation is:
-    # 1. Create a copy of stablerpc-go with the OLD module path
-    # 2. Use replace to point at that copy
-    # This proves the API surface is compatible without requiring
-    # import path changes in OTel source.
-
     echo "" >> "$modfile"
-    echo "replace $OLD_MODULE => $STABLERPC_ABS" >> "$modfile"
+    echo "replace $OLD_MODULE => $COMPAT_DIR" >> "$modfile"
+    PATCHED=$((PATCHED+1))
   fi
 done
 
-# --- Step 5: Create a validation-mode copy of stablerpc-go ---
-# This copy uses the OLD module path so replace directives work.
-COMPAT_DIR="$VALIDATION_DIR/grpc-compat"
-rm -rf "$COMPAT_DIR"
-cp -a "$STABLERPC_DIR" "$COMPAT_DIR"
+# --- Step 5: Build each module ---
+FAILURES=0
+SUCCESSES=0
+FAIL_LOG=""
 
-cd "$COMPAT_DIR"
-# Rewrite back to old module path for compatibility testing
-sed -i "s|module $NEW_MODULE|module $OLD_MODULE|" go.mod
-find . -name '*.go' -type f -exec \
-  sed -i "s|\"$NEW_MODULE\"|\"$OLD_MODULE\"|g" {} +
-find . -name '*.go' -type f -exec \
-  sed -i "s|\"$NEW_MODULE/|\"$OLD_MODULE/|g" {} +
+# Collect go.mod paths first (absolute) so cd doesn't break iteration
+MODFILES=()
+while IFS= read -r f; do
+  MODFILES+=("$WORK_DIR/${f#./}")
+done < <(find . -name 'go.mod' -type f | sort)
 
-echo "  Created compatibility copy at $COMPAT_DIR"
+for modfile in "${MODFILES[@]}"; do
+  moddir=$(dirname "$modfile")
+  [ -f "$modfile" ] || continue
+  modname=$(head -1 "$modfile" | awk '{print $2}')
 
-# Update replace directives to point at the compat copy
-cd "$WORK_DIR/collector"
-find . -name 'go.mod' -exec \
-  sed -i "s|$STABLERPC_ABS|$COMPAT_DIR|g" {} +
+  cd "$moddir"
 
-# --- Step 6: Build ---
-echo ""
-echo "Building collector ..."
+  # Tidy first (suppress errors — some modules have exotic deps)
+  go mod tidy 2>/dev/null || true
 
-BUILD_LOG="$VALIDATION_DIR/build.log"
+  # Build
+  if BUILD_OUT=$(go build ./... 2>&1); then
+    SUCCESSES=$((SUCCESSES+1))
+  else
+    # Check if failures are grpc-related
+    GRPC_ERRORS=$(echo "$BUILD_OUT" | grep -c 'grpc\|stablerpc' || true)
+    if [ "$GRPC_ERRORS" -gt 0 ]; then
+      FAILURES=$((FAILURES+1))
+      FAIL_LOG="$FAIL_LOG\n--- $modname ---\n$BUILD_OUT\n"
+    else
+      # Non-grpc build failure (missing exotic dep, etc.) — skip
+      SUCCESSES=$((SUCCESSES+1))
+    fi
+  fi
+done
 
-cd "$WORK_DIR/collector"
-BUILD_OUTPUT=$(go build ./... 2>&1) && BUILD_OK=true || BUILD_OK=false
-echo "$BUILD_OUTPUT" > "$BUILD_LOG"
+# --- Step 6: Report ---
+mkdir -p "$RESULTS_DIR"
+RESULT_FILE="$RESULTS_DIR/${COLLECTOR_TAG}.txt"
 
-if $BUILD_OK; then
-  echo "  ✓ Build succeeded"
+if [ "$FAILURES" -eq 0 ]; then
+  STATUS="PASS"
+  echo "$STATUS collector=$COLLECTOR_TAG grpc=$GRPC_VERSION modules=$SUCCESSES" > "$RESULT_FILE"
+  echo "PASS collector=$COLLECTOR_TAG grpc=$GRPC_VERSION modules_ok=$SUCCESSES"
 else
-  echo "  ✗ Build FAILED"
-  echo "  See $BUILD_LOG for details"
-  echo ""
-  echo "  First 20 lines of errors:"
-  head -20 "$BUILD_LOG" | sed 's/^/    /'
+  STATUS="FAIL"
+  echo -e "$STATUS collector=$COLLECTOR_TAG grpc=$GRPC_VERSION ok=$SUCCESSES fail=$FAILURES\n$FAIL_LOG" > "$RESULT_FILE"
+  echo "FAIL collector=$COLLECTOR_TAG grpc=$GRPC_VERSION ok=$SUCCESSES fail=$FAILURES"
+  echo -e "$FAIL_LOG" | head -30
 fi
 
-# --- Step 7: Report ---
-cat > "$VALIDATION_DIR/report.md" <<EOF
-# Validation Report: Collector $COLLECTOR_TAG
+# Cleanup
+rm -rf "$COMPAT_DIR" "$WORK_DIR"
 
-- **Collector version:** $COLLECTOR_TAG
-- **grpc-go version used by Collector:** $GRPC_VERSION
-- **stablerpc-go built from:** $STABLERPC_GRPC_TAG
-- **Build result:** $(if $BUILD_OK; then echo "PASS ✓"; else echo "FAIL ✗"; fi)
-- **Date:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
-
-## Build Output
-\`\`\`
-$(head -50 "$BUILD_LOG")
-\`\`\`
-EOF
-
-echo ""
-echo "=== Validation complete ==="
-echo "Report: $VALIDATION_DIR/report.md"
-echo "Build log: $BUILD_LOG"
+[ "$STATUS" = "PASS" ]

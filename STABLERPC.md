@@ -257,6 +257,64 @@ ecosystem changes are outside our control and outside the scope of
 the stability pledge; a v2.x forced by protobuf is honest semver
 working exactly as intended.
 
+#### 6. Protobuf scope and non-goals
+
+stablerpc-go's stability pledge covers the **gRPC Go API** — the
+module boundary that downstream users import. It does **not** attempt
+to stabilize the protobuf ecosystem itself. Concretely:
+
+- **We accept protobuf breakage as necessary.** The Go protobuf team
+  (`google.golang.org/protobuf`) executed a well-planned migration from
+  the legacy `github.com/golang/protobuf` API. That migration was
+  disruptive but honest: it followed semver (v2 module path) and was
+  broadly well-received. We do not second-guess it or try to paper over
+  it.
+
+- **We accept gogo-protobuf deprecation.** The OTel Collector's `pdata`
+  modules historically used `github.com/gogo/protobuf` (gogoprotobuf)
+  for performance-critical marshaling. Gogo has been deprecated for
+  years and is now being replaced by either `google.golang.org/protobuf`
+  directly or by OTel's own custom serialization. Any breakage caused by
+  the gogo→google protobuf migration in OTel is OTel-internal and
+  **outside our scope**. Our validation suite should not fail due to
+  pdata/gogo changes — if it does, we document the failure as
+  OTel-internal breakage (see §8, OTel-Internal Breakage).
+
+- **`go.opentelemetry.io/proto/otlp` must be factored into validation.**
+  The OTel Collector and SDK depend on
+  [`opentelemetry-proto-go`](https://github.com/open-telemetry/opentelemetry-proto-go),
+  which provides generated OTLP protobuf bindings. These bindings import
+  `google.golang.org/grpc` for the gRPC service stubs (e.g.,
+  `TraceServiceClient`, `MetricsServiceClient`). In our validation
+  suite, the proto-go module must likewise be `replace`-directed to use
+  stablerpc-go, or its generated `_grpc.pb.go` stubs must be
+  regenerated with `protoc-gen-stablerpc-go`. The Collector's own
+  `pdata/internal/otelgrpc` package already hand-writes gRPC service
+  wrappers (rather than using generated stubs), so pdata itself needs
+  only a `replace` directive, not regeneration.
+
+- **Validation must include protoc toolchain setup.** When running the
+  OTel Collector retrospective (§8), the validation script
+  (`stablerpc-validate`) must:
+  1. Install `protoc` (the protobuf compiler) at the version used by
+     the OTel release under test.
+  2. Install `protoc-gen-stablerpc-go` (our forked codegen plugin) or,
+     during early passes, simply apply `replace` directives to redirect
+     `google.golang.org/grpc` → `stablerpc.io/grpc` in the proto-go
+     module's go.mod.
+  3. Verify that the OTLP gRPC service stubs compile against
+     stablerpc-go's stable API surface.
+
+  The `replace`-directive approach is strongly preferred during the
+  initial passes: it avoids regenerating proto stubs entirely and
+  instead proves that the *existing* generated code — which uses
+  `google.golang.org/grpc` types like `grpc.ClientConn`, `codes.Code`,
+  `status.Error`, `metadata.MD` — is type-compatible with
+  stablerpc-go's re-exported equivalents. Since stablerpc-go IS
+  grpc-go (same code, rewritten imports), this should hold by
+  construction. The `replace` directive makes Go's type system
+  verify it.
+
 ## 5. Module Dependency Graph
 
 ```
@@ -525,17 +583,19 @@ stablerpc-go at every point in their shared history with grpc-go.
 | `opentelemetry-collector-contrib` | Collector extensions |
 | `opentelemetry-go` | Go SDK core |
 | `opentelemetry-go-contrib` | Go SDK extensions (stats handler, etc.) |
+| `opentelemetry-proto-go` | OTLP protobuf Go bindings (generated gRPC stubs) |
 
 ### Mechanism
 
 For each historical pairing of (OTel release, grpc-go version):
 
-1. **Check out** all four OTel repositories at the appropriate tags.
+1. **Check out** all five OTel repositories at the appropriate tags.
    The OTel repos are codependent — the Collector depends on the SDK,
-   contrib repos depend on core repos. All four must be checked out
-   at compatible versions.
+   contrib repos depend on core repos, and all of them depend on
+   proto-go for OTLP bindings. All five must be checked out at
+   compatible versions.
 
-2. **Create a `go.work` workspace** tying all four repositories
+2. **Create a `go.work` workspace** tying all five repositories
    together.
 
 3. **Replace dependencies.** This is non-trivial and requires
@@ -551,9 +611,24 @@ For each historical pairing of (OTel release, grpc-go version):
    approach — is an area for early investigation and will be
    refined during the first validation runs.
 
-4. **Build**: `go build ./...` across the workspace.
+4. **Redirect grpc-go → stablerpc-go.** Every OTel module's `go.mod`
+   (and proto-go's `go.mod`) must replace `google.golang.org/grpc`
+   with `stablerpc.io/grpc`. This is the same `replace` technique
+   used within stablerpc-go itself. The proto-go module's generated
+   `_grpc.pb.go` files import `google.golang.org/grpc` types; the
+   `replace` directive ensures they resolve to stablerpc-go's
+   equivalent types. No protobuf regeneration is needed for
+   validation — the existing stubs use only Tier 1 types
+   (`grpc.ClientConn`, `codes.Code`, `status.Error`, `metadata.MD`,
+   `grpc.CallOption`, `grpc.ServiceDesc`, etc.) which are
+   type-identical in stablerpc-go.
 
-5. **Verify**: zero compilation errors.
+5. **Build**: `go build ./...` across the workspace.
+
+6. **Verify**: zero compilation errors related to grpc-go API surface.
+   Failures due to OTel-internal breakage (gogo→google protobuf
+   migration, pdata restructuring, etc.) are documented but do not
+   count against stablerpc-go's stability record.
 
 ### Coverage
 

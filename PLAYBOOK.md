@@ -221,6 +221,7 @@ comparability loss.
 | Exported `var V = value` | Change its value | **Not detectable by gorelease.** Var values are not part of the API surface. Safe. |
 | Exported `const C` | Remove it | **Deprecate and retain.** Keep the constant, mark deprecated. |
 | Exported `const` block (iota) | Add new values | **Safe** if added at the end. Inserting in the middle changes subsequent iota values — breaking. |
+| Exported sentinel `const C_N` | Add `const C_N+1` | **Additive sentinel.** Always safe. See [§7.12](#712-additive-sentinel-constants). |
 
 ### The Version Constant Problem
 
@@ -237,6 +238,17 @@ var version = "1.0.0"
 ```
 
 Function return values are not part of the API surface. Problem solved.
+
+Note: an alternative would be to use the additive sentinel pattern
+(§7.12) with versioned constants (`Version_1_0_0 = "1.0.0"`,
+`Version_1_15_0 = "1.15.0"`, ...) plus a `var Version` pointing at
+the latest. However, this creates an unbounded accumulation of symbols
+for something nobody actually needs as individual constants. The
+const-to-func technique is cleaner here because consumers want the
+*current* version string, not the ability to refer to historical
+version strings by name. The additive sentinel pattern is better
+suited for compile-time compatibility gates where the question is
+"does this capability exist?" not "what is the value?"
 
 ---
 
@@ -498,6 +510,60 @@ type State = state.State
 // Deprecated: Use state.Set instead.
 func Set(state State) { state.Set(state) }
 ```
+
+### 7.12 Additive Sentinel Constants
+
+**Pattern:** Define a series of boolean constants that accumulate over
+time. Each new version adds a new constant; old constants are never
+removed. Generated or dependent code references the *latest* constant
+as a compile-time assertion that it was built against a compatible
+version of the library.
+
+**When to use:** When you need a compile-time compatibility gate — a
+mechanism that makes builds fail clearly and immediately if a consumer
+was generated for a newer API than the library provides, rather than
+failing subtly at runtime.
+
+**Real-world example:** grpc-go's `SupportPackageIsVersion` constants.
+The `protoc-gen-go-grpc` codegen plugin emits:
+
+```go
+const _ = grpc.SupportPackageIsVersion9
+```
+
+in every generated `_grpc.pb.go` file. If the consumer compiles against
+an older grpc-go that only defines up to `SupportPackageIsVersion7`,
+the build fails with an undefined symbol error — an unambiguous signal
+to upgrade grpc-go. The grpc-go library accumulates all versions:
+
+```go
+const (
+    SupportPackageIsVersion3 = true
+    SupportPackageIsVersion4 = true
+    SupportPackageIsVersion5 = true
+    SupportPackageIsVersion6 = true
+    SupportPackageIsVersion7 = true
+    SupportPackageIsVersion8 = true
+    SupportPackageIsVersion9 = true
+)
+```
+
+**Why it works:** Adding a constant is always backward compatible.
+Code referencing `SupportPackageIsVersion4` continues to compile
+against a library that defines versions 3–9. The gate is one-
+directional: it prevents using *too-new* generated code with a
+*too-old* library, but never prevents the reverse.
+
+**Stability properties:**
+- Constants are never removed (accumulated forever)
+- Values never change (`true` always)
+- The symbol name encodes the version, not the value
+- No gorelease issues: pure additions
+
+**When NOT to use:** When the consumer needs the *value* (e.g., the
+version string "1.79.1"). Sentinel constants encode existence/absence
+(binary: "does this capability exist?"), not data. For evolving values,
+use [§7.10 Const-to-Func](#710-const-to-func) instead.
 
 ---
 
