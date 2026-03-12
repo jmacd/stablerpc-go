@@ -1,8 +1,12 @@
 #!/bin/bash
 # replay-all.sh — Clean-room replay of stablerpc-go from scratch.
 #
+# Expects stablerpc-go/ to be a clone of github.com/jmacd/stablerpc-go.
+# Resets to origin/main (single initial commit), creates a replay branch,
+# and builds the full version history.
+#
 # Usage: ./cmd/replay-all.sh [start_tag] [end_tag]
-#   Default: v1.0.5 through v1.79.1
+#   Default: v1.0.5 through latest
 
 set -euo pipefail
 
@@ -35,12 +39,19 @@ done
 echo "Replaying ${#tags[@]} versions: ${tags[0]} → ${tags[-1]}"
 echo ""
 
-# Initialize stablerpc-go repo
-mkdir -p "$STABLERPC"
+# Reset stablerpc-go to origin/main and create a fresh replay branch
 cd "$STABLERPC"
-git init -q
-git config user.name "Joshua MacDonald"
-git config user.email "jmacd@users.noreply.github.com"
+git fetch origin --quiet
+# Delete all local tags (replay will recreate them)
+git tag -l | xargs -r git tag -d >/dev/null 2>&1 || true
+# Reset to the single initial commit on main
+git checkout --quiet main
+git reset --hard origin/main --quiet
+# Create or reset the replay branch
+BRANCH="replay/$(date +%Y%m%d)"
+git branch -D "$BRANCH" 2>/dev/null || true
+git checkout -b "$BRANCH" --quiet
+echo "Branch: $BRANCH (from origin/main)"
 
 # Ensure results dir
 mkdir -p "$RESULTS"
