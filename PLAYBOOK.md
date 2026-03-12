@@ -45,7 +45,7 @@ code that assigns the function to a variable of the old type.
 |---|---|---|
 | Exported function `F(a A) R` | Add a parameter: `F(a A, b B) R` | **New function.** Add `FWithB(a A, b B) R`. Old `F` delegates to `FWithB` with zero-value `B`. See [§7.1](#71-new-function). |
 | Exported function `F(a A) R` | Change a parameter type: `F(a A2) R` | **New function.** Add `FV2(a A2) R`. Old `F` wraps/delegates if possible, or is deprecated. See [§7.1](#71-new-function). |
-| Exported function `F(a A) R` | Change a return type: `F(a A) R2` | **New function.** Add `FV2(a A) R2`. Old `F` wraps `R2` into `R` if possible, or is deprecated. See [§7.1](#71-new-function). |
+| Exported function `F(a A) R` | Change a return type: `F(a A) R2` | **New function.** Add `FV2(a A) R2`. Old `F` wraps `R2` into `R` if possible, or is deprecated. See [§7.1](#71-new-function). With hindsight, use §7.1a: give clean name to permanent form. |
 | Exported function `F(a A) R` | Remove it entirely | **Deprecate and retain.** Mark `F` as `// Deprecated:` but keep it compiling. Body can panic, return zero, or delegate to the replacement. See [§7.2](#72-deprecate-and-retain). |
 | Exported method `T.M(a A) R` | Add a parameter | Same as function: **new method** `T.MWithB(a A, b B) R`. |
 | Exported method `T.M(a A) R` | Remove it | **Deprecate and retain** on the concrete type. |
@@ -93,9 +93,52 @@ The `unexportedSeal()` method makes it impossible for code outside
 the package to satisfy the interface. All instances come through
 package-provided constructors.
 
+**Important:** Sealing does **not** prevent embedding. A struct that
+embeds a sealed interface value still satisfies the interface — the
+embedded value provides the unexported method. This is why sealing is
+safe for interfaces like `ServerStream` that are widely wrapped via
+embedding: existing `type wrappedStream struct { grpc.ServerStream }`
+code continues to compile unchanged.
+
+#### Converting an Open Interface to Sealed
+
+When an upstream interface was originally open (external
+implementations expected) but we need to evolve it safely, we can
+seal it retroactively in stablerpc-go. The key requirement is that
+existing wrapping patterns must continue to work. The approach:
+
+1. Add the sealing method to the interface.
+2. Provide a functional wrapper constructor for the common wrapping
+   use case.
+3. Embedding wrappers continue to compile (embedding satisfies the
+   unexported method).
+4. Direct (non-embedding) implementations break — this is part of
+   the one-time migration cost from grpc-go to stablerpc-go.
+
+Example for `ServerStream`:
+
+```go
+// ServerStream is sealed. Wrap with WrapServerStream.
+type ServerStream interface {
+    SetHeader(metadata.MD) error
+    SendHeader(metadata.MD) error
+    SetTrailer(metadata.MD)
+    Stream
+    privateServerStream() // sealing method
+}
+
+// WrapServerStream returns a ServerStream that delegates to base
+// with overrides applied via options.
+func WrapServerStream(base ServerStream, opts ...ServerStreamOption) ServerStream
+
+type ServerStreamOption func(*serverStreamConfig)
+func WithServerStreamContext(ctx context.Context) ServerStreamOption
+```
+
 **Source:** [Go Blog](https://go.dev/blog/module-compatibility#working-with-interfaces),
 [`testing.TB`](https://github.com/golang/go/blob/83b181c68bf332ac7948f145f33d128377a09c42/src/testing/testing.go#L564-L567),
-[OTel Collector `component.Component`](https://github.com/open-telemetry/opentelemetry-collector/blob/main/component/component.go).
+[OTel Collector `component.Component`](https://github.com/open-telemetry/opentelemetry-collector/blob/main/component/component.go),
+[OTel Collector Component Interface Guidelines](https://github.com/open-telemetry/opentelemetry-collector/pull/14532).
 
 ### 2b. Interfaces Users Implement (open)
 
@@ -298,6 +341,42 @@ func Dial(target string, opts ...DialOption) (*ClientConn, error) {
     return NewClient(target, opts...)
 }
 ```
+
+#### 7.1a Hindsight Naming (History Rewrite Variant)
+
+When replaying history with perfect hindsight, we know which
+signature will persist. Give the *permanent* form the clean name
+and the *transient* form the versioned name. This minimizes churn
+for all callers after the transition.
+
+```go
+// stablerpc-go v1.0.0 — we know this signature will change at v1.0.2,
+// so we introduce the v1.0.0-era form under a versioned name:
+func GetServiceInfoV1() map[string]*ServiceInfo { ... }
+
+// stablerpc-go v1.0.2 — upstream changes return type.
+// The permanent form gets the clean name:
+func GetServiceInfo() map[string]ServiceInfo { ... }
+
+// GetServiceInfoV1 wraps GetServiceInfo for v1.0.0 callers:
+// Deprecated: Use GetServiceInfo instead.
+func GetServiceInfoV1() map[string]*ServiceInfo {
+    m := s.GetServiceInfo()
+    ret := make(map[string]*ServiceInfo, len(m))
+    for k, v := range m {
+        v := v
+        ret[k] = &v
+    }
+    return ret
+}
+```
+
+**When to use:** Only when rewriting history from the start. We have
+hindsight about which form is permanent. A v1.0.0 caller should use
+`GetServiceInfoV1()`; migration notes explain that `GetServiceInfo()`
+is the forward-looking API starting at v1.0.2. The companion
+interface pattern (§7.4) applies similarly — `ServiceInfoProvider`
+gets the permanent signature, `ServiceInfoProviderV1` the transient.
 
 ### 7.2 Deprecate and Retain
 

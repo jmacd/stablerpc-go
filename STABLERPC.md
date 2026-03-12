@@ -96,6 +96,48 @@ Users who only import the stable core get real semver guarantees.
 Users who import experimental modules get honest v0.x signaling and
 can pin versions knowingly.
 
+### 3.1 The Migration Promise
+
+Moving from `google.golang.org/grpc` to `stablerpc.io/grpc` requires
+**one last breaking change**: rewriting import paths. After that, a
+user gets a guarantee that holds across all of time.
+
+Concretely:
+
+- **Every stablerpc-go release carries migration notes** for users
+  arriving from the corresponding grpc-go version. A user at
+  grpc-go v1.55.0 reads the stablerpc-go v1.55.0 migration notes,
+  rewrites their imports, and is done. They are now on stable ground.
+
+- **A user may choose to stay at a fixed version.** A project that
+  migrates to stablerpc-go v1.30.0 and never updates should continue
+  to work as a dependency of any newer project — including one that
+  uses stablerpc-go v1.79.0. This is what v1.x means in Go modules:
+  v1.30.0 and v1.79.0 coexist. The older version may be less
+  efficient at runtime (it lacks optimizations added in later
+  releases), but it compiles, links, and functions correctly. Users
+  update on their own timeline, not because a dependency forced them.
+
+- **Conversely, a user at stablerpc-go HEAD can depend on any library
+  that uses any older stablerpc-go version.** The v1.x contract flows
+  in both directions. If library A uses stablerpc-go v1.10.0 and
+  application B uses stablerpc-go v1.70.0, Go's MVS selects v1.70.0
+  and everything works — because v1.70.0 is backward-compatible with
+  v1.10.0. This is the promise grpc-go makes but does not keep.
+  stablerpc-go keeps it.
+
+- **Runtime cost is acceptable.** Some stability techniques (wrapper
+  functions, deprecated methods that delegate to new ones, pointer
+  allocations for compatibility shims) add a small runtime cost. This
+  is the price of stability. A user who cares about that cost can
+  update to the latest API at their own pace. A user who cares about
+  not breaking can stay where they are. Both are valid choices, and
+  the module system supports both — *if the version numbers are
+  honest.*
+
+This is not a novel idea. It is what every Go v1.x module promises.
+stablerpc-go simply delivers on the promise.
+
 ## 4. The Stable Core — What Goes in v1.x?
 
 Based on analysis of four OpenTelemetry repositories (collector,
@@ -177,13 +219,26 @@ stabilization process** (see §6) that replays *every grpc-go release
 from v1.0.0 forward* and applies the correct interface evolution
 technique at the moment each change occurs.
 
-We draw from two proven approaches in the Go ecosystem:
+We draw from three proven approaches in the Go ecosystem:
 
-- **OTel Collector pattern (sealed interfaces + functional options):**
-  Interfaces are sealed via an unexported method. New capabilities are
-  added through companion interfaces or functional options that the
-  implementation can opt into, never by adding methods to the original
-  interface.
+- **OTel Collector sealed interface pattern:** Interfaces are sealed
+  via an unexported method. For every method in the interface, a
+  corresponding `type <Method>Func func(…)` declaration exists in the
+  same package. The function type implements the interface method on
+  itself, with nil-as-no-op semantics. New capabilities are added
+  through functional options on the sealed constructor. External code
+  cannot implement the interface directly but can embed the function
+  types to get automatic no-op behavior. See the [Component Interface
+  Guidelines RFC](https://github.com/open-telemetry/opentelemetry-collector/pull/14532)
+  for the full specification.
+
+- **OTel Collector open interface pattern:** Open interfaces are
+  implemented by extensions and discovered through type assertions at
+  runtime. They **MUST remain unchanged** — evolution is via companion
+  interfaces, never by adding methods. Consumers check capabilities
+  using Go's type assertion syntax. Multiple independent
+  implementations can exist. This preserves the ability to create new
+  extension points without breaking existing implementations.
 
 - **OTel SDK pattern (embedded no-op base):** Interfaces embed a sealed
   base type that contains no-op implementations of all future methods.
@@ -191,12 +246,60 @@ We draw from two proven approaches in the Go ecosystem:
   satisfies it, so existing implementers do not break. Implementers
   override the no-op when they are ready.
 
-Both patterns prevent breaking changes when an interface gains methods.
-The right technique depends on the situation: the Collector pattern is
-best when the interface is implemented by external users (custom
-resolvers, custom balancers); the SDK pattern is best when the
-interface has a default implementation and most users don't implement
-it at all.
+The right technique depends on a fundamental classification of each
+interface: **sealed** or **open**.
+
+- **Sealed interfaces** are provided by a package and consumed by
+  users. External implementations are prevented. They evolve by
+  adding methods + functional options to the constructor.
+
+- **Open interfaces** are implemented by external code and discovered
+  via type assertions. They evolve only by creating companion
+  interfaces. Open interfaces MUST NOT gain new methods under v1.x.
+
+This classification directly determines the evolution strategy for
+every interface in stablerpc-go's stable core:
+
+| Interface | Classification | Rationale |
+|-----------|---------------|-----------|
+| `ServerStream` | **Open** → convert to **Sealed** | Widely wrapped by interceptors via embedding. Sealing + providing `WrapServerStream(base, opts...)` constructor preserves embedding while enabling safe method addition. |
+| `ClientStream` | **Open** → convert to **Sealed** | Same reasoning as ServerStream. |
+| `Stream` | **Open** → convert to **Sealed** | Embedded in ServerStream/ClientStream. |
+| `DialOption` | **Sealed** | Users consume, never implement. Already func-based at v1.0.0, later becomes interface. |
+| `ServerOption` | **Sealed** | Same as DialOption. |
+| `CallOption` | **Sealed** | Same as DialOption. |
+| `ServiceRegistrar` | **Sealed** | Only `*Server` implements it. |
+| `credentials.TransportCredentials` | **Open** | Users implement custom credentials (TLS, ALTS, insecure). |
+| `encoding.Codec` | **Open** | Users implement custom codecs. |
+| `stats.Handler` | **Open** | Users implement stats handlers (OTel, Prometheus). |
+
+For the three stream interfaces (ServerStream, ClientStream, Stream),
+the sealed conversion provides a **functional wrapper constructor**:
+
+```go
+// WrapServerStream returns a ServerStream that delegates to base,
+// with overrides applied via options.
+func WrapServerStream(base ServerStream, opts ...ServerStreamOption) ServerStream
+
+// Option types for method overrides:
+type ServerStreamOption func(*serverStreamWrapper)
+func WithServerStreamContext(ctx context.Context) ServerStreamOption
+func WithServerStreamSetHeader(fn func(metadata.MD) error) ServerStreamOption
+```
+
+This replaces the current ecosystem practice of embedding
+`grpc.ServerStream` in a struct and overriding methods manually.
+Existing embedding code still compiles (the sealed interface accepts
+embedding through the unexported method), but the constructor path is
+preferred and documented. The constructor path is what makes future
+method additions safe: when a new method is added to ServerStream,
+`WrapServerStream` handles it automatically.
+
+**Design principle:** Public interface method signatures should
+reference other interfaces, not concrete types, wherever possible.
+This enables the method's contract to evolve without changing the
+signature. When a method must reference a concrete type (e.g.,
+`metadata.MD`), that type must itself be stable and well-understood.
 
 These patterns, together with the Go team's compatibility guidelines,
 form the basis of the **Stability Playbook** (see §7). The playbook
@@ -436,6 +539,12 @@ For each grpc-go version transition (e.g., v1.X.0 → v1.(X+1).0):
      upheld or revised
    - The `gorelease` output
    - The stablerpc-go version tag
+   - **Migration notes** for users arriving from this grpc-go version:
+     which symbols were renamed, which wrappers were introduced, which
+     v0.x modules must be imported separately. A user reading these
+     notes should be able to rewrite `google.golang.org/grpc` →
+     `stablerpc.io/grpc` in their go.mod and resolve every resulting
+     compilation error by following the notes.
 
 #### First Pass (No Prior Output)
 
