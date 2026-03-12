@@ -15,8 +15,17 @@
 
 set -euo pipefail
 
-PREV_TAG="${1:?Usage: stablerpc-step.sh <prev_tag> <next_tag>}"
-NEXT_TAG="${2:?Usage: stablerpc-step.sh <prev_tag> <next_tag>}"
+# Support bootstrap mode: stablerpc-step.sh --bootstrap <tag>
+# In bootstrap mode, skip proxy setup (step 1) and gorelease (step 6).
+BOOTSTRAP=false
+if [[ "${1:-}" == "--bootstrap" ]]; then
+  BOOTSTRAP=true
+  PREV_TAG="none"
+  NEXT_TAG="${2:?Usage: stablerpc-step.sh --bootstrap <tag>}"
+else
+  PREV_TAG="${1:?Usage: stablerpc-step.sh <prev_tag> <next_tag>}"
+  NEXT_TAG="${2:?Usage: stablerpc-step.sh <prev_tag> <next_tag>}"
+fi
 
 BASE=/home/jmacdonald/src/otel/go-play
 STABLERPC="$BASE/stablerpc-go"
@@ -30,23 +39,31 @@ export PATH=~/go/bin:~/sdk/go1.25.7/bin:$PATH
 export GONOSUMCHECK='*'
 export GONOSUMDB='*'
 
-echo "=== Step: $PREV_TAG → $NEXT_TAG ==="
+if $BOOTSTRAP; then
+  echo "=== Bootstrap: $NEXT_TAG ==="
+else
+  echo "=== Step: $PREV_TAG → $NEXT_TAG ==="
+fi
 
-# Step 1: Add prev_tag to proxy
-echo "[1/6] Adding $PREV_TAG to proxy..."
-mkdir -p "$PROXY_DIR"
-echo "{\"Version\":\"$PREV_TAG\",\"Time\":\"2016-01-01T00:00:00Z\"}" > "$PROXY_DIR/$PREV_TAG.info"
-git -C "$STABLERPC" show "$PREV_TAG:go.mod" > "$PROXY_DIR/$PREV_TAG.mod"
+# Step 1: Add prev_tag to proxy (skip in bootstrap mode)
+if $BOOTSTRAP; then
+  echo "[1/6] Skipping proxy (bootstrap mode)"
+else
+  echo "[1/6] Adding $PREV_TAG to proxy..."
+  mkdir -p "$PROXY_DIR"
+  echo "{\"Version\":\"$PREV_TAG\",\"Time\":\"2016-01-01T00:00:00Z\"}" > "$PROXY_DIR/$PREV_TAG.info"
+  git -C "$STABLERPC" show "$PREV_TAG:go.mod" > "$PROXY_DIR/$PREV_TAG.mod"
 
-TMPDIR=$(mktemp -d)
-git -C "$STABLERPC" archive "$PREV_TAG" | tar -C "$TMPDIR" -x
-cd /tmp
-go run mkmodzip.go "$MODULE_PATH" "$PREV_TAG" "$TMPDIR" >/dev/null
-mv "$PREV_TAG.zip" "$PROXY_DIR/"
-rm -rf "$TMPDIR"
+  TMPDIR=$(mktemp -d)
+  git -C "$STABLERPC" archive "$PREV_TAG" | tar -C "$TMPDIR" -x
+  cd /tmp
+  go run mkmodzip.go "$MODULE_PATH" "$PREV_TAG" "$TMPDIR" >/dev/null
+  mv "$PREV_TAG.zip" "$PROXY_DIR/"
+  rm -rf "$TMPDIR"
 
-# Update list
-ls "$PROXY_DIR"/*.info | sed 's|.*/||;s|\.info||' | sort -V > "$PROXY_DIR/list"
+  # Update list
+  ls "$PROXY_DIR"/*.info | sed 's|.*/||;s|\.info||' | sort -V > "$PROXY_DIR/list"
+fi
 
 # Step 2: Extract grpc-go at next_tag
 echo "[2/6] Extracting grpc-go $NEXT_TAG..."
@@ -774,30 +791,37 @@ git commit -q -m "stablerpc-go $NEXT_TAG (from grpc-go $NEXT_TAG)
 Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 git tag "$NEXT_TAG"
 
-# Step 6: Run gorelease
-echo "[6/6] Running gorelease $PREV_TAG → $NEXT_TAG..."
-GOPATH=$(go env GOPATH)
-go clean -cache 2>/dev/null
-rm -rf "$GOPATH/pkg/mod/cache/download/$MODULE_PATH"
-chmod -R u+w "$GOPATH/pkg/mod/$(echo $MODULE_PATH | sed 's|/|/|')@$PREV_TAG" 2>/dev/null || true
-rm -rf "$GOPATH/pkg/mod/$MODULE_PATH@$PREV_TAG" 2>/dev/null || true
-
-RESULT=$(GOPROXY="file:///tmp/gorelease-proxy,direct" \
-  gorelease -base="$PREV_TAG" -version="$NEXT_TAG" 2>&1 || true)
-
-echo "$RESULT"
-echo "$RESULT" > "$RESULTS/stablerpc_${PREV_TAG}_${NEXT_TAG}.txt"
-
-# Check for root package incompatible changes
-ESCAPED_PATH=$(echo "$MODULE_PATH" | sed 's/[.\/]/\\&/g')
-ROOT_INCOMPAT=$(echo "$RESULT" | sed -n "/^# ${ESCAPED_PATH}$/,/^# ${ESCAPED_PATH}\//{ /^## incompatible/,/^## compatible\|^$/p }" | grep -v '^##' | grep -v '^$' || true)
-if [ -n "$ROOT_INCOMPAT" ]; then
+# Step 6: Run gorelease (skip in bootstrap mode)
+if $BOOTSTRAP; then
+  echo "[6/6] Skipping gorelease (bootstrap mode)"
   echo ""
-  echo "⚠️  ROOT PACKAGE INCOMPATIBLE CHANGES:"
-  echo "$ROOT_INCOMPAT"
-  echo ""
-  echo "Oracle consultation may be needed."
+  echo "✅ Bootstrap $NEXT_TAG complete"
 else
-  echo ""
-  echo "✅ Root package: CLEAN (no incompatible changes)"
+  echo "[6/6] Running gorelease $PREV_TAG → $NEXT_TAG..."
+  mkdir -p "$RESULTS"
+  GOPATH=$(go env GOPATH)
+  go clean -cache 2>/dev/null
+  rm -rf "$GOPATH/pkg/mod/cache/download/$MODULE_PATH"
+  chmod -R u+w "$GOPATH/pkg/mod/$(echo $MODULE_PATH | sed 's|/|/|')@$PREV_TAG" 2>/dev/null || true
+  rm -rf "$GOPATH/pkg/mod/$MODULE_PATH@$PREV_TAG" 2>/dev/null || true
+
+  RESULT=$(GOPROXY="file:///tmp/gorelease-proxy,direct" \
+    gorelease -base="$PREV_TAG" -version="$NEXT_TAG" 2>&1 || true)
+
+  echo "$RESULT"
+  echo "$RESULT" > "$RESULTS/stablerpc_${PREV_TAG}_${NEXT_TAG}.txt"
+
+  # Check for root package incompatible changes
+  ESCAPED_PATH=$(echo "$MODULE_PATH" | sed 's/[.\/]/\\&/g')
+  ROOT_INCOMPAT=$(echo "$RESULT" | sed -n "/^# ${ESCAPED_PATH}$/,/^# ${ESCAPED_PATH}\//{ /^## incompatible/,/^## compatible\|^$/p }" | grep -v '^##' | grep -v '^$' || true)
+  if [ -n "$ROOT_INCOMPAT" ]; then
+    echo ""
+    echo "⚠️  ROOT PACKAGE INCOMPATIBLE CHANGES:"
+    echo "$ROOT_INCOMPAT"
+    echo ""
+    echo "Oracle consultation may be needed."
+  else
+    echo ""
+    echo "✅ Root package: CLEAN (no incompatible changes)"
+  fi
 fi
