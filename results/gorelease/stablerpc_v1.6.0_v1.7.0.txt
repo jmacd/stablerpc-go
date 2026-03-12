@@ -76,6 +76,9 @@ ConnectOptions.WriteBufferSize: added
 ServerConfig.ReadBufferSize: added
 ServerConfig.WriteBufferSize: added
 
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
 # summary
 v1.7.0 is not a valid semantic version for this release.
 There are incompatible changes.

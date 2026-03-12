@@ -6,6 +6,9 @@ Version: added
 ## compatible changes
 (*Stream).GoString: added
 
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
 # summary
 v1.2.1 is not a valid semantic version for this release.
 There are compatible changes, but the minor version is not incremented

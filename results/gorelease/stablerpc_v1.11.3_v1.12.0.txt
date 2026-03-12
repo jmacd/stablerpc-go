@@ -1,8 +1,5 @@
 # github.com/jmacd/stablerpc-go
 ## compatible changes
-(*ClientConn).ChannelzMetric: added
-(*Server).ChannelzMetric: added
-RegisterChannelz: added
 ServerTransportStreamFromContext: added
 WithChannelzParentID: added
 WithDisableServiceConfig: added
@@ -946,6 +943,9 @@ ServerTransport.IncrMsgSent: added
 ## compatible changes
 ConnectOptions.ChannelzParentID: added
 ServerConfig.ChannelzParentID: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
 v1.12.0 is not a valid semantic version for this release.

@@ -37,6 +37,9 @@ NewServerHandlerTransport: changed from func(net/http.ResponseWriter, *net/http.
 (*Stream).ContentSubtype: added
 CallHdr.ContentSubtype: added
 
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
 # summary
 v1.10.0 is not a valid semantic version for this release.
 There are incompatible changes.

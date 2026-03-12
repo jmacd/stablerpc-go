@@ -1,8 +1,3 @@
-# github.com/jmacd/stablerpc-go
-## incompatible changes
-(*ClientConn).ChannelzMetric: changed from func() *github.com/jmacd/stablerpc-go/channelz.ChannelInternalMetric to func() *github.com/jmacd/stablerpc-go/internal/channelz.ChannelInternalMetric
-(*Server).ChannelzMetric: changed from func() *github.com/jmacd/stablerpc-go/channelz.ServerInternalMetric to func() *github.com/jmacd/stablerpc-go/internal/channelz.ServerInternalMetric
-
 # github.com/jmacd/stablerpc-go/balancer
 ## compatible changes
 ConnectivityStateEvaluator: added
@@ -191,6 +186,9 @@ FromContextError: added
 # github.com/jmacd/stablerpc-go/test/leakcheck
 ## incompatible changes
 package removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
 v1.13.0 is not a valid semantic version for this release.

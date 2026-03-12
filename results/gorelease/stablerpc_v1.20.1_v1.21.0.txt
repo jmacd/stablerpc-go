@@ -1,8 +1,5 @@
 # github.com/jmacd/stablerpc-go
-## incompatible changes
-ServerOption: changed from func(*options) to interface{apply(*serverOptions)}
 ## compatible changes
-EmptyServerOption: added
 PreparedMsg: added
 WithChainStreamInterceptor: added
 WithChainUnaryInterceptor: added

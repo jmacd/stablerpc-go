@@ -1,9 +1,6 @@
 # github.com/jmacd/stablerpc-go
-## incompatible changes
-DialOption: changed from func(*dialOptions) to interface{apply(*dialOptions)}
 ## compatible changes
 (*ClientConn).Target: added
-EmptyDialOption: added
 MaxHeaderListSize: added
 MaxRetryRPCBufferSize: added
 MaxRetryRPCBufferSizeCallOption: added
@@ -41,6 +38,9 @@ DoSpecialStatusMessage: added
 # github.com/jmacd/stablerpc-go/transport
 ## incompatible changes
 package removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
 v1.14.0 is not a valid semantic version for this release.

@@ -103,13 +103,17 @@ echo "[3/6] Applying stability fixes..."
 # Fix A: Seal the deprecated Stream interface only.
 # ClientStream/ServerStream are NOT sealed because internal packages 
 # define their own implementations that we can't modify.
+# At v1.14.0+, ClientStream/ServerStream no longer embed Stream, so sealing
+# Stream would make them stop implementing it. Skip sealing in that case.
 if grep -q 'type Stream interface' stream.go 2>/dev/null; then
-  if ! grep -q 'privateStream()' stream.go; then
-    # Only insert in the FIRST occurrence (Stream interface, not ClientStream/ServerStream)
-    sed -i '0,/^\tRecvMsg(m interface{}) error$/s/^\tRecvMsg(m interface{}) error$/\tRecvMsg(m interface{}) error\n\tprivateStream()/' stream.go
-  fi
-  # Add privateStream() to ALL stream implementation structs in stream.go.
-  python3 -c "
+  # Only seal if ClientStream still embeds Stream
+  if grep -A 30 'type ClientStream interface' stream.go | grep -Pq '^\tStream$'; then
+    if ! grep -q 'privateStream()' stream.go; then
+      # Only insert in the FIRST occurrence (Stream interface, not ClientStream/ServerStream)
+      sed -i '0,/^\tRecvMsg(m interface{}) error$/s/^\tRecvMsg(m interface{}) error$/\tRecvMsg(m interface{}) error\n\tprivateStream()/' stream.go
+    fi
+    # Add privateStream() to ALL stream implementation structs in stream.go.
+    python3 -c "
 import re
 with open('stream.go', 'r') as f:
     content = f.read()
@@ -133,7 +137,10 @@ for s in structs:
 with open('stream.go', 'w') as f:
     f.write(content)
 "
-  echo "  Sealed Stream interface"
+    echo "  Sealed Stream interface"
+  else
+    echo "  Stream not sealed (ClientStream no longer embeds Stream)"
+  fi
 fi
 
 # Fix B: GetServiceInfoV1 wrapper (if GetServiceInfo exists and V1 doesn't)
@@ -409,6 +416,335 @@ with open('service_config.go', 'w') as f:
   # cc.sc is declared as ServiceConfig (interface) — needs no init, zero value is nil.
   # But if there's 'sc    ServiceConfig' in a struct, that's fine as an interface field.
 fi
+
+# Fix F: DialOption func → interface (pre-v1.14.0).
+# At v1.14.0, grpc-go itself converts DialOption to an interface, so this is a no-op.
+# We apply the same conversion from v1.0.0 with hindsight.
+for DIAL_SRC in clientconn.go dialoptions.go; do
+  if grep -q '^type DialOption func(\*dialOptions)' "$DIAL_SRC" 2>/dev/null; then
+    python3 -c "
+import re
+with open('$DIAL_SRC', 'r') as f:
+    content = f.read()
+
+# Replace type definition with interface + adapter
+content = content.replace(
+    'type DialOption func(*dialOptions)',
+    '''// DialOption configures how we set up the connection.
+type DialOption interface {
+\tapply(*dialOptions)
+}
+
+// EmptyDialOption does not alter the dial configuration.
+type EmptyDialOption struct{}
+
+func (EmptyDialOption) apply(*dialOptions) {}
+
+type funcDialOption struct {
+\tf func(*dialOptions)
+}
+
+func (fdo *funcDialOption) apply(do *dialOptions) { fdo.f(do) }
+
+func newFuncDialOption(f func(*dialOptions)) *funcDialOption {
+\treturn &funcDialOption{f: f}
+}''')
+
+# Wrap all 'return func(o *dialOptions) {' blocks with newFuncDialOption(...)
+lines = content.split('\n')
+i = 0
+while i < len(lines):
+    if 'return func(o *dialOptions)' in lines[i]:
+        brace_depth = 0
+        start = i
+        j = i
+        while j < len(lines):
+            brace_depth += lines[j].count('{') - lines[j].count('}')
+            if brace_depth == 0 and j > start:
+                lines[start] = lines[start].replace(
+                    'return func(o *dialOptions)',
+                    'return newFuncDialOption(func(o *dialOptions)')
+                lines[j] = lines[j].rstrip() + ')'
+                break
+            j += 1
+    i += 1
+content = '\n'.join(lines)
+
+# Fix call sites: opt(&cc.dopts) → opt.apply(&cc.dopts)
+content = re.sub(r'\bopt\(&cc\.dopts\)', 'opt.apply(&cc.dopts)', content)
+# Also handle: o(&cc.dopts) variant
+content = re.sub(r'\bo\(&cc\.dopts\)', 'o.apply(&cc.dopts)', content)
+
+with open('$DIAL_SRC', 'w') as f:
+    f.write(content)
+"
+    echo "  Converted DialOption func to interface in $DIAL_SRC"
+    break
+  fi
+done
+
+# Fix F2: Wrap remaining func(o *dialOptions) literals in ALL root .go files.
+# After Fix F converts the type definition, other files may still use func
+# literals as DialOption values (e.g., grpclb.go).
+for src in *.go; do
+  if grep -q 'func(o \*dialOptions)' "$src" 2>/dev/null && ! grep -q 'newFuncDialOption' "$src" 2>/dev/null; then
+    python3 -c "
+import re
+with open('$src', 'r') as f:
+    content = f.read()
+lines = content.split('\n')
+i = 0
+while i < len(lines):
+    # Match func(o *dialOptions) that is NOT already wrapped
+    if 'func(o *dialOptions)' in lines[i] and 'newFuncDialOption' not in lines[i]:
+        brace_depth = 0
+        start = i
+        j = i
+        while j < len(lines):
+            brace_depth += lines[j].count('{') - lines[j].count('}')
+            if brace_depth == 0 and j >= start:
+                lines[start] = lines[start].replace(
+                    'func(o *dialOptions)',
+                    'newFuncDialOption(func(o *dialOptions)')
+                lines[j] = lines[j].rstrip() + ')'
+                break
+            j += 1
+    i += 1
+content = '\n'.join(lines)
+with open('$src', 'w') as f:
+    f.write(content)
+"
+    echo "  Wrapped DialOption func literals in $src"
+  fi
+done
+
+# Fix G: ServerOption func → interface (pre-v1.21.0).
+# At v1.21.0, grpc-go converts ServerOption to an interface.
+# The internal struct is 'options' pre-v1.21.0 and 'serverOptions' at v1.21.0+.
+if grep -q '^type ServerOption func(\*options)' server.go 2>/dev/null; then
+  python3 -c "
+import re
+with open('server.go', 'r') as f:
+    content = f.read()
+
+# Replace type definition with interface + adapter
+content = content.replace(
+    'type ServerOption func(*options)',
+    '''// ServerOption sets options such as credentials, codec and keepalive parameters, etc.
+type ServerOption interface {
+\tapply(*options)
+}
+
+// EmptyServerOption does not alter the server configuration.
+type EmptyServerOption struct{}
+
+func (EmptyServerOption) apply(*options) {}
+
+type funcServerOption struct {
+\tf func(*options)
+}
+
+func (fdo *funcServerOption) apply(do *options) { fdo.f(do) }
+
+func newFuncServerOption(f func(*options)) *funcServerOption {
+\treturn &funcServerOption{f: f}
+}''')
+
+# Wrap all 'return func(o *options) {' blocks
+lines = content.split('\n')
+i = 0
+while i < len(lines):
+    if re.search(r'return func\(o \*options\)', lines[i]):
+        brace_depth = 0
+        start = i
+        j = i
+        while j < len(lines):
+            brace_depth += lines[j].count('{') - lines[j].count('}')
+            if brace_depth == 0 and j > start:
+                lines[start] = re.sub(
+                    r'return func\(o \*options\)',
+                    'return newFuncServerOption(func(o *options)',
+                    lines[start])
+                lines[j] = lines[j].rstrip() + ')'
+                break
+            j += 1
+    i += 1
+content = '\n'.join(lines)
+
+# Fix call site: o(&opts) → o.apply(&opts) in NewServer
+content = re.sub(r'\bo\(&opts\)', 'o.apply(&opts)', content)
+
+with open('server.go', 'w') as f:
+    f.write(content)
+"
+  echo "  Converted ServerOption func to interface in server.go"
+fi
+
+# Fix G2: Wrap remaining func(o *options) literals in ALL root .go files.
+for src in *.go; do
+  if grep -q 'func(o \*options)' "$src" 2>/dev/null && ! grep -q 'newFuncServerOption' "$src" 2>/dev/null; then
+    python3 -c "
+import re
+with open('$src', 'r') as f:
+    content = f.read()
+lines = content.split('\n')
+i = 0
+while i < len(lines):
+    if re.search(r'func\(o \*options\)', lines[i]) and 'newFuncServerOption' not in lines[i]:
+        brace_depth = 0
+        start = i
+        j = i
+        while j < len(lines):
+            brace_depth += lines[j].count('{') - lines[j].count('}')
+            if brace_depth == 0 and j >= start:
+                lines[start] = re.sub(
+                    r'func\(o \*options\)',
+                    'newFuncServerOption(func(o *options)',
+                    lines[start])
+                lines[j] = lines[j].rstrip() + ')'
+                break
+            j += 1
+    i += 1
+content = '\n'.join(lines)
+with open('$src', 'w') as f:
+    f.write(content)
+"
+    echo "  Wrapped ServerOption func literals in $src"
+  fi
+done
+
+# Fix H: MethodConfig field types — use pointer types from v1.3.0 (hindsight).
+# At v1.3.0 fields are bool/time.Duration/uint32; at v1.4.0 they change to
+# *bool/*time.Duration/*int. We apply the v1.4.0 types from the start.
+# This only fires at v1.3.0-v1.3.x; v1.4.0+ already has pointer types.
+if grep -q 'WaitForReady bool' rpc_util.go 2>/dev/null; then
+  sed -i 's/WaitForReady bool/WaitForReady *bool/' rpc_util.go
+  sed -i 's/Timeout time\.Duration/Timeout *time.Duration/' rpc_util.go
+  sed -i 's/MaxReqSize uint32/MaxReqSize *int/' rpc_util.go
+  sed -i 's/MaxRespSize uint32/MaxRespSize *int/' rpc_util.go
+  # Fix field accesses in call.go and stream.go:
+  # mc.WaitForReady → (mc.WaitForReady != nil && *mc.WaitForReady)
+  # mc.Timeout > 0 → (mc.Timeout != nil && *mc.Timeout > 0)
+  # mc.Timeout → *mc.Timeout (in WithTimeout call)
+  for src in call.go stream.go; do
+    if [ -f "$src" ]; then
+      python3 -c "
+import re
+with open('$src', 'r') as f:
+    content = f.read()
+# !mc.WaitForReady → !(mc.WaitForReady != nil && *mc.WaitForReady)
+content = re.sub(r'!mc\.WaitForReady\b', '!(mc.WaitForReady != nil && *mc.WaitForReady)', content)
+# mc.Timeout > 0 → mc.Timeout != nil && *mc.Timeout > 0
+content = re.sub(r'mc\.Timeout > 0', 'mc.Timeout != nil && *mc.Timeout > 0', content)
+# ctx, cancel = context.WithTimeout(ctx, mc.Timeout)
+# → ctx, cancel = context.WithTimeout(ctx, *mc.Timeout)
+content = re.sub(r'WithTimeout\(ctx, mc\.Timeout\)', 'WithTimeout(ctx, *mc.Timeout)', content)
+with open('$src', 'w') as f:
+    f.write(content)
+"
+    fi
+  done
+  echo "  Applied MethodConfig pointer types (hindsight from v1.4.0)"
+fi
+
+# Fix H2: BalancerConfig — add Dialer field from v1.0.5 to prevent
+# comparability change at v1.4.0. Making the struct non-comparable from the
+# start means adding a func field doesn't change comparability later.
+if [ -f balancer.go ] && grep -q 'type BalancerConfig struct' balancer.go && \
+   ! grep -q 'Dialer' balancer.go; then
+  sed -i '/DialCreds credentials.TransportCredentials/a\\tDialer func(context.Context, string) (net.Conn, error)' balancer.go
+  # Ensure "net" is imported
+  if ! grep -q '"net"' balancer.go; then
+    sed -i '/^import (/a\\t"net"' balancer.go
+  fi
+  echo "  Added Dialer field to BalancerConfig (prevents comparability break)"
+fi
+
+# Fix I: ChannelzMetric — remove EXPERIMENTAL methods from public API.
+# ChannelzMetric() was marked "EXPERIMENTAL API" and its return type changed
+# (channelz→internal/channelz at v1.13.0) then removed at v1.15.0.
+# Instead of stabilizing it, we remove it from the public surface and use
+# internal wrappers for the channelz.Channel/Server interface requirements.
+if grep -q 'func (cc \*ClientConn) ChannelzMetric' clientconn.go 2>/dev/null; then
+  # Rename to unexported: ChannelzMetric → channelzMetric
+  sed -i 's/func (cc \*ClientConn) ChannelzMetric/func (cc *ClientConn) channelzMetric/' clientconn.go
+  sed -i 's/func (ac \*addrConn) ChannelzMetric/func (ac *addrConn) channelzMetric/' clientconn.go
+  # Add wrapper type and use it for RegisterChannel
+  python3 -c "
+import re
+with open('clientconn.go', 'r') as f:
+    content = f.read()
+
+# Add wrapper types before the first use
+wrapper = '''
+// channelzClientConn wraps ClientConn to implement channelz.Channel internally.
+type channelzClientConn struct{ cc *ClientConn }
+func (w *channelzClientConn) ChannelzMetric() *channelz.ChannelInternalMetric { return w.cc.channelzMetric() }
+
+type channelzAddrConn struct{ ac *addrConn }
+func (w *channelzAddrConn) ChannelzMetric() *channelz.ChannelInternalMetric { return w.ac.channelzMetric() }
+
+'''
+
+# Insert wrapper before the first channelz.RegisterChannel call
+idx = content.find('channelz.RegisterChannel(')
+if idx >= 0:
+    # Find the start of the line
+    line_start = content.rfind('\n', 0, idx) + 1
+    # Insert wrapper before this line's function
+    # Find the func header above
+    func_start = content.rfind('\nfunc ', 0, idx)
+    if func_start >= 0:
+        content = content[:func_start] + wrapper + content[func_start:]
+
+# Replace RegisterChannel(cc, ...) with RegisterChannel(&channelzClientConn{cc}, ...)
+content = re.sub(r'channelz\.RegisterChannel\(cc,', r'channelz.RegisterChannel(&channelzClientConn{cc},', content)
+content = re.sub(r'channelz\.RegisterSubChannel\(ac,', r'channelz.RegisterSubChannel(&channelzAddrConn{ac},', content)
+
+with open('clientconn.go', 'w') as f:
+    f.write(content)
+"
+  echo "  Removed EXPERIMENTAL ChannelzMetric from ClientConn public API"
+fi
+if grep -q 'func (s \*Server) ChannelzMetric' server.go 2>/dev/null; then
+  sed -i 's/func (s \*Server) ChannelzMetric/func (s *Server) channelzMetric/' server.go
+  python3 -c "
+import re
+with open('server.go', 'r') as f:
+    content = f.read()
+
+wrapper = '''
+type channelzServer struct{ s *Server }
+func (w *channelzServer) ChannelzMetric() *channelz.ServerInternalMetric { return w.s.channelzMetric() }
+
+'''
+
+idx = content.find('channelz.RegisterServer(')
+if idx >= 0:
+    func_start = content.rfind('\nfunc ', 0, idx)
+    if func_start >= 0:
+        content = content[:func_start] + wrapper + content[func_start:]
+
+content = re.sub(r'channelz\.RegisterServer\(s,', r'channelz.RegisterServer(&channelzServer{s},', content)
+
+with open('server.go', 'w') as f:
+    f.write(content)
+"
+  echo "  Removed EXPERIMENTAL ChannelzMetric from Server public API"
+fi
+# Remove RegisterChannelz from public API (also EXPERIMENTAL)
+if grep -q '^func RegisterChannelz()' clientconn.go 2>/dev/null; then
+  sed -i 's/^func RegisterChannelz()/func registerChannelz()/' clientconn.go
+  # Fix any callers of RegisterChannelz in root package
+  sed -i 's/\bRegisterChannelz()/registerChannelz()/g' clientconn.go
+  echo "  Removed EXPERIMENTAL RegisterChannelz from public API"
+fi
+
+# Fix J: Retain ChannelzMetric + RegisterChannelz (v1.15.0+).
+# These are retained as deprecated stubs via patches.
+
+# Fix K: Retain WithWaitForHandshake (v1.23.0+).
+# Retained as deprecated stub via patches/v1.23.0/waitforhandshake_compat.go.
 
 # Step 4: Build
 echo "[4/6] Building..."

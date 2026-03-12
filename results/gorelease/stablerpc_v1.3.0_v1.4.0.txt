@@ -1,13 +1,6 @@
 # github.com/jmacd/stablerpc-go
-## incompatible changes
-BalancerConfig: old is comparable, new is not
-MethodConfig.MaxReqSize: changed from uint32 to *int
-MethodConfig.MaxRespSize: changed from uint32 to *int
-MethodConfig.Timeout: changed from time.Duration to *time.Duration
-MethodConfig.WaitForReady: changed from bool to *bool
 ## compatible changes
 (*ClientConn).GetMethodConfig: added
-BalancerConfig.Dialer: added
 EmptyCallOption: added
 InitialConnWindowSize: added
 InitialWindowSize: added
@@ -61,6 +54,9 @@ ConnectOptions.InitialConnWindowSize: added
 ConnectOptions.InitialWindowSize: added
 ServerConfig.InitialConnWindowSize: added
 ServerConfig.InitialWindowSize: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
 v1.4.0 is not a valid semantic version for this release.
