@@ -1,0 +1,48 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+PreparedMsg: added
+WithChainStreamInterceptor: added
+WithChainUnaryInterceptor: added
+
+# github.com/jmacd/stablerpc-go/balancer
+## compatible changes
+BuildOptions.Target: added
+
+# github.com/jmacd/stablerpc-go/balancer/xds/edsbalancer
+## incompatible changes
+NewXDSBalancer: changed from func(github.com/jmacd/stablerpc-go/balancer.ClientConn) *EDSBalancer to func(github.com/jmacd/stablerpc-go/balancer.ClientConn, github.com/jmacd/stablerpc-go/balancer/xds/lrs.Store) *EDSBalancer
+
+# github.com/jmacd/stablerpc-go/balancer/xds/lrs
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark
+## incompatible changes
+AddOne: removed
+
+# github.com/jmacd/stablerpc-go/benchmark/flags
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/stats
+## incompatible changes
+Features.EnableCompressor: removed
+## compatible changes
+Features.EnablePreloader: added
+Features.ModeCompressor: added
+Features.UseBufConn: added
+
+# github.com/jmacd/stablerpc-go/interop
+## compatible changes
+DoPickFirstUnary: added
+
+# github.com/jmacd/stablerpc-go/interop/grpc_testing
+## compatible changes
+(*SimpleRequest).GetFillServerId: added
+(*SimpleResponse).GetServerId: added
+SimpleRequest.FillServerId: added
+SimpleResponse.ServerId: added
+
+# summary
+v1.21.0 is not a valid semantic version for this release.
+There are incompatible changes.

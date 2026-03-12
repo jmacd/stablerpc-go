@@ -1,0 +1,12 @@
+# github.com/jmacd/stablerpc-go/resolver/dns
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver/passthrough
+## compatible changes
+package added
+
+# summary
+v1.25.1 is not a valid semantic version for this release.
+There are compatible changes, but the minor version is not incremented
+over the base version (v1.25.0).

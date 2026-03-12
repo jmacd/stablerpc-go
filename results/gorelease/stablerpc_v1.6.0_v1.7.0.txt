@@ -1,0 +1,84 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+ReadBufferSize: added
+WithBalancerBuilder: added
+WithReadBufferSize: added
+WithWriteBufferSize: added
+WriteBufferSize: added
+
+# github.com/jmacd/stablerpc-go/balancer
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/roundrobin
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark
+## incompatible changes
+Features: removed
+
+# github.com/jmacd/stablerpc-go/benchmark/benchresult
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/latency
+## compatible changes
+LAN: added
+Local: added
+Longhaul: added
+WAN: added
+
+# github.com/jmacd/stablerpc-go/benchmark/primitives
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/stats
+## compatible changes
+(*Stats).BenchString: added
+(*Stats).GetBenchmarkResults: added
+(*Stats).SetBenchmarkResult: added
+(*Stats).SortLatency: added
+BenchResults: added
+Features: added
+PartialPrintString: added
+
+# github.com/jmacd/stablerpc-go/resolver
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver/dns
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver/manual
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver/passthrough
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/stats
+## incompatible changes
+OutHeader.WireLength: removed
+
+# github.com/jmacd/stablerpc-go/test/leakcheck
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/transport
+## incompatible changes
+NewClientTransport: changed from func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions) (ClientTransport, error) to func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions, time.Duration) (ClientTransport, error)
+## compatible changes
+ConnectOptions.ReadBufferSize: added
+ConnectOptions.WriteBufferSize: added
+ServerConfig.ReadBufferSize: added
+ServerConfig.WriteBufferSize: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.7.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,113 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+CompressorCallOption: added
+ContentSubtypeCallOption: added
+CustomCodecCallOption: added
+FailFastCallOption: added
+HeaderCallOption: added
+MaxRecvMsgSizeCallOption: added
+MaxSendMsgSizeCallOption: added
+NewContextWithServerTransportStream: added
+NewGZIPCompressorWithLevel: added
+PeerCallOption: added
+PerRPCCredsCallOption: added
+ServerTransportStream: added
+TrailerCallOption: added
+
+# github.com/jmacd/stablerpc-go/benchmark
+## incompatible changes
+ServerInfo.Addr: removed
+ServerInfo.Network: removed
+StartServer: changed from func(ServerInfo, ...github.com/jmacd/stablerpc-go.ServerOption) (string, func()) to func(ServerInfo, ...github.com/jmacd/stablerpc-go.ServerOption) func()
+## compatible changes
+ServerInfo.Listener: added
+
+# github.com/jmacd/stablerpc-go/credentials/alts
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/authinfo
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/conn
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/handshaker
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/handshaker/service
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/proto/grpc_gcp
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/testutil
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/encoding/gzip
+## compatible changes
+SetLevel: added
+
+# github.com/jmacd/stablerpc-go/examples/rpc_errors/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/rpc_errors/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/alts/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/alts/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/reflection/grpc_testingv3
+## compatible changes
+(*SearchRequestV3).GetQuery: added
+(*SearchResponseV3).GetState: added
+(*SearchResponseV3_Result).GetMetadata: added
+(*SearchResponseV3_Result).GetSnippets: added
+(*SearchResponseV3_Result).GetTitle: added
+(*SearchResponseV3_Result).GetUrl: added
+SearchResponseV3.State: added
+SearchResponseV3_FRESH: added
+SearchResponseV3_Result.Metadata: added
+SearchResponseV3_Result_Value: added
+SearchResponseV3_Result_Value_Int: added
+SearchResponseV3_Result_Value_Real: added
+SearchResponseV3_Result_Value_Str: added
+SearchResponseV3_STALE: added
+SearchResponseV3_State: added
+SearchResponseV3_State_name: added
+SearchResponseV3_State_value: added
+SearchResponseV3_UNKNOWN: added
+
+# github.com/jmacd/stablerpc-go/stats
+## compatible changes
+End.BeginTime: added
+
+# github.com/jmacd/stablerpc-go/transport
+## incompatible changes
+StreamFromContext: removed
+## compatible changes
+(*Stream).SendHeader: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.11.0 is not a valid semantic version for this release.
+There are incompatible changes.

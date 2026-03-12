@@ -1,0 +1,277 @@
+# github.com/jmacd/stablerpc-go
+## incompatible changes
+AddrMetadataGRPCLB: removed
+Address: removed
+AddressType: removed
+Backend: removed
+Balancer: removed
+BalancerConfig: removed
+BalancerGetOptions: removed
+GRPCLB: removed
+NewGRPCLBBalancer: removed
+RoundRobin: removed
+WithBalancer: removed
+## compatible changes
+NumStreamWorkers: added
+WithReturnConnectionError: added
+
+# github.com/jmacd/stablerpc-go/balancer
+## incompatible changes
+Balancer.HandleResolvedAddrs: removed
+Balancer.HandleSubConnStateChange: removed
+Balancer.ResolverError: added
+Balancer.UpdateClientConnState: added
+Balancer.UpdateSubConnState: added
+ClientConn.UpdateBalancerState: removed
+Picker.Pick: changed from func(context.Context, PickInfo) (SubConn, func(DoneInfo), error) to func(PickInfo) (PickResult, error)
+
+# github.com/jmacd/stablerpc-go/balancer/base
+## incompatible changes
+NewBalancerBuilder: changed from func(string, PickerBuilder) github.com/jmacd/stablerpc-go/balancer.Builder to func(string, PickerBuilder, Config) github.com/jmacd/stablerpc-go/balancer.Builder
+NewBalancerBuilderWithConfig: removed
+NewErrPickerV2: changed from func(error) github.com/jmacd/stablerpc-go/balancer.V2Picker to func(error) github.com/jmacd/stablerpc-go/balancer.Picker
+PickerBuilder.Build: changed from func(map[github.com/jmacd/stablerpc-go/resolver.Address]github.com/jmacd/stablerpc-go/balancer.SubConn) github.com/jmacd/stablerpc-go/balancer.Picker to func(PickerBuildInfo) github.com/jmacd/stablerpc-go/balancer.Picker
+V2PickerBuilder.Build: changed from func(PickerBuildInfo) github.com/jmacd/stablerpc-go/balancer.V2Picker to func(PickerBuildInfo) github.com/jmacd/stablerpc-go/balancer.Picker
+## compatible changes
+NewBalancerBuilderV2: changed from func to var
+NewErrPickerV2: changed from func to var
+
+# github.com/jmacd/stablerpc-go/balancer/grpclb/state
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/weightedroundrobin
+## compatible changes
+GetAddrInfo: added
+SetAddrInfo: added
+
+# github.com/jmacd/stablerpc-go/benchmark/stats
+## errors in base version:
+benchmark/stats/stats.go:298:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# github.com/jmacd/stablerpc-go/binarylog/grpc_binarylog_v1
+## incompatible changes
+(*GrpcLogEntry).XXX_OneofFuncs: removed
+## compatible changes
+(*GrpcLogEntry).XXX_OneofWrappers: added
+
+# github.com/jmacd/stablerpc-go/credentials
+## compatible changes
+ClientHandshakeInfo: added
+ClientHandshakeInfoFromContext: added
+Invalid: added
+
+# github.com/jmacd/stablerpc-go/credentials/local
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/features/authentication/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/authentication/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/cancellation/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/cancellation/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/compression/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/compression/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/deadline/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/deadline/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/debugging/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/debugging/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/encryption/ALTS/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/encryption/ALTS/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/encryption/TLS/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/encryption/TLS/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/errors/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/errors/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/health/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/health/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/interceptor/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/interceptor/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/keepalive/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/keepalive/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/load_balancing/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/load_balancing/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/metadata/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/metadata/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/multiplex/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/multiplex/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/name_resolving/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/name_resolving/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/profiling/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/profiling/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/proto
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/proto/echo
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/reflection/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/retry/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/retry/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/wait_for_ready
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/xds/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/features/xds/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/helloworld/greeter_client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/helloworld/greeter_server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/helloworld/helloworld
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/helloworld/mock_helloworld
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/route_guide/client
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/route_guide/mock_routeguide
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/route_guide/routeguide
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/examples/route_guide/server
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/health
+## compatible changes
+Server.UnimplementedHealthServer: added
+
+# github.com/jmacd/stablerpc-go/naming
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/xds
+## compatible changes
+package added
+
+# summary
+v1.30.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

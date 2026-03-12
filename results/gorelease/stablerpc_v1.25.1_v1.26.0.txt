@@ -1,0 +1,78 @@
+# github.com/jmacd/stablerpc-go/attributes
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/balancer
+## incompatible changes
+ClientConn.ResolveNow: changed from func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOption) to func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOptions)
+ClientConn.UpdateState: added
+## compatible changes
+PickInfo: added
+PickOptions.Ctx: added
+PickResult: added
+State: added
+SubConnState.ConnectionError: added
+TransientFailureError: added
+V2Picker: added
+
+# github.com/jmacd/stablerpc-go/balancer/base
+## compatible changes
+NewBalancerBuilderV2: added
+NewErrPickerV2: added
+PickerBuildInfo: added
+SubConnInfo: added
+V2PickerBuilder: added
+
+# github.com/jmacd/stablerpc-go/benchmark/stats
+## errors in release version:
+benchmark/stats/stats.go:273:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+## compatible changes
+BenchResults.GoVersion: added
+BenchResults.GrpcVersion: added
+
+# github.com/jmacd/stablerpc-go/interop/grpc_testing
+## compatible changes
+(*SimpleRequest).GetFillGrpclbRouteType: added
+(*SimpleResponse).GetGrpclbRouteType: added
+GrpclbRouteType: added
+GrpclbRouteType_GRPCLB_ROUTE_TYPE_BACKEND: added
+GrpclbRouteType_GRPCLB_ROUTE_TYPE_FALLBACK: added
+GrpclbRouteType_GRPCLB_ROUTE_TYPE_UNKNOWN: added
+GrpclbRouteType_name: added
+GrpclbRouteType_value: added
+SimpleRequest.FillGrpclbRouteType: added
+SimpleResponse.GrpclbRouteType: added
+
+# github.com/jmacd/stablerpc-go/interop/grpclb_fallback
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver
+## compatible changes
+Address.Attributes: added
+BuildOptions: added
+ResolveNowOptions: added
+State.Attributes: added
+
+# github.com/jmacd/stablerpc-go/resolver/manual
+## incompatible changes
+(*Resolver).Build: changed from func(github.com/jmacd/stablerpc-go/resolver.Target, github.com/jmacd/stablerpc-go/resolver.ClientConn, github.com/jmacd/stablerpc-go/resolver.BuildOption) (github.com/jmacd/stablerpc-go/resolver.Resolver, error) to func(github.com/jmacd/stablerpc-go/resolver.Target, github.com/jmacd/stablerpc-go/resolver.ClientConn, github.com/jmacd/stablerpc-go/resolver.BuildOptions) (github.com/jmacd/stablerpc-go/resolver.Resolver, error)
+(*Resolver).ResolveNow: changed from func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOption) to func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOptions)
+Resolver.ResolveNowCallback: changed from func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOption) to func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOptions)
+
+# github.com/jmacd/stablerpc-go/stats
+## incompatible changes
+InHeader: old is comparable, new is not
+InTrailer: old is comparable, new is not
+OutHeader: old is comparable, new is not
+OutTrailer: old is comparable, new is not
+## compatible changes
+InHeader.Header: added
+InTrailer.Trailer: added
+OutHeader.Header: added
+OutTrailer.Trailer: added
+
+# summary
+v1.26.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

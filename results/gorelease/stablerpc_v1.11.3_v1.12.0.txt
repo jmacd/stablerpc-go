@@ -1,0 +1,952 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+ServerTransportStreamFromContext: added
+WithChannelzParentID: added
+WithDisableServiceConfig: added
+
+# github.com/jmacd/stablerpc-go/balancer
+## compatible changes
+BuildOptions.ChannelzParentID: added
+
+# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
+## incompatible changes
+ByteBufferParams: old is comparable, new is not
+ClientArgs: old is comparable, new is not
+ClientStats: old is comparable, new is not
+ClientStatus: old is comparable, new is not
+ClosedLoopParams: old is comparable, new is not
+ComplexProtoParams: old is comparable, new is not
+CoreRequest: old is comparable, new is not
+CoreResponse: old is comparable, new is not
+DeterministicParams: old is comparable, new is not
+EchoStatus: old is comparable, new is not
+HistogramParams: old is comparable, new is not
+LoadParams: old is comparable, new is not
+Mark: old is comparable, new is not
+ParetoParams: old is comparable, new is not
+PayloadConfig: old is comparable, new is not
+PoissonParams: old is comparable, new is not
+ReconnectParams: old is comparable, new is not
+ResponseParameters: old is comparable, new is not
+Scenario: old is comparable, new is not
+SecurityParams: old is comparable, new is not
+ServerArgs: old is comparable, new is not
+ServerStats: old is comparable, new is not
+ServerStatus: old is comparable, new is not
+SimpleProtoParams: old is comparable, new is not
+SimpleRequest: old is comparable, new is not
+SimpleResponse: old is comparable, new is not
+StreamingInputCallRequest: old is comparable, new is not
+StreamingInputCallResponse: old is comparable, new is not
+StreamingOutputCallResponse: old is comparable, new is not
+UniformParams: old is comparable, new is not
+Void: old is comparable, new is not
+## compatible changes
+(*ByteBufferParams).XXX_DiscardUnknown: added
+(*ByteBufferParams).XXX_Marshal: added
+(*ByteBufferParams).XXX_Merge: added
+(*ByteBufferParams).XXX_Size: added
+(*ByteBufferParams).XXX_Unmarshal: added
+(*ClientArgs).XXX_DiscardUnknown: added
+(*ClientArgs).XXX_Marshal: added
+(*ClientArgs).XXX_Merge: added
+(*ClientArgs).XXX_Size: added
+(*ClientArgs).XXX_Unmarshal: added
+(*ClientConfig).XXX_DiscardUnknown: added
+(*ClientConfig).XXX_Marshal: added
+(*ClientConfig).XXX_Merge: added
+(*ClientConfig).XXX_Size: added
+(*ClientConfig).XXX_Unmarshal: added
+(*ClientStats).XXX_DiscardUnknown: added
+(*ClientStats).XXX_Marshal: added
+(*ClientStats).XXX_Merge: added
+(*ClientStats).XXX_Size: added
+(*ClientStats).XXX_Unmarshal: added
+(*ClientStatus).XXX_DiscardUnknown: added
+(*ClientStatus).XXX_Marshal: added
+(*ClientStatus).XXX_Merge: added
+(*ClientStatus).XXX_Size: added
+(*ClientStatus).XXX_Unmarshal: added
+(*ClosedLoopParams).XXX_DiscardUnknown: added
+(*ClosedLoopParams).XXX_Marshal: added
+(*ClosedLoopParams).XXX_Merge: added
+(*ClosedLoopParams).XXX_Size: added
+(*ClosedLoopParams).XXX_Unmarshal: added
+(*ComplexProtoParams).XXX_DiscardUnknown: added
+(*ComplexProtoParams).XXX_Marshal: added
+(*ComplexProtoParams).XXX_Merge: added
+(*ComplexProtoParams).XXX_Size: added
+(*ComplexProtoParams).XXX_Unmarshal: added
+(*CoreRequest).XXX_DiscardUnknown: added
+(*CoreRequest).XXX_Marshal: added
+(*CoreRequest).XXX_Merge: added
+(*CoreRequest).XXX_Size: added
+(*CoreRequest).XXX_Unmarshal: added
+(*CoreResponse).XXX_DiscardUnknown: added
+(*CoreResponse).XXX_Marshal: added
+(*CoreResponse).XXX_Merge: added
+(*CoreResponse).XXX_Size: added
+(*CoreResponse).XXX_Unmarshal: added
+(*DeterministicParams).XXX_DiscardUnknown: added
+(*DeterministicParams).XXX_Marshal: added
+(*DeterministicParams).XXX_Merge: added
+(*DeterministicParams).XXX_Size: added
+(*DeterministicParams).XXX_Unmarshal: added
+(*EchoStatus).XXX_DiscardUnknown: added
+(*EchoStatus).XXX_Marshal: added
+(*EchoStatus).XXX_Merge: added
+(*EchoStatus).XXX_Size: added
+(*EchoStatus).XXX_Unmarshal: added
+(*HistogramData).XXX_DiscardUnknown: added
+(*HistogramData).XXX_Marshal: added
+(*HistogramData).XXX_Merge: added
+(*HistogramData).XXX_Size: added
+(*HistogramData).XXX_Unmarshal: added
+(*HistogramParams).XXX_DiscardUnknown: added
+(*HistogramParams).XXX_Marshal: added
+(*HistogramParams).XXX_Merge: added
+(*HistogramParams).XXX_Size: added
+(*HistogramParams).XXX_Unmarshal: added
+(*LoadParams).XXX_DiscardUnknown: added
+(*LoadParams).XXX_Marshal: added
+(*LoadParams).XXX_Merge: added
+(*LoadParams).XXX_Size: added
+(*LoadParams).XXX_Unmarshal: added
+(*Mark).XXX_DiscardUnknown: added
+(*Mark).XXX_Marshal: added
+(*Mark).XXX_Merge: added
+(*Mark).XXX_Size: added
+(*Mark).XXX_Unmarshal: added
+(*ParetoParams).XXX_DiscardUnknown: added
+(*ParetoParams).XXX_Marshal: added
+(*ParetoParams).XXX_Merge: added
+(*ParetoParams).XXX_Size: added
+(*ParetoParams).XXX_Unmarshal: added
+(*Payload).XXX_DiscardUnknown: added
+(*Payload).XXX_Marshal: added
+(*Payload).XXX_Merge: added
+(*Payload).XXX_Size: added
+(*Payload).XXX_Unmarshal: added
+(*PayloadConfig).XXX_DiscardUnknown: added
+(*PayloadConfig).XXX_Marshal: added
+(*PayloadConfig).XXX_Merge: added
+(*PayloadConfig).XXX_Size: added
+(*PayloadConfig).XXX_Unmarshal: added
+(*PoissonParams).XXX_DiscardUnknown: added
+(*PoissonParams).XXX_Marshal: added
+(*PoissonParams).XXX_Merge: added
+(*PoissonParams).XXX_Size: added
+(*PoissonParams).XXX_Unmarshal: added
+(*ReconnectInfo).XXX_DiscardUnknown: added
+(*ReconnectInfo).XXX_Marshal: added
+(*ReconnectInfo).XXX_Merge: added
+(*ReconnectInfo).XXX_Size: added
+(*ReconnectInfo).XXX_Unmarshal: added
+(*ReconnectParams).XXX_DiscardUnknown: added
+(*ReconnectParams).XXX_Marshal: added
+(*ReconnectParams).XXX_Merge: added
+(*ReconnectParams).XXX_Size: added
+(*ReconnectParams).XXX_Unmarshal: added
+(*ResponseParameters).XXX_DiscardUnknown: added
+(*ResponseParameters).XXX_Marshal: added
+(*ResponseParameters).XXX_Merge: added
+(*ResponseParameters).XXX_Size: added
+(*ResponseParameters).XXX_Unmarshal: added
+(*Scenario).XXX_DiscardUnknown: added
+(*Scenario).XXX_Marshal: added
+(*Scenario).XXX_Merge: added
+(*Scenario).XXX_Size: added
+(*Scenario).XXX_Unmarshal: added
+(*Scenarios).XXX_DiscardUnknown: added
+(*Scenarios).XXX_Marshal: added
+(*Scenarios).XXX_Merge: added
+(*Scenarios).XXX_Size: added
+(*Scenarios).XXX_Unmarshal: added
+(*SecurityParams).XXX_DiscardUnknown: added
+(*SecurityParams).XXX_Marshal: added
+(*SecurityParams).XXX_Merge: added
+(*SecurityParams).XXX_Size: added
+(*SecurityParams).XXX_Unmarshal: added
+(*ServerArgs).XXX_DiscardUnknown: added
+(*ServerArgs).XXX_Marshal: added
+(*ServerArgs).XXX_Merge: added
+(*ServerArgs).XXX_Size: added
+(*ServerArgs).XXX_Unmarshal: added
+(*ServerConfig).XXX_DiscardUnknown: added
+(*ServerConfig).XXX_Marshal: added
+(*ServerConfig).XXX_Merge: added
+(*ServerConfig).XXX_Size: added
+(*ServerConfig).XXX_Unmarshal: added
+(*ServerStats).XXX_DiscardUnknown: added
+(*ServerStats).XXX_Marshal: added
+(*ServerStats).XXX_Merge: added
+(*ServerStats).XXX_Size: added
+(*ServerStats).XXX_Unmarshal: added
+(*ServerStatus).XXX_DiscardUnknown: added
+(*ServerStatus).XXX_Marshal: added
+(*ServerStatus).XXX_Merge: added
+(*ServerStatus).XXX_Size: added
+(*ServerStatus).XXX_Unmarshal: added
+(*SimpleProtoParams).XXX_DiscardUnknown: added
+(*SimpleProtoParams).XXX_Marshal: added
+(*SimpleProtoParams).XXX_Merge: added
+(*SimpleProtoParams).XXX_Size: added
+(*SimpleProtoParams).XXX_Unmarshal: added
+(*SimpleRequest).XXX_DiscardUnknown: added
+(*SimpleRequest).XXX_Marshal: added
+(*SimpleRequest).XXX_Merge: added
+(*SimpleRequest).XXX_Size: added
+(*SimpleRequest).XXX_Unmarshal: added
+(*SimpleResponse).XXX_DiscardUnknown: added
+(*SimpleResponse).XXX_Marshal: added
+(*SimpleResponse).XXX_Merge: added
+(*SimpleResponse).XXX_Size: added
+(*SimpleResponse).XXX_Unmarshal: added
+(*StreamingInputCallRequest).XXX_DiscardUnknown: added
+(*StreamingInputCallRequest).XXX_Marshal: added
+(*StreamingInputCallRequest).XXX_Merge: added
+(*StreamingInputCallRequest).XXX_Size: added
+(*StreamingInputCallRequest).XXX_Unmarshal: added
+(*StreamingInputCallResponse).XXX_DiscardUnknown: added
+(*StreamingInputCallResponse).XXX_Marshal: added
+(*StreamingInputCallResponse).XXX_Merge: added
+(*StreamingInputCallResponse).XXX_Size: added
+(*StreamingInputCallResponse).XXX_Unmarshal: added
+(*StreamingOutputCallRequest).XXX_DiscardUnknown: added
+(*StreamingOutputCallRequest).XXX_Marshal: added
+(*StreamingOutputCallRequest).XXX_Merge: added
+(*StreamingOutputCallRequest).XXX_Size: added
+(*StreamingOutputCallRequest).XXX_Unmarshal: added
+(*StreamingOutputCallResponse).XXX_DiscardUnknown: added
+(*StreamingOutputCallResponse).XXX_Marshal: added
+(*StreamingOutputCallResponse).XXX_Merge: added
+(*StreamingOutputCallResponse).XXX_Size: added
+(*StreamingOutputCallResponse).XXX_Unmarshal: added
+(*UniformParams).XXX_DiscardUnknown: added
+(*UniformParams).XXX_Marshal: added
+(*UniformParams).XXX_Merge: added
+(*UniformParams).XXX_Size: added
+(*UniformParams).XXX_Unmarshal: added
+(*Void).XXX_DiscardUnknown: added
+(*Void).XXX_Marshal: added
+(*Void).XXX_Merge: added
+(*Void).XXX_Size: added
+(*Void).XXX_Unmarshal: added
+ByteBufferParams.XXX_NoUnkeyedLiteral: added
+ByteBufferParams.XXX_sizecache: added
+ByteBufferParams.XXX_unrecognized: added
+ClientArgs.XXX_NoUnkeyedLiteral: added
+ClientArgs.XXX_sizecache: added
+ClientArgs.XXX_unrecognized: added
+ClientConfig.XXX_NoUnkeyedLiteral: added
+ClientConfig.XXX_sizecache: added
+ClientConfig.XXX_unrecognized: added
+ClientStats.XXX_NoUnkeyedLiteral: added
+ClientStats.XXX_sizecache: added
+ClientStats.XXX_unrecognized: added
+ClientStatus.XXX_NoUnkeyedLiteral: added
+ClientStatus.XXX_sizecache: added
+ClientStatus.XXX_unrecognized: added
+ClosedLoopParams.XXX_NoUnkeyedLiteral: added
+ClosedLoopParams.XXX_sizecache: added
+ClosedLoopParams.XXX_unrecognized: added
+ComplexProtoParams.XXX_NoUnkeyedLiteral: added
+ComplexProtoParams.XXX_sizecache: added
+ComplexProtoParams.XXX_unrecognized: added
+CoreRequest.XXX_NoUnkeyedLiteral: added
+CoreRequest.XXX_sizecache: added
+CoreRequest.XXX_unrecognized: added
+CoreResponse.XXX_NoUnkeyedLiteral: added
+CoreResponse.XXX_sizecache: added
+CoreResponse.XXX_unrecognized: added
+DeterministicParams.XXX_NoUnkeyedLiteral: added
+DeterministicParams.XXX_sizecache: added
+DeterministicParams.XXX_unrecognized: added
+EchoStatus.XXX_NoUnkeyedLiteral: added
+EchoStatus.XXX_sizecache: added
+EchoStatus.XXX_unrecognized: added
+HistogramData.XXX_NoUnkeyedLiteral: added
+HistogramData.XXX_sizecache: added
+HistogramData.XXX_unrecognized: added
+HistogramParams.XXX_NoUnkeyedLiteral: added
+HistogramParams.XXX_sizecache: added
+HistogramParams.XXX_unrecognized: added
+LoadParams.XXX_NoUnkeyedLiteral: added
+LoadParams.XXX_sizecache: added
+LoadParams.XXX_unrecognized: added
+Mark.XXX_NoUnkeyedLiteral: added
+Mark.XXX_sizecache: added
+Mark.XXX_unrecognized: added
+ParetoParams.XXX_NoUnkeyedLiteral: added
+ParetoParams.XXX_sizecache: added
+ParetoParams.XXX_unrecognized: added
+Payload.XXX_NoUnkeyedLiteral: added
+Payload.XXX_sizecache: added
+Payload.XXX_unrecognized: added
+PayloadConfig.XXX_NoUnkeyedLiteral: added
+PayloadConfig.XXX_sizecache: added
+PayloadConfig.XXX_unrecognized: added
+PoissonParams.XXX_NoUnkeyedLiteral: added
+PoissonParams.XXX_sizecache: added
+PoissonParams.XXX_unrecognized: added
+ReconnectInfo.XXX_NoUnkeyedLiteral: added
+ReconnectInfo.XXX_sizecache: added
+ReconnectInfo.XXX_unrecognized: added
+ReconnectParams.XXX_NoUnkeyedLiteral: added
+ReconnectParams.XXX_sizecache: added
+ReconnectParams.XXX_unrecognized: added
+ResponseParameters.XXX_NoUnkeyedLiteral: added
+ResponseParameters.XXX_sizecache: added
+ResponseParameters.XXX_unrecognized: added
+Scenario.XXX_NoUnkeyedLiteral: added
+Scenario.XXX_sizecache: added
+Scenario.XXX_unrecognized: added
+Scenarios.XXX_NoUnkeyedLiteral: added
+Scenarios.XXX_sizecache: added
+Scenarios.XXX_unrecognized: added
+SecurityParams.XXX_NoUnkeyedLiteral: added
+SecurityParams.XXX_sizecache: added
+SecurityParams.XXX_unrecognized: added
+ServerArgs.XXX_NoUnkeyedLiteral: added
+ServerArgs.XXX_sizecache: added
+ServerArgs.XXX_unrecognized: added
+ServerConfig.XXX_NoUnkeyedLiteral: added
+ServerConfig.XXX_sizecache: added
+ServerConfig.XXX_unrecognized: added
+ServerStats.XXX_NoUnkeyedLiteral: added
+ServerStats.XXX_sizecache: added
+ServerStats.XXX_unrecognized: added
+ServerStatus.XXX_NoUnkeyedLiteral: added
+ServerStatus.XXX_sizecache: added
+ServerStatus.XXX_unrecognized: added
+SimpleProtoParams.XXX_NoUnkeyedLiteral: added
+SimpleProtoParams.XXX_sizecache: added
+SimpleProtoParams.XXX_unrecognized: added
+SimpleRequest.XXX_NoUnkeyedLiteral: added
+SimpleRequest.XXX_sizecache: added
+SimpleRequest.XXX_unrecognized: added
+SimpleResponse.XXX_NoUnkeyedLiteral: added
+SimpleResponse.XXX_sizecache: added
+SimpleResponse.XXX_unrecognized: added
+StreamingInputCallRequest.XXX_NoUnkeyedLiteral: added
+StreamingInputCallRequest.XXX_sizecache: added
+StreamingInputCallRequest.XXX_unrecognized: added
+StreamingInputCallResponse.XXX_NoUnkeyedLiteral: added
+StreamingInputCallResponse.XXX_sizecache: added
+StreamingInputCallResponse.XXX_unrecognized: added
+StreamingOutputCallRequest.XXX_NoUnkeyedLiteral: added
+StreamingOutputCallRequest.XXX_sizecache: added
+StreamingOutputCallRequest.XXX_unrecognized: added
+StreamingOutputCallResponse.XXX_NoUnkeyedLiteral: added
+StreamingOutputCallResponse.XXX_sizecache: added
+StreamingOutputCallResponse.XXX_unrecognized: added
+UniformParams.XXX_NoUnkeyedLiteral: added
+UniformParams.XXX_sizecache: added
+UniformParams.XXX_unrecognized: added
+Void.XXX_NoUnkeyedLiteral: added
+Void.XXX_sizecache: added
+Void.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/benchmark/stats
+## compatible changes
+Features.ConciseString: added
+Features.EnableChannelz: added
+
+# github.com/jmacd/stablerpc-go/channelz
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/channelz/grpc_channelz_v1
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/channelz/service
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts
+## incompatible changes
+NewServerCreds: changed from func() github.com/jmacd/stablerpc-go/credentials.TransportCredentials to func(*ServerOptions) github.com/jmacd/stablerpc-go/credentials.TransportCredentials
+## compatible changes
+ClientOptions.HandshakerServiceAddress: added
+DefaultClientOptions: added
+DefaultServerOptions: added
+ServerOptions: added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/handshaker/service
+## incompatible changes
+Dial: changed from func() (*github.com/jmacd/stablerpc-go.ClientConn, error) to func(string) (*github.com/jmacd/stablerpc-go.ClientConn, error)
+
+# github.com/jmacd/stablerpc-go/examples/helloworld/helloworld
+## incompatible changes
+HelloReply: old is comparable, new is not
+HelloRequest: old is comparable, new is not
+## compatible changes
+(*HelloReply).XXX_DiscardUnknown: added
+(*HelloReply).XXX_Marshal: added
+(*HelloReply).XXX_Merge: added
+(*HelloReply).XXX_Size: added
+(*HelloReply).XXX_Unmarshal: added
+(*HelloRequest).XXX_DiscardUnknown: added
+(*HelloRequest).XXX_Marshal: added
+(*HelloRequest).XXX_Merge: added
+(*HelloRequest).XXX_Size: added
+(*HelloRequest).XXX_Unmarshal: added
+HelloReply.XXX_NoUnkeyedLiteral: added
+HelloReply.XXX_sizecache: added
+HelloReply.XXX_unrecognized: added
+HelloRequest.XXX_NoUnkeyedLiteral: added
+HelloRequest.XXX_sizecache: added
+HelloRequest.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/examples/oauth/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/oauth/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/route_guide/routeguide
+## incompatible changes
+Feature: old is comparable, new is not
+Point: old is comparable, new is not
+Rectangle: old is comparable, new is not
+RouteNote: old is comparable, new is not
+RouteSummary: old is comparable, new is not
+## compatible changes
+(*Feature).XXX_DiscardUnknown: added
+(*Feature).XXX_Marshal: added
+(*Feature).XXX_Merge: added
+(*Feature).XXX_Size: added
+(*Feature).XXX_Unmarshal: added
+(*Point).XXX_DiscardUnknown: added
+(*Point).XXX_Marshal: added
+(*Point).XXX_Merge: added
+(*Point).XXX_Size: added
+(*Point).XXX_Unmarshal: added
+(*Rectangle).XXX_DiscardUnknown: added
+(*Rectangle).XXX_Marshal: added
+(*Rectangle).XXX_Merge: added
+(*Rectangle).XXX_Size: added
+(*Rectangle).XXX_Unmarshal: added
+(*RouteNote).XXX_DiscardUnknown: added
+(*RouteNote).XXX_Marshal: added
+(*RouteNote).XXX_Merge: added
+(*RouteNote).XXX_Size: added
+(*RouteNote).XXX_Unmarshal: added
+(*RouteSummary).XXX_DiscardUnknown: added
+(*RouteSummary).XXX_Marshal: added
+(*RouteSummary).XXX_Merge: added
+(*RouteSummary).XXX_Size: added
+(*RouteSummary).XXX_Unmarshal: added
+Feature.XXX_NoUnkeyedLiteral: added
+Feature.XXX_sizecache: added
+Feature.XXX_unrecognized: added
+Point.XXX_NoUnkeyedLiteral: added
+Point.XXX_sizecache: added
+Point.XXX_unrecognized: added
+Rectangle.XXX_NoUnkeyedLiteral: added
+Rectangle.XXX_sizecache: added
+Rectangle.XXX_unrecognized: added
+RouteNote.XXX_NoUnkeyedLiteral: added
+RouteNote.XXX_sizecache: added
+RouteNote.XXX_unrecognized: added
+RouteSummary.XXX_NoUnkeyedLiteral: added
+RouteSummary.XXX_sizecache: added
+RouteSummary.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1/messages
+## incompatible changes
+ClientStats: old is comparable, new is not
+Duration: old is comparable, new is not
+InitialLoadBalanceRequest: old is comparable, new is not
+InitialLoadBalanceResponse: old is comparable, new is not
+LoadBalanceRequest: old is comparable, new is not
+LoadBalanceResponse: old is comparable, new is not
+Timestamp: old is comparable, new is not
+## compatible changes
+(*ClientStats).XXX_DiscardUnknown: added
+(*ClientStats).XXX_Marshal: added
+(*ClientStats).XXX_Merge: added
+(*ClientStats).XXX_Size: added
+(*ClientStats).XXX_Unmarshal: added
+(*Duration).XXX_DiscardUnknown: added
+(*Duration).XXX_Marshal: added
+(*Duration).XXX_Merge: added
+(*Duration).XXX_Size: added
+(*Duration).XXX_Unmarshal: added
+(*InitialLoadBalanceRequest).XXX_DiscardUnknown: added
+(*InitialLoadBalanceRequest).XXX_Marshal: added
+(*InitialLoadBalanceRequest).XXX_Merge: added
+(*InitialLoadBalanceRequest).XXX_Size: added
+(*InitialLoadBalanceRequest).XXX_Unmarshal: added
+(*InitialLoadBalanceResponse).XXX_DiscardUnknown: added
+(*InitialLoadBalanceResponse).XXX_Marshal: added
+(*InitialLoadBalanceResponse).XXX_Merge: added
+(*InitialLoadBalanceResponse).XXX_Size: added
+(*InitialLoadBalanceResponse).XXX_Unmarshal: added
+(*LoadBalanceRequest).XXX_DiscardUnknown: added
+(*LoadBalanceRequest).XXX_Marshal: added
+(*LoadBalanceRequest).XXX_Merge: added
+(*LoadBalanceRequest).XXX_Size: added
+(*LoadBalanceRequest).XXX_Unmarshal: added
+(*LoadBalanceResponse).XXX_DiscardUnknown: added
+(*LoadBalanceResponse).XXX_Marshal: added
+(*LoadBalanceResponse).XXX_Merge: added
+(*LoadBalanceResponse).XXX_Size: added
+(*LoadBalanceResponse).XXX_Unmarshal: added
+(*Server).XXX_DiscardUnknown: added
+(*Server).XXX_Marshal: added
+(*Server).XXX_Merge: added
+(*Server).XXX_Size: added
+(*Server).XXX_Unmarshal: added
+(*ServerList).XXX_DiscardUnknown: added
+(*ServerList).XXX_Marshal: added
+(*ServerList).XXX_Merge: added
+(*ServerList).XXX_Size: added
+(*ServerList).XXX_Unmarshal: added
+(*Timestamp).XXX_DiscardUnknown: added
+(*Timestamp).XXX_Marshal: added
+(*Timestamp).XXX_Merge: added
+(*Timestamp).XXX_Size: added
+(*Timestamp).XXX_Unmarshal: added
+ClientStats.XXX_NoUnkeyedLiteral: added
+ClientStats.XXX_sizecache: added
+ClientStats.XXX_unrecognized: added
+Duration.XXX_NoUnkeyedLiteral: added
+Duration.XXX_sizecache: added
+Duration.XXX_unrecognized: added
+InitialLoadBalanceRequest.XXX_NoUnkeyedLiteral: added
+InitialLoadBalanceRequest.XXX_sizecache: added
+InitialLoadBalanceRequest.XXX_unrecognized: added
+InitialLoadBalanceResponse.XXX_NoUnkeyedLiteral: added
+InitialLoadBalanceResponse.XXX_sizecache: added
+InitialLoadBalanceResponse.XXX_unrecognized: added
+LoadBalanceRequest.XXX_NoUnkeyedLiteral: added
+LoadBalanceRequest.XXX_sizecache: added
+LoadBalanceRequest.XXX_unrecognized: added
+LoadBalanceResponse.XXX_NoUnkeyedLiteral: added
+LoadBalanceResponse.XXX_sizecache: added
+LoadBalanceResponse.XXX_unrecognized: added
+Server.XXX_NoUnkeyedLiteral: added
+Server.XXX_sizecache: added
+Server.XXX_unrecognized: added
+ServerList.XXX_NoUnkeyedLiteral: added
+ServerList.XXX_sizecache: added
+ServerList.XXX_unrecognized: added
+Timestamp.XXX_NoUnkeyedLiteral: added
+Timestamp.XXX_sizecache: added
+Timestamp.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/health/grpc_health_v1
+## incompatible changes
+HealthCheckRequest: old is comparable, new is not
+HealthCheckResponse: old is comparable, new is not
+## compatible changes
+(*HealthCheckRequest).XXX_DiscardUnknown: added
+(*HealthCheckRequest).XXX_Marshal: added
+(*HealthCheckRequest).XXX_Merge: added
+(*HealthCheckRequest).XXX_Size: added
+(*HealthCheckRequest).XXX_Unmarshal: added
+(*HealthCheckResponse).XXX_DiscardUnknown: added
+(*HealthCheckResponse).XXX_Marshal: added
+(*HealthCheckResponse).XXX_Merge: added
+(*HealthCheckResponse).XXX_Size: added
+(*HealthCheckResponse).XXX_Unmarshal: added
+HealthCheckRequest.XXX_NoUnkeyedLiteral: added
+HealthCheckRequest.XXX_sizecache: added
+HealthCheckRequest.XXX_unrecognized: added
+HealthCheckResponse.XXX_NoUnkeyedLiteral: added
+HealthCheckResponse.XXX_sizecache: added
+HealthCheckResponse.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/interop/grpc_testing
+## incompatible changes
+EchoStatus: old is comparable, new is not
+Empty: old is comparable, new is not
+ResponseParameters: old is comparable, new is not
+SimpleRequest: old is comparable, new is not
+SimpleResponse: old is comparable, new is not
+StreamingInputCallRequest: old is comparable, new is not
+StreamingInputCallResponse: old is comparable, new is not
+StreamingOutputCallResponse: old is comparable, new is not
+## compatible changes
+(*EchoStatus).XXX_DiscardUnknown: added
+(*EchoStatus).XXX_Marshal: added
+(*EchoStatus).XXX_Merge: added
+(*EchoStatus).XXX_Size: added
+(*EchoStatus).XXX_Unmarshal: added
+(*Empty).XXX_DiscardUnknown: added
+(*Empty).XXX_Marshal: added
+(*Empty).XXX_Merge: added
+(*Empty).XXX_Size: added
+(*Empty).XXX_Unmarshal: added
+(*Payload).XXX_DiscardUnknown: added
+(*Payload).XXX_Marshal: added
+(*Payload).XXX_Merge: added
+(*Payload).XXX_Size: added
+(*Payload).XXX_Unmarshal: added
+(*ResponseParameters).XXX_DiscardUnknown: added
+(*ResponseParameters).XXX_Marshal: added
+(*ResponseParameters).XXX_Merge: added
+(*ResponseParameters).XXX_Size: added
+(*ResponseParameters).XXX_Unmarshal: added
+(*SimpleRequest).XXX_DiscardUnknown: added
+(*SimpleRequest).XXX_Marshal: added
+(*SimpleRequest).XXX_Merge: added
+(*SimpleRequest).XXX_Size: added
+(*SimpleRequest).XXX_Unmarshal: added
+(*SimpleResponse).XXX_DiscardUnknown: added
+(*SimpleResponse).XXX_Marshal: added
+(*SimpleResponse).XXX_Merge: added
+(*SimpleResponse).XXX_Size: added
+(*SimpleResponse).XXX_Unmarshal: added
+(*StreamingInputCallRequest).XXX_DiscardUnknown: added
+(*StreamingInputCallRequest).XXX_Marshal: added
+(*StreamingInputCallRequest).XXX_Merge: added
+(*StreamingInputCallRequest).XXX_Size: added
+(*StreamingInputCallRequest).XXX_Unmarshal: added
+(*StreamingInputCallResponse).XXX_DiscardUnknown: added
+(*StreamingInputCallResponse).XXX_Marshal: added
+(*StreamingInputCallResponse).XXX_Merge: added
+(*StreamingInputCallResponse).XXX_Size: added
+(*StreamingInputCallResponse).XXX_Unmarshal: added
+(*StreamingOutputCallRequest).XXX_DiscardUnknown: added
+(*StreamingOutputCallRequest).XXX_Marshal: added
+(*StreamingOutputCallRequest).XXX_Merge: added
+(*StreamingOutputCallRequest).XXX_Size: added
+(*StreamingOutputCallRequest).XXX_Unmarshal: added
+(*StreamingOutputCallResponse).XXX_DiscardUnknown: added
+(*StreamingOutputCallResponse).XXX_Marshal: added
+(*StreamingOutputCallResponse).XXX_Merge: added
+(*StreamingOutputCallResponse).XXX_Size: added
+(*StreamingOutputCallResponse).XXX_Unmarshal: added
+EchoStatus.XXX_NoUnkeyedLiteral: added
+EchoStatus.XXX_sizecache: added
+EchoStatus.XXX_unrecognized: added
+Empty.XXX_NoUnkeyedLiteral: added
+Empty.XXX_sizecache: added
+Empty.XXX_unrecognized: added
+Payload.XXX_NoUnkeyedLiteral: added
+Payload.XXX_sizecache: added
+Payload.XXX_unrecognized: added
+ResponseParameters.XXX_NoUnkeyedLiteral: added
+ResponseParameters.XXX_sizecache: added
+ResponseParameters.XXX_unrecognized: added
+SimpleRequest.XXX_NoUnkeyedLiteral: added
+SimpleRequest.XXX_sizecache: added
+SimpleRequest.XXX_unrecognized: added
+SimpleResponse.XXX_NoUnkeyedLiteral: added
+SimpleResponse.XXX_sizecache: added
+SimpleResponse.XXX_unrecognized: added
+StreamingInputCallRequest.XXX_NoUnkeyedLiteral: added
+StreamingInputCallRequest.XXX_sizecache: added
+StreamingInputCallRequest.XXX_unrecognized: added
+StreamingInputCallResponse.XXX_NoUnkeyedLiteral: added
+StreamingInputCallResponse.XXX_sizecache: added
+StreamingInputCallResponse.XXX_unrecognized: added
+StreamingOutputCallRequest.XXX_NoUnkeyedLiteral: added
+StreamingOutputCallRequest.XXX_sizecache: added
+StreamingOutputCallRequest.XXX_unrecognized: added
+StreamingOutputCallResponse.XXX_NoUnkeyedLiteral: added
+StreamingOutputCallResponse.XXX_sizecache: added
+StreamingOutputCallResponse.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/metadata
+## compatible changes
+MD.Append: added
+MD.Get: added
+MD.Set: added
+
+# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
+## incompatible changes
+ErrorResponse: old is comparable, new is not
+ExtensionRequest: old is comparable, new is not
+ServerReflectionRequest: old is comparable, new is not
+ServerReflectionResponse: old is comparable, new is not
+ServiceResponse: old is comparable, new is not
+## compatible changes
+(*ErrorResponse).XXX_DiscardUnknown: added
+(*ErrorResponse).XXX_Marshal: added
+(*ErrorResponse).XXX_Merge: added
+(*ErrorResponse).XXX_Size: added
+(*ErrorResponse).XXX_Unmarshal: added
+(*ExtensionNumberResponse).XXX_DiscardUnknown: added
+(*ExtensionNumberResponse).XXX_Marshal: added
+(*ExtensionNumberResponse).XXX_Merge: added
+(*ExtensionNumberResponse).XXX_Size: added
+(*ExtensionNumberResponse).XXX_Unmarshal: added
+(*ExtensionRequest).XXX_DiscardUnknown: added
+(*ExtensionRequest).XXX_Marshal: added
+(*ExtensionRequest).XXX_Merge: added
+(*ExtensionRequest).XXX_Size: added
+(*ExtensionRequest).XXX_Unmarshal: added
+(*FileDescriptorResponse).XXX_DiscardUnknown: added
+(*FileDescriptorResponse).XXX_Marshal: added
+(*FileDescriptorResponse).XXX_Merge: added
+(*FileDescriptorResponse).XXX_Size: added
+(*FileDescriptorResponse).XXX_Unmarshal: added
+(*ListServiceResponse).XXX_DiscardUnknown: added
+(*ListServiceResponse).XXX_Marshal: added
+(*ListServiceResponse).XXX_Merge: added
+(*ListServiceResponse).XXX_Size: added
+(*ListServiceResponse).XXX_Unmarshal: added
+(*ServerReflectionRequest).XXX_DiscardUnknown: added
+(*ServerReflectionRequest).XXX_Marshal: added
+(*ServerReflectionRequest).XXX_Merge: added
+(*ServerReflectionRequest).XXX_Size: added
+(*ServerReflectionRequest).XXX_Unmarshal: added
+(*ServerReflectionResponse).XXX_DiscardUnknown: added
+(*ServerReflectionResponse).XXX_Marshal: added
+(*ServerReflectionResponse).XXX_Merge: added
+(*ServerReflectionResponse).XXX_Size: added
+(*ServerReflectionResponse).XXX_Unmarshal: added
+(*ServiceResponse).XXX_DiscardUnknown: added
+(*ServiceResponse).XXX_Marshal: added
+(*ServiceResponse).XXX_Merge: added
+(*ServiceResponse).XXX_Size: added
+(*ServiceResponse).XXX_Unmarshal: added
+ErrorResponse.XXX_NoUnkeyedLiteral: added
+ErrorResponse.XXX_sizecache: added
+ErrorResponse.XXX_unrecognized: added
+ExtensionNumberResponse.XXX_NoUnkeyedLiteral: added
+ExtensionNumberResponse.XXX_sizecache: added
+ExtensionNumberResponse.XXX_unrecognized: added
+ExtensionRequest.XXX_NoUnkeyedLiteral: added
+ExtensionRequest.XXX_sizecache: added
+ExtensionRequest.XXX_unrecognized: added
+FileDescriptorResponse.XXX_NoUnkeyedLiteral: added
+FileDescriptorResponse.XXX_sizecache: added
+FileDescriptorResponse.XXX_unrecognized: added
+ListServiceResponse.XXX_NoUnkeyedLiteral: added
+ListServiceResponse.XXX_sizecache: added
+ListServiceResponse.XXX_unrecognized: added
+ServerReflectionRequest.XXX_NoUnkeyedLiteral: added
+ServerReflectionRequest.XXX_sizecache: added
+ServerReflectionRequest.XXX_unrecognized: added
+ServerReflectionResponse.XXX_NoUnkeyedLiteral: added
+ServerReflectionResponse.XXX_sizecache: added
+ServerReflectionResponse.XXX_unrecognized: added
+ServiceResponse.XXX_NoUnkeyedLiteral: added
+ServiceResponse.XXX_sizecache: added
+ServiceResponse.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/reflection/grpc_testing
+## incompatible changes
+SearchRequest: old is comparable, new is not
+## compatible changes
+(*AnotherExtension).XXX_DiscardUnknown: added
+(*AnotherExtension).XXX_Marshal: added
+(*AnotherExtension).XXX_Merge: added
+(*AnotherExtension).XXX_Size: added
+(*AnotherExtension).XXX_Unmarshal: added
+(*Extension).XXX_DiscardUnknown: added
+(*Extension).XXX_Marshal: added
+(*Extension).XXX_Merge: added
+(*Extension).XXX_Size: added
+(*Extension).XXX_Unmarshal: added
+(*SearchRequest).XXX_DiscardUnknown: added
+(*SearchRequest).XXX_Marshal: added
+(*SearchRequest).XXX_Merge: added
+(*SearchRequest).XXX_Size: added
+(*SearchRequest).XXX_Unmarshal: added
+(*SearchResponse).XXX_DiscardUnknown: added
+(*SearchResponse).XXX_Marshal: added
+(*SearchResponse).XXX_Merge: added
+(*SearchResponse).XXX_Size: added
+(*SearchResponse).XXX_Unmarshal: added
+(*SearchResponse_Result).XXX_DiscardUnknown: added
+(*SearchResponse_Result).XXX_Marshal: added
+(*SearchResponse_Result).XXX_Merge: added
+(*SearchResponse_Result).XXX_Size: added
+(*SearchResponse_Result).XXX_Unmarshal: added
+(*ToBeExtended).XXX_DiscardUnknown: added
+(*ToBeExtended).XXX_Marshal: added
+(*ToBeExtended).XXX_Merge: added
+(*ToBeExtended).XXX_Size: added
+(*ToBeExtended).XXX_Unmarshal: added
+AnotherExtension.XXX_NoUnkeyedLiteral: added
+AnotherExtension.XXX_sizecache: added
+Extension.XXX_NoUnkeyedLiteral: added
+Extension.XXX_sizecache: added
+SearchRequest.XXX_NoUnkeyedLiteral: added
+SearchRequest.XXX_sizecache: added
+SearchRequest.XXX_unrecognized: added
+SearchResponse.XXX_NoUnkeyedLiteral: added
+SearchResponse.XXX_sizecache: added
+SearchResponse.XXX_unrecognized: added
+SearchResponse_Result.XXX_NoUnkeyedLiteral: added
+SearchResponse_Result.XXX_sizecache: added
+SearchResponse_Result.XXX_unrecognized: added
+ToBeExtended.XXX_NoUnkeyedLiteral: added
+ToBeExtended.XXX_sizecache: added
+
+# github.com/jmacd/stablerpc-go/resolver
+## compatible changes
+BuildOption.DisableServiceConfig: added
+
+# github.com/jmacd/stablerpc-go/stats/grpc_testing
+## incompatible changes
+SimpleRequest: old is comparable, new is not
+SimpleResponse: old is comparable, new is not
+## compatible changes
+(*SimpleRequest).XXX_DiscardUnknown: added
+(*SimpleRequest).XXX_Marshal: added
+(*SimpleRequest).XXX_Merge: added
+(*SimpleRequest).XXX_Size: added
+(*SimpleRequest).XXX_Unmarshal: added
+(*SimpleResponse).XXX_DiscardUnknown: added
+(*SimpleResponse).XXX_Marshal: added
+(*SimpleResponse).XXX_Merge: added
+(*SimpleResponse).XXX_Size: added
+(*SimpleResponse).XXX_Unmarshal: added
+SimpleRequest.XXX_NoUnkeyedLiteral: added
+SimpleRequest.XXX_sizecache: added
+SimpleRequest.XXX_unrecognized: added
+SimpleResponse.XXX_NoUnkeyedLiteral: added
+SimpleResponse.XXX_sizecache: added
+SimpleResponse.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/stress/grpc_testing
+## incompatible changes
+EmptyMessage: old is comparable, new is not
+GaugeRequest: old is comparable, new is not
+GaugeResponse: old is comparable, new is not
+## compatible changes
+(*EmptyMessage).XXX_DiscardUnknown: added
+(*EmptyMessage).XXX_Marshal: added
+(*EmptyMessage).XXX_Merge: added
+(*EmptyMessage).XXX_Size: added
+(*EmptyMessage).XXX_Unmarshal: added
+(*GaugeRequest).XXX_DiscardUnknown: added
+(*GaugeRequest).XXX_Marshal: added
+(*GaugeRequest).XXX_Merge: added
+(*GaugeRequest).XXX_Size: added
+(*GaugeRequest).XXX_Unmarshal: added
+(*GaugeResponse).XXX_DiscardUnknown: added
+(*GaugeResponse).XXX_Marshal: added
+(*GaugeResponse).XXX_Merge: added
+(*GaugeResponse).XXX_Size: added
+(*GaugeResponse).XXX_Unmarshal: added
+EmptyMessage.XXX_NoUnkeyedLiteral: added
+EmptyMessage.XXX_sizecache: added
+EmptyMessage.XXX_unrecognized: added
+GaugeRequest.XXX_NoUnkeyedLiteral: added
+GaugeRequest.XXX_sizecache: added
+GaugeRequest.XXX_unrecognized: added
+GaugeResponse.XXX_NoUnkeyedLiteral: added
+GaugeResponse.XXX_sizecache: added
+GaugeResponse.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/test/codec_perf
+## compatible changes
+(*Buffer).XXX_DiscardUnknown: added
+(*Buffer).XXX_Marshal: added
+(*Buffer).XXX_Merge: added
+(*Buffer).XXX_Size: added
+(*Buffer).XXX_Unmarshal: added
+Buffer.XXX_NoUnkeyedLiteral: added
+Buffer.XXX_sizecache: added
+Buffer.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/test/grpc_testing
+## incompatible changes
+Empty: old is comparable, new is not
+ResponseParameters: old is comparable, new is not
+SimpleRequest: old is comparable, new is not
+SimpleResponse: old is comparable, new is not
+StreamingInputCallRequest: old is comparable, new is not
+StreamingInputCallResponse: old is comparable, new is not
+StreamingOutputCallResponse: old is comparable, new is not
+## compatible changes
+(*Empty).XXX_DiscardUnknown: added
+(*Empty).XXX_Marshal: added
+(*Empty).XXX_Merge: added
+(*Empty).XXX_Size: added
+(*Empty).XXX_Unmarshal: added
+(*Payload).XXX_DiscardUnknown: added
+(*Payload).XXX_Marshal: added
+(*Payload).XXX_Merge: added
+(*Payload).XXX_Size: added
+(*Payload).XXX_Unmarshal: added
+(*ResponseParameters).XXX_DiscardUnknown: added
+(*ResponseParameters).XXX_Marshal: added
+(*ResponseParameters).XXX_Merge: added
+(*ResponseParameters).XXX_Size: added
+(*ResponseParameters).XXX_Unmarshal: added
+(*SimpleRequest).XXX_DiscardUnknown: added
+(*SimpleRequest).XXX_Marshal: added
+(*SimpleRequest).XXX_Merge: added
+(*SimpleRequest).XXX_Size: added
+(*SimpleRequest).XXX_Unmarshal: added
+(*SimpleResponse).XXX_DiscardUnknown: added
+(*SimpleResponse).XXX_Marshal: added
+(*SimpleResponse).XXX_Merge: added
+(*SimpleResponse).XXX_Size: added
+(*SimpleResponse).XXX_Unmarshal: added
+(*StreamingInputCallRequest).XXX_DiscardUnknown: added
+(*StreamingInputCallRequest).XXX_Marshal: added
+(*StreamingInputCallRequest).XXX_Merge: added
+(*StreamingInputCallRequest).XXX_Size: added
+(*StreamingInputCallRequest).XXX_Unmarshal: added
+(*StreamingInputCallResponse).XXX_DiscardUnknown: added
+(*StreamingInputCallResponse).XXX_Marshal: added
+(*StreamingInputCallResponse).XXX_Merge: added
+(*StreamingInputCallResponse).XXX_Size: added
+(*StreamingInputCallResponse).XXX_Unmarshal: added
+(*StreamingOutputCallRequest).XXX_DiscardUnknown: added
+(*StreamingOutputCallRequest).XXX_Marshal: added
+(*StreamingOutputCallRequest).XXX_Merge: added
+(*StreamingOutputCallRequest).XXX_Size: added
+(*StreamingOutputCallRequest).XXX_Unmarshal: added
+(*StreamingOutputCallResponse).XXX_DiscardUnknown: added
+(*StreamingOutputCallResponse).XXX_Marshal: added
+(*StreamingOutputCallResponse).XXX_Merge: added
+(*StreamingOutputCallResponse).XXX_Size: added
+(*StreamingOutputCallResponse).XXX_Unmarshal: added
+Empty.XXX_NoUnkeyedLiteral: added
+Empty.XXX_sizecache: added
+Empty.XXX_unrecognized: added
+Payload.XXX_NoUnkeyedLiteral: added
+Payload.XXX_sizecache: added
+Payload.XXX_unrecognized: added
+ResponseParameters.XXX_NoUnkeyedLiteral: added
+ResponseParameters.XXX_sizecache: added
+ResponseParameters.XXX_unrecognized: added
+SimpleRequest.XXX_NoUnkeyedLiteral: added
+SimpleRequest.XXX_sizecache: added
+SimpleRequest.XXX_unrecognized: added
+SimpleResponse.XXX_NoUnkeyedLiteral: added
+SimpleResponse.XXX_sizecache: added
+SimpleResponse.XXX_unrecognized: added
+StreamingInputCallRequest.XXX_NoUnkeyedLiteral: added
+StreamingInputCallRequest.XXX_sizecache: added
+StreamingInputCallRequest.XXX_unrecognized: added
+StreamingInputCallResponse.XXX_NoUnkeyedLiteral: added
+StreamingInputCallResponse.XXX_sizecache: added
+StreamingInputCallResponse.XXX_unrecognized: added
+StreamingOutputCallRequest.XXX_NoUnkeyedLiteral: added
+StreamingOutputCallRequest.XXX_sizecache: added
+StreamingOutputCallRequest.XXX_unrecognized: added
+StreamingOutputCallResponse.XXX_NoUnkeyedLiteral: added
+StreamingOutputCallResponse.XXX_sizecache: added
+StreamingOutputCallResponse.XXX_unrecognized: added
+
+# github.com/jmacd/stablerpc-go/transport
+## incompatible changes
+(*Stream).GoAway: removed
+ClientTransport.IncrMsgRecv: added
+ClientTransport.IncrMsgSent: added
+ServerTransport.IncrMsgRecv: added
+ServerTransport.IncrMsgSent: added
+## compatible changes
+ConnectOptions.ChannelzParentID: added
+ServerConfig.ChannelzParentID: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.12.0 is not a valid semantic version for this release.
+There are incompatible changes.

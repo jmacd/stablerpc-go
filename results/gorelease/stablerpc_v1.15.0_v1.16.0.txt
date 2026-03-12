@@ -1,0 +1,41 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+WithCredentialsBundle: added
+
+# github.com/jmacd/stablerpc-go/balancer
+## incompatible changes
+DoneInfo: old is comparable, new is not
+PickOptions: old is comparable, new is not
+## compatible changes
+BuildOptions.CredsBundle: added
+DoneInfo.Trailer: added
+NewSubConnOptions.CredsBundle: added
+PickOptions.Header: added
+
+# github.com/jmacd/stablerpc-go/binarylog/grpc_binarylog_v1
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials
+## compatible changes
+Bundle: added
+
+# github.com/jmacd/stablerpc-go/credentials/google
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/go_vet
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/interop/fake_grpclb
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/test/go_vet
+## compatible changes
+package added
+
+# summary
+v1.16.0 is not a valid semantic version for this release.
+There are incompatible changes.

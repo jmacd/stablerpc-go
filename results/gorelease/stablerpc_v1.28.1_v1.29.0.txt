@@ -1,0 +1,37 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+WithNoProxy: added
+
+# github.com/jmacd/stablerpc-go/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+(*InitialLoadBalanceResponse).GetLoadBalancerDelegate: removed
+InitialLoadBalanceResponse.LoadBalancerDelegate: removed
+
+# github.com/jmacd/stablerpc-go/benchmark/stats
+## errors in base version:
+benchmark/stats/stats.go:298:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+## errors in release version:
+benchmark/stats/stats.go:298:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# github.com/jmacd/stablerpc-go/examples/features/health/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/features/health/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/status
+## incompatible changes
+Convert: changed from func(error) *Status to func(error) *Status
+FromContextError: changed from func(error) *Status to func(error) *Status
+FromError: changed from func(error) (*Status, bool) to func(error) (*Status, bool)
+FromProto: changed from func(*google.golang.org/genproto/googleapis/rpc/status.Status) *Status to func(*google.golang.org/genproto/googleapis/rpc/status.Status) *Status
+New: changed from func(github.com/jmacd/stablerpc-go/codes.Code, string) *Status to func(github.com/jmacd/stablerpc-go/codes.Code, string) *Status
+Newf: changed from func(github.com/jmacd/stablerpc-go/codes.Code, string, ...interface{}) *Status to func(github.com/jmacd/stablerpc-go/codes.Code, string, ...interface{}) *Status
+Status: changed from Status to github.com/jmacd/stablerpc-go/internal/status.Status
+
+# summary
+v1.29.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

@@ -28,7 +28,7 @@ else
 fi
 
 BASE=/home/jmacdonald/src/otel/go-play
-STABLERPC="$BASE/stablerpc-go"
+STABLERPC="$BASE/output"
 GRPC="$BASE/grpc-go"
 GOMOD_SYNTH="$BASE/gomod-synth"
 PROXY_DIR=/tmp/gorelease-proxy/github.com/jmacd/stablerpc-go/@v

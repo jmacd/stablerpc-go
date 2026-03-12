@@ -1,9 +1,8 @@
 #!/bin/bash
 # replay-all.sh — Clean-room replay of stablerpc-go from scratch.
 #
-# Expects stablerpc-go/ to be a clone of github.com/jmacd/stablerpc-go.
-# Resets to origin/main (single initial commit), creates a replay branch,
-# and builds the full version history.
+# Creates a fresh git repo in output/, replays all grpc-go versions
+# through stablerpc-step.sh, and validates with gorelease.
 #
 # Usage: ./cmd/replay-all.sh [start_tag] [end_tag]
 #   Default: v1.0.5 through latest
@@ -11,7 +10,7 @@
 set -euo pipefail
 
 BASE=/home/jmacdonald/src/otel/go-play
-STABLERPC="$BASE/stablerpc-go"
+STABLERPC="$BASE/output"
 GRPC="$BASE/grpc-go"
 STEP="$BASE/cmd/stablerpc-step.sh"
 RESULTS="$BASE/results/gorelease"
@@ -39,19 +38,13 @@ done
 echo "Replaying ${#tags[@]} versions: ${tags[0]} → ${tags[-1]}"
 echo ""
 
-# Reset stablerpc-go to origin/main and create a fresh replay branch
+# Fresh output directory
+rm -rf "$STABLERPC"
+mkdir -p "$STABLERPC"
 cd "$STABLERPC"
-git fetch origin --quiet
-# Delete all local tags (replay will recreate them)
-git tag -l | xargs -r git tag -d >/dev/null 2>&1 || true
-# Reset to the single initial commit on main
-git checkout --quiet main
-git reset --hard origin/main --quiet
-# Create or reset the replay branch
-BRANCH="replay/$(date +%Y%m%d)"
-git branch -D "$BRANCH" 2>/dev/null || true
-git checkout -b "$BRANCH" --quiet
-echo "Branch: $BRANCH (from origin/main)"
+git init --quiet
+git commit --allow-empty -m "initial (empty)" --quiet
+echo "Initialized fresh repo: $STABLERPC"
 
 # Ensure results dir
 mkdir -p "$RESULTS"
@@ -93,8 +86,8 @@ echo "Failures: $FAIL_COUNT"
 echo ""
 
 cd "$STABLERPC"
-echo "Tags: $(git tag | wc -l)"
-echo "Commits: $(git log --oneline | wc -l)"
+echo "Tags: $(git tag -l | wc -l)"
+echo "Commits: $(git --no-pager log --oneline | wc -l)"
 
 # Count root-package incompatible changes
 if ls "$RESULTS"/stablerpc_*.txt >/dev/null 2>&1; then

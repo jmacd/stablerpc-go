@@ -1,0 +1,51 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+NewLBBuilderWithFallbackTimeout: added
+PickFirstBalancerName: added
+WithBalancerName: added
+WithResolverUserOptions: added
+WithWaitForHandshake: added
+
+# github.com/jmacd/stablerpc-go/balancer
+## incompatible changes
+ClientConn.ResolveNow: added
+## compatible changes
+DoneInfo.BytesReceived: added
+DoneInfo.BytesSent: added
+
+# github.com/jmacd/stablerpc-go/balancer/base
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/roundrobin
+## compatible changes
+Name: added
+
+# github.com/jmacd/stablerpc-go/codes
+## compatible changes
+(*Code).UnmarshalJSON: added
+
+# github.com/jmacd/stablerpc-go/resolver
+## compatible changes
+BuildOption.UserOptions: added
+
+# github.com/jmacd/stablerpc-go/resolver/manual
+## incompatible changes
+Resolver: old is comparable, new is not
+## compatible changes
+(*Resolver).InitialAddrs: added
+
+# github.com/jmacd/stablerpc-go/status
+## compatible changes
+Code: added
+
+# github.com/jmacd/stablerpc-go/transport
+## incompatible changes
+NewClientTransport: changed from func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions, time.Duration) (ClientTransport, error) to func(golang.org/x/net/context.Context, golang.org/x/net/context.Context, TargetInfo, ConnectOptions, func()) (ClientTransport, error)
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.9.0 is not a valid semantic version for this release.
+There are incompatible changes.
