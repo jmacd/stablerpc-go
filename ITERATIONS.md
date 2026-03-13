@@ -79,7 +79,65 @@ incompatible transitions** revealed:
 
 ---
 
-## Iteration 3 — v0.x Module Structure (starting now)
+## Iteration 3 — AST Toolkit + Full Convergence (Session 11–12)
+
+**Key change**: Replaced 678 lines of sed/Python regex in `stablerpc-step.sh`
+with a proper Go AST toolkit (`cmd/stablerpc-toolkit/`) driven by a single
+YAML instruction file (`instructions/stability-fixes.yaml`).
+
+**Architecture implemented** (from AGENT_DESIGN.md):
+
+- **Layer 2 — AST Toolkit** (`cmd/stablerpc-toolkit/toolkit/`):
+  - `FuncTypeToInterface`: converts func type decls to interfaces with
+    adapter pattern, wraps func literals via `astutil.Apply`
+  - `StructToSealedInterface`: renames struct, unexports fields, with
+    cross-file text-based helpers for pointer removal, field-to-method
+    rewrites, struct literal renaming
+  - `SealInterface`, `ConstToFunc`, `ConstToVar`, `RetainConst`,
+    `AddField`, `InjectFile`, `RenameDecl`
+  - `WriteFile`: print→reparse→format pipeline (solves AST position
+    corruption from `astutil.Apply` + `cursor.Replace`)
+  - `modzip` subcommand using `golang.org/x/mod/zip` for GOPROXY zips
+
+- **Layer 3 — Runner** (`cmd/stablerpc-toolkit/runner/`):
+  - Condition evaluator: `file_exists`, `file_contains`,
+    `not_file_contains`, `embeds-in-file`
+  - `skip_if_missing` for graceful degradation
+  - Text-fixups with regex support (`regex: true` in YAML)
+  - Private field type assertions for struct-to-interface conversions
+
+- **Instruction file** (`instructions/stability-fixes.yaml`):
+  - Single master file with conditions (not per-transition files)
+  - 11 steps encoding Fix A through L
+  - Each step self-gates via conditions evaluated against source
+
+**Major bugs fixed during development**:
+
+1. AST position corruption (U+0084 bytes) — `clearPositions()` failed,
+   solved with print→reparse→format pipeline
+2. `paramVarName` toLower on already-lowercase chars produced control chars
+3. `StructToSealedInterface` over-renaming (all idents → only composite lits)
+4. Field rename over-renaming (all `Methods` idents → only struct field decl)
+5. Text-fixup substring collisions (`sc.LB` inside `cc.sc.LBPolicy()`)
+6. ServiceConfig `LB` type evolution (`Balancer` → `*string` at v1.8.0)
+7. Pointer receiver mismatch (`serviceConfigImpl{}` value vs pointer interface)
+8. ChannelzMetric unexport breaks `channelz.Channel` interface (disabled Fix I)
+9. ServiceConfig type assertion method access at v1.34.0+ (`.Methods` → `.Methods()`)
+10. Missing `mkmodzip.go` (recreated as toolkit subcommand)
+
+**Fixes disabled** (deferred to iteration 4):
+- Fix I (ChannelzMetric/RegisterChannelz unexport) — breaks `channelz.Channel`
+  interface. These EXPERIMENTAL symbols are candidates for v0.x relocation.
+
+**Result**: **172/172 transitions, 0 failures, 0 root-package incompatible
+changes.** Reduced from 7 incompatible transitions in iteration 2 to zero.
+
+**Script reduction**: `stablerpc-step.sh` went from 862 lines to 206 lines
+(76% reduction).
+
+---
+
+## Iteration 4 — v0.x Module Structure (not started)
 
 **Key design decision**: Symbols that were eventually removed from
 grpc-go's root package should never enter our v1.x API surface.

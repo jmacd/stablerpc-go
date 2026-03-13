@@ -6,12 +6,12 @@
 
 ## Problem
 
-`stablerpc-step.sh` is 862 lines of bash/sed/Python regex encoding what are
+`stablerpc-step.sh` was 862 lines of bash/sed/Python regex encoding what are
 fundamentally **AST-level Go transformations**: renaming structs, converting
 types to interfaces, changing field types, sealing interfaces, wrapping
-function literals, relocating symbols between packages. It's fragile (regexes
-can't parse Go), untestable, and the complexity will compound as v0.x module
-relocations and downstream OTel repo adaptation are added.
+function literals, relocating symbols between packages. This was replaced
+in iteration 3 with a proper Go AST toolkit (`cmd/stablerpc-toolkit/`) and
+a YAML instruction file, reducing the script to 206 lines.
 
 But encoding all this as a rigid Go tool with 12 transform types and a
 hard-coded version matrix has its own problem: the transformations are
@@ -562,22 +562,24 @@ code, not by unit tests against synthetic examples.
 
 ---
 
-## Open Questions
+## Open Questions (Resolved)
 
-1. **Instruction format**: YAML (structured, toolable) vs Markdown with
-   YAML frontmatter (more readable, better for agent consumption) vs
-   a custom DSL?
+1. **Instruction format**: YAML. One master file
+   (`instructions/stability-fixes.yaml`) with conditions, not per-transition.
+   ✅ Resolved in iteration 3.
 
-2. **Condition evaluation**: Some transforms have preconditions (e.g.,
-   "only if ClientStream embeds Stream"). Encode as toolkit query
-   calls in the YAML, or let the agent evaluate natural language conditions?
+2. **Condition evaluation**: Toolkit query calls in YAML. Supported conditions:
+   `file_exists`, `file_contains`, `not_file_contains`, `embeds-in-file`.
+   ✅ Resolved in iteration 3.
 
-3. **Granularity**: One instruction file per transition (172 files, most
-   nearly empty) vs one file per "era" (group adjacent patch releases)?
+3. **Granularity**: One master instruction file with conditions (not 172 files).
+   Each step self-gates. ✅ Resolved in iteration 3.
 
-4. **Toolkit boundary**: How much intelligence in the toolkit vs the
-   runner/agent? E.g., `struct-to-sealed-interface` could be one big
-   toolkit function or 10 small ones composed by the runner.
+4. **Toolkit boundary**: Large transforms (`struct-to-sealed-interface`,
+   `functype-to-interface`) are single toolkit functions composed of smaller
+   helpers. The runner handles sequencing and cross-file text-based rewrites.
+   ✅ Resolved in iteration 3.
 
-5. **Error recovery**: When a transform fails (unexpected AST structure),
-   should the runner stop, skip, or call the agent for help?
+5. **Error recovery**: `skip_if_missing` flag for graceful degradation.
+   Conditions gate steps; missing files/symbols are skipped rather than errored.
+   ✅ Resolved in iteration 3.
