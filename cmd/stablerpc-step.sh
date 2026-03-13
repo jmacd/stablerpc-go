@@ -201,4 +201,19 @@ else
     echo ""
     echo "✅ Root package: CLEAN (no incompatible changes)"
   fi
+
+  # Check for subpackage errors and incompatible changes
+  SUBPKG_ERRORS=$(echo "$RESULT" | grep "^## errors" -A1 | grep -v "^##" | grep -v "^--" || true)
+  SUBPKG_INCOMPAT=$(echo "$RESULT" | sed -n "/^# ${ESCAPED_PATH}\//,/^# /{ /^## incompatible/,/^## compatible\|^# \|^$/p }" | grep -v '^##' | grep -v '^$' | grep -v '^#' || true)
+  if [ -n "$SUBPKG_ERRORS" ]; then
+    echo "⚠️  SUBPACKAGE BUILD ERRORS:"
+    echo "$SUBPKG_ERRORS" | head -20
+  fi
+  if [ -n "$SUBPKG_INCOMPAT" ]; then
+    echo "⚠️  SUBPACKAGE INCOMPATIBLE CHANGES:"
+    echo "$SUBPKG_INCOMPAT" | head -20
+  fi
+  if [ -z "$SUBPKG_ERRORS" ] && [ -z "$SUBPKG_INCOMPAT" ]; then
+    echo "✅ Subpackages: CLEAN"
+  fi
 fi

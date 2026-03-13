@@ -79,7 +79,15 @@ incompatible transitions** revealed:
 
 ---
 
-## Iteration 3 — AST Toolkit + Full Convergence (Session 11–12)
+## Iteration 3 — AST Toolkit (Session 11, interrupted)
+
+**Key change**: Built a Go AST toolkit (`cmd/stablerpc-toolkit/`) and runner
+to replace sed/Python regex transforms. Session was interrupted by machine
+reboot before completing integration and replay.
+
+---
+
+## Iteration 4 — Toolkit Integration + Full Convergence (Session 12)
 
 **Key change**: Replaced 678 lines of sed/Python regex in `stablerpc-step.sh`
 with a proper Go AST toolkit (`cmd/stablerpc-toolkit/`) driven by a single
@@ -137,47 +145,92 @@ changes.** Reduced from 7 incompatible transitions in iteration 2 to zero.
 
 ---
 
-## Iteration 4 — v0.x Module Structure (not started)
+## Iteration 5 — Subpackage Stability (in progress)
 
-**Key design decision**: Symbols that were eventually removed from
-grpc-go's root package should never enter our v1.x API surface.
-Instead of creating deprecated compat stubs that later need removal
-(causing the same break), we proactively relocate them into v0.x
-submodules from the start. This uses hindsight: we know which
-symbols survive and which don't.
+**Objective**: Expand the stability guarantee from the root package to
+all public subpackages. Iteration 4 achieved 0 root-package breaks
+across 172 transitions, but gorelease output for subpackages was not
+inspected. This iteration widens the lens.
 
-**v0.x module layout** (x-prefix convention from OTel Collector):
+**Approach**:
+1. Modify `stablerpc-step.sh` and `replay-all.sh` to parse gorelease
+   output for ALL public subpackage sections (not just root)
+2. Run full 172-transition replay
+3. Catalog all subpackage incompatible changes
+4. Fix them — using the existing AST toolkit + instruction system
+5. Re-run until convergence: 0 incompatible changes in any public
+   subpackage across all 172 transitions
 
-- `balancer/xbalancer/` (v0.x) — Balancer, Address, BalancerConfig,
-  BalancerGetOptions, RoundRobin, WithBalancer, WithBalancerName,
-  NewGRPCLBBalancer. Old balancer API, replaced by `balancer/`.
+**Initial findings** (from partial replay of 74/172 transitions):
 
-- `naming/xnaming/` (v0.x) — AddressType, Backend, GRPCLB,
-  AddrMetadataGRPCLB. Naming-adjacent types, replaced by `resolver/`.
+Subpackage build errors fell into 3 classes:
 
-- `xgrpc/` (v0.x blanket) — WithServiceConfig (channel-based,
-  replaced by WithDefaultServiceConfig), SharedBufferPool,
-  NewSharedBufferPool, RecvBufferPool, WithRecvBufferPool (replaced
-  by `mem.BufferPool`). Root-package orphans with no natural parent.
+1. **Self-inflicted: `grpc.Version` as value** (132 transitions before fix)
+   - Our Fix D (`const Version` → `func Version()`) breaks subpackages
+     that use `grpc.Version` as a string value
+   - **Fixed**: New `rewrite-value-to-call` action (Fix M) uses AST
+     analysis (`astutil.Apply`) to find all `SelectorExpr` references
+     to `grpc.Version` and wrap non-call uses in `CallExpr`. Recursive
+     across entire source tree. No regexps.
+   - Bug found during fix: `importAlias()` defaulted to last path
+     element (`stablerpc-go`) instead of the actual Go package name
+     (`grpc`). Fixed by adding explicit `pkg_name` parameter.
 
-**Signature changes** (remain in stable root, need compat fixes):
+2. **Self-inflicted: `PickFirstBalancerName` in const context** (93 transitions before fix)
+   - Our Fix L (`const` → `var`) breaks `balancer/grpclb/grpclb_config.go`
+     which uses it in a `const()` block
+   - **Fixed**: New `const-to-var-in-file` action (Fix N) uses AST to
+     convert the containing `const` decl to `var` in that specific file.
 
-- MethodConfig type identity (v1.34.0) — type alias fix
-- WithChannelzParentID (v1.46.0, v1.63.0) — compat wrapper
-- PickFirstBalancerName const → var (v1.65.0) — inline transform
+3. **Protobuf type mismatch** (1 transition, `balancer/xds/`)
+   - `*types.Struct` vs `*structpb.Struct` — protobuf API evolution,
+     not caused by our transforms. Pre-existing in grpc-go.
 
-**OTel validation**: None of the 17 removed symbols or 3 changed-
-signature symbols are used by any of the 5 OTel Go repositories
-(opentelemetry-go, opentelemetry-go-contrib, opentelemetry-collector,
-opentelemetry-collector-contrib). The v0.x modules exist for
-completeness and non-OTel consumers.
+4. **Module identity mismatch** (observed in iteration 4 results,
+   persists but not yet fully scoped)
+   - Subpackages like `admin/test/`, `orca/`, `xds/` import upstream
+     protobuf-generated gRPC code (`google.golang.org/grpc`). Our
+     rewritten types (`github.com/jmacd/stablerpc-go.Server`) don't
+     match the upstream types (`google.golang.org/grpc.Server`).
+   - This is a fundamental **module identity** problem: protobuf
+     stubs are generated against the upstream module path, but our
+     module uses a different path.
+   - **Not yet fixed**. This may require either:
+     (a) Rewriting protobuf-generated code to use our module path
+     (b) Accepting that these subpackages are internal/non-public
+     (c) Using a v2.x module that can own its own protobuf stubs
+   - Under study.
 
-**Process for this iteration**:
-1. Add v0.x module infrastructure to stablerpc-step.sh
-2. Implement proactive symbol relocation for removals
-3. Implement compat fixes for signature changes
-4. Re-run full replay
-5. Validate convergence: 0 root-package breaks
+**Toolkit improvements in this iteration**:
+
+- `RewriteValueToCall` / `RewriteValueToCallRecursive`: AST-based
+  transform that finds `pkg.Symbol` selector expressions and wraps
+  them in `CallExpr` when not already a function call. Uses
+  `astutil.Apply` with parent-node inspection.
+
+- `ConstToVarInFile`: Targeted const→var conversion in a specific
+  subpackage file.
+
+- `importAlias(gf, importPath, pkgName)`: Resolves the local alias
+  for an import, using the declared Go package name rather than
+  guessing from the import path.
+
+- Runner: new actions `rewrite-value-to-call` and `const-to-var-in-file`
+  with `recursive` and `pkg_name` parameters.
+
+- Reporting: `stablerpc-step.sh` and `replay-all.sh` now surface
+  subpackage build errors and incompatible changes alongside root
+  package results.
+
+**Public subpackages to monitor**:
+`attributes`, `backoff`, `balancer`, `channelz`, `codes`,
+`connectivity`, `credentials`, `encoding`, `grpclog`, `health`,
+`keepalive`, `mem`, `metadata`, `peer`, `resolver`, `serviceconfig`,
+`stats`, `status`, `tap` (and nested subpackages as they appear)
+
+**Not monitored** (internal/test/tooling):
+`internal`, `benchmark`, `interop`, `test`, `testdata`,
+`cmd/protoc-gen-go-grpc`
 
 ---
 
@@ -188,13 +241,13 @@ Each iteration follows these steps:
 1. **Clean slate**: `rm -rf output/`, `git init` in output/
 2. **Replay**: `bash cmd/replay-all.sh` — runs stablerpc-step.sh
    for all 172 transitions
-3. **Inspect results**: check `results/gorelease/` for root-package
-   incompatible changes
+3. **Inspect results**: check `results/gorelease/` for incompatible
+   changes across all public packages (root + subpackages)
 4. **Analyze breaks**: categorize each break (removal vs. change,
    root vs. subpackage)
 5. **Design fixes**: choose technique from PLAYBOOK.md
-6. **Implement fixes**: modify stablerpc-step.sh and/or patches/
+6. **Implement fixes**: modify instructions, patches, or toolkit
 7. **Re-run replay**: go to step 1
 
-Convergence is reached when step 3 finds zero root-package
-incompatible changes across all 172 transitions.
+Convergence is reached when step 3 finds zero incompatible changes
+in any public package across all 172 transitions.

@@ -11,9 +11,6 @@ package added
 package added
 
 # github.com/jmacd/stablerpc-go/balancer/grpclb
-## errors in release version:
-balancer/grpclb/grpclb_config.go:31:19: grpc.PickFirstBalancerName (variable of type string) is not constant
-
 ## compatible changes
 package added
 
@@ -435,4 +432,4 @@ package added
 
 # summary
 v1.23.0 is not a valid semantic version for this release.
-Errors were found in one or more packages.
+version v1.23.0 already exists

@@ -266,6 +266,35 @@ steps:
     value: "true"
     skip_if_missing: true
 
+  # ── Fix M: Subpackage Version() call sites ──────────────────────
+  # Fix D converts `const Version` to `func Version()` in the root
+  # package. Subpackages that use `grpc.Version` as a string value
+  # need to call the function instead. Uses AST analysis to find
+  # all SelectorExpr references and wrap non-call uses.
+  - action: rewrite-value-to-call
+    description: >
+      Rewrite grpc.Version value references to grpc.Version() calls
+      in all subpackages, using AST analysis.
+    target:
+      symbol: "github.com/jmacd/stablerpc-go"
+    pkg_name: grpc
+    new_name: Version
+    recursive: true
+    skip_if_missing: true
+
+  # ── Fix N: Subpackage PickFirstBalancerName const contexts ──────
+  # Fix L converts PickFirstBalancerName from const to var. The
+  # balancer/grpclb package uses it in a const() block which breaks.
+  # We use AST to convert that const decl to var.
+  - action: const-to-var-in-file
+    description: >
+      Convert const block containing pickFirstName to var in
+      balancer/grpclb/grpclb_config.go.
+    target:
+      files: [balancer/grpclb/grpclb_config.go]
+      symbol: pickFirstName
+    skip_if_missing: true
+
 previous_iteration_notes: |
   Iteration 2 showed 7 root-package incompatible transitions. Fixes A-L
   (above) address the "signature change" breaks. The "removal" breaks

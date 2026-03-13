@@ -68,6 +68,10 @@ func (r *Runner) runStep(step *Step) error {
 		return r.doFuncTypeToInterface(step)
 	case "text-fixups":
 		return r.doTextFixups(step)
+	case "rewrite-value-to-call":
+		return r.doRewriteValueToCall(step)
+	case "const-to-var-in-file":
+		return r.doConstToVarInFile(step)
 	case "private-field-assertions":
 		return r.doPrivateFieldAssertions(step)
 	default:
@@ -500,14 +504,31 @@ func (r *Runner) doTextFixups(step *Step) error {
 	for _, fixup := range step.TextFixups {
 		files := fixup.Files
 		if len(files) == 0 {
-			// Apply to all .go files.
-			entries, err := os.ReadDir(r.Dir)
-			if err != nil {
-				return err
-			}
-			for _, e := range entries {
-				if !e.IsDir() && strings.HasSuffix(e.Name(), ".go") {
-					files = append(files, e.Name())
+			if fixup.Recursive {
+				// Walk all .go files recursively.
+				err := filepath.Walk(r.Dir, func(path string, info os.FileInfo, err error) error {
+					if err != nil {
+						return err
+					}
+					if !info.IsDir() && strings.HasSuffix(info.Name(), ".go") {
+						rel, _ := filepath.Rel(r.Dir, path)
+						files = append(files, rel)
+					}
+					return nil
+				})
+				if err != nil {
+					return err
+				}
+			} else {
+				// Apply to .go files in root dir only.
+				entries, err := os.ReadDir(r.Dir)
+				if err != nil {
+					return err
+				}
+				for _, e := range entries {
+					if !e.IsDir() && strings.HasSuffix(e.Name(), ".go") {
+						files = append(files, e.Name())
+					}
 				}
 			}
 		}
@@ -568,6 +589,51 @@ func (r *Runner) doPrivateFieldAssertions(step *Step) error {
 		pfa.Files,
 	)
 	return err
+}
+
+func (r *Runner) doRewriteValueToCall(step *Step) error {
+	importPath := step.Target.Symbol // import path to match
+	symbol := step.NewName           // symbol name to rewrite
+	pkgName := step.PkgName          // Go package name (e.g., "grpc")
+	if importPath == "" || symbol == "" || pkgName == "" {
+		return fmt.Errorf("rewrite-value-to-call requires target.symbol (import path), new_name (symbol), and pkg_name")
+	}
+	if step.Recursive {
+		n, err := toolkit.RewriteValueToCallRecursive(r.Dir, importPath, pkgName, symbol)
+		if err != nil {
+			return err
+		}
+		r.log("  rewrote %d value→call sites for %s.%s (recursive)", n, pkgName, symbol)
+	} else {
+		n, err := toolkit.RewriteValueToCallInDir(r.Dir, importPath, pkgName, symbol)
+		if err != nil {
+			return err
+		}
+		r.log("  rewrote %d value→call sites for %s.%s", n, pkgName, symbol)
+	}
+	return nil
+}
+
+func (r *Runner) doConstToVarInFile(step *Step) error {
+	files := r.resolveFiles(step)
+	symbol := step.Target.Symbol
+	if symbol == "" {
+		return fmt.Errorf("const-to-var-in-file requires target.symbol")
+	}
+	for _, f := range files {
+		path := filepath.Join(r.Dir, f)
+		if _, err := os.Stat(path); os.IsNotExist(err) {
+			if step.SkipIfMissing {
+				continue
+			}
+			return fmt.Errorf("file not found: %s", f)
+		}
+		if err := toolkit.ConstToVarInFile(path, symbol); err != nil {
+			return err
+		}
+		r.log("  const→var %q in %s", symbol, f)
+	}
+	return nil
 }
 
 // resolveFiles returns the list of target files from a step.

@@ -92,14 +92,27 @@ echo "Commits: $(git --no-pager log --oneline | wc -l)"
 # Count root-package incompatible changes
 if ls "$RESULTS"/stablerpc_*.txt >/dev/null 2>&1; then
   INCOMPAT=0
+  SUBPKG_ERR_COUNT=0
+  SUBPKG_INCOMPAT_COUNT=0
   ESCAPED_PATH=$(echo "$MODULE_PATH" | sed 's/[.\/]/\\&/g')
   for f in "$RESULTS"/stablerpc_*.txt; do
     ROOT=$(sed -n "/^# ${ESCAPED_PATH}$/,/^# ${ESCAPED_PATH}\//{ /^## incompatible/,/^## compatible\|^$/p }" "$f" | grep -v '^##' | grep -v '^$' || true)
     if [ -n "$ROOT" ]; then
       INCOMPAT=$((INCOMPAT + 1))
-      echo "  ⚠️  $(basename $f .txt)"
+      echo "  ⚠️  ROOT INCOMPAT: $(basename $f .txt)"
+    fi
+    SERR=$(grep "^## errors" "$f" || true)
+    if [ -n "$SERR" ]; then
+      SUBPKG_ERR_COUNT=$((SUBPKG_ERR_COUNT + 1))
+    fi
+    SINC=$(sed -n "/^# ${ESCAPED_PATH}\//,/^# /{ /^## incompatible/,/^## compatible\|^# \|^$/p }" "$f" | grep -v '^##' | grep -v '^$' | grep -v '^#' || true)
+    if [ -n "$SINC" ]; then
+      SUBPKG_INCOMPAT_COUNT=$((SUBPKG_INCOMPAT_COUNT + 1))
+      echo "  ⚠️  SUBPKG INCOMPAT: $(basename $f .txt)"
     fi
   done
   echo ""
   echo "Root-package incompatible transitions: $INCOMPAT / $TOTAL"
+  echo "Subpackage build error transitions: $SUBPKG_ERR_COUNT / $TOTAL"
+  echo "Subpackage incompatible transitions: $SUBPKG_INCOMPAT_COUNT / $TOTAL"
 fi

@@ -58,6 +58,9 @@ type Step struct {
 	FieldType string `yaml:"field_type"`
 	Import    string `yaml:"import"`
 
+	// rewrite-value-to-call
+	PkgName string `yaml:"pkg_name"` // Go package name (e.g., "grpc")
+
 	// rename
 	OldName string `yaml:"old_name"`
 	NewName string `yaml:"new_name"`
@@ -72,6 +75,7 @@ type Step struct {
 
 	// Behavior modifiers
 	SkipIfMissing bool `yaml:"skip_if_missing"` // Don't error if target file/symbol not found
+	Recursive     bool `yaml:"recursive"`       // Operate recursively on subdirectories
 
 	// Cross-file text fixups
 	TextFixups []TextFixup `yaml:"text_fixups"`
@@ -82,10 +86,11 @@ type Step struct {
 
 // TextFixup is a pattern→replacement applied across .go files in the directory.
 type TextFixup struct {
-	Pattern string   `yaml:"pattern"`
-	Replace string   `yaml:"replace"`
-	Files   []string `yaml:"files"`  // if empty, applies to all .go files
-	Regex   bool     `yaml:"regex"`  // if true, pattern is a Go regexp
+	Pattern   string   `yaml:"pattern"`
+	Replace   string   `yaml:"replace"`
+	Files     []string `yaml:"files"`      // if empty, applies to all .go files in root dir
+	Regex     bool     `yaml:"regex"`      // if true, pattern is a Go regexp
+	Recursive bool     `yaml:"recursive"`  // if true, scan all .go files recursively
 }
 
 // PrivateFieldAssertions configures type assertion insertion for private
