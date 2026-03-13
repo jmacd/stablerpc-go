@@ -358,6 +358,210 @@ Step 3 becomes: `stablerpc-run --instructions ... --dir ...`
 
 ---
 
+## Two Phases
+
+### Phase 1: Convergence (with hindsight)
+
+Replay all grpc-go releases (v1.0.5 → latest) with full hindsight,
+applying the instruction files and toolkit until the process reaches a
+**fixed point** — running it again produces semantically equivalent
+output. Non-determinism is acceptable; the goal is structural
+equivalence, not bit-identical output.
+
+Once converged, commit the artifacts. The replay process becomes a
+**reproducibility test**, not a production pipeline. We should arrive
+at the same changes — maybe not exactly, but semantically or
+structurally equivalent modulo the multi-module stablerpc-go layout
+vs. the single grpc-go v1.x module.
+
+This phase does not need MCP. It's an iterative agent-assisted process
+that terminates.
+
+### Phase 2: Forward-only (no hindsight)
+
+After convergence, stablerpc-go is announced and enters forward-only
+mode. Each new grpc-go release is onboarded using only the playbook's
+forward-compatible techniques:
+
+- Add new function/method alongside old
+- Deprecate-and-retain
+- Sealed interface extension
+- Type alias forwarding
+
+No removals. No type identity changes. No hindsight-based relocations.
+This is where an MCP server earns its keep — an agent receives the
+grpc-go diff, consults the playbook, applies the toolkit, verifies
+with gorelease.
+
+The Phase 2 toolkit is simpler than Phase 1. The heavy transforms
+(struct-to-sealed-interface, functype-to-interface) are hindsight moves
+that only exist in Phase 1.
+
+---
+
+## Ecosystem Generality
+
+The tool is not specific to OTel. Different downstream ecosystems will
+run the same process against their own dependency sets and may arrive at
+**different outcomes** — and that's a feature.
+
+The OTel repositories (opentelemetry-go, opentelemetry-go-contrib,
+opentelemetry-collector, opentelemetry-collector-contrib) use a
+particular subset of the grpc-go API. The v0.x module boundaries and
+symbol relocations are shaped by which symbols OTel actually imports.
+
+A project like Kubernetes uses a broader (and different) slice of the
+grpc-go API surface. Running the same convergence process against the
+k8s dependency graph would produce a different — but equally valid —
+stablerpc-go module layout, with different symbols landing in v0.x vs
+staying in v1.x.
+
+**We will publish the tool and let each ecosystem run it themselves.**
+
+This means:
+
+- The instruction files for Phase 1 are ecosystem-specific. OTel's
+  instruction set is one instance; k8s would produce another.
+- The AST toolkit and the playbook techniques are universal.
+- The per-ecosystem output is a **validated module layout** for that
+  ecosystem's actual usage of grpc-go.
+- Each ecosystem converges independently, commits its own artifacts,
+  and enters its own Phase 2.
+
+The published tool includes the toolkit, the runner, the playbook, and
+documentation for how to run Phase 1 convergence against an arbitrary
+set of downstream repositories. The instruction files are the
+ecosystem-specific artifact that comes out of convergence.
+
+### The `go vet` Model: Ecosystem-Wide Migration
+
+The AST toolkit is designed to follow the `go vet` model — a tool that
+every Go project can run against its own codebase to migrate from
+grpc-go to stablerpc-go automatically.
+
+When stablerpc-go is announced, the migration story for any Go project
+is:
+
+```
+go install stablerpc.io/cmd/stablerpc-migrate@latest
+stablerpc-migrate ./...
+```
+
+This tool inspects the project's source, identifies grpc-go API usage,
+and rewrites it to use the stablerpc-go equivalents:
+
+- Rewrite import paths (`google.golang.org/grpc` → `stablerpc.io/grpc`)
+- Relocate symbols that moved to v0.x modules (add appropriate imports)
+- Replace struct literal construction with constructor calls where
+  types became interfaces
+- Update function calls where signatures gained wrapper variants
+- Flag usages that need manual review (rare edge cases)
+
+The `go vet` / `go fix` precedent is exact: when Go 1 shipped, `go fix`
+automatically rewrote pre-Go 1 code. When `context` moved from
+`golang.org/x/net/context` to `context`, tools rewrote imports. The
+same model applies here — stablerpc-go provides a mechanical migration
+tool that handles the rewrite for every project in the Go ecosystem.
+
+This is the same AST toolkit used in Phase 1 convergence, just packaged
+for external consumption. The toolkit primitives (rewrite imports, adapt
+removed symbols, adapt type changes) are the building blocks for both
+the internal convergence process and the public migration tool.
+
+The key difference from Phase 1: the migration tool doesn't need
+hindsight. It operates on a single version of stablerpc-go (the
+converged, published one) and rewrites the user's code to match that
+API surface. It's a one-shot `go fix`-style transform, not an iterative
+replay.
+
+### Version-Targeted Migration
+
+A user currently depending on `google.golang.org/grpc` at v1.x.y can
+migrate to any stablerpc-go version they choose:
+
+```
+# Migrate to the stablerpc-go release matching your current grpc-go version
+stablerpc-migrate --target v1.x.y ./...
+
+# Or migrate directly to the latest stablerpc-go
+stablerpc-migrate --target v1.X.Y ./...
+
+# Or any version in between
+stablerpc-migrate --target v1.a.b ./...
+```
+
+This is critical because users have their own **diamond dependency
+problems**. A project pinned to grpc-go v1.45.0 (because that's what
+works with their other dependencies) must be able to migrate to
+stablerpc-go v1.45.0 — not be forced to jump to the latest. Once
+migrated, stablerpc-go's stability guarantee means they can upgrade
+to any later v1.X.Y without breakage. But the entry point must match
+where they are today.
+
+The migration tool is version-aware:
+
+- At **v1.x.y** (the user's current grpc-go version), the API surface
+  of stablerpc-go is a compatible superset of grpc-go at that same
+  tag. The migration is mostly import path rewriting plus any symbols
+  that were proactively relocated to v0.x modules.
+
+- At **v1.X.Y** (latest), additional symbols may have been deprecated
+  or relocated. The tool handles the cumulative rewrites — but since
+  stablerpc-go never breaks, the user's code still compiles at any
+  version ≥ the one they migrated to.
+
+- At **any version in between**, the same guarantee holds. The user
+  picks the stablerpc-go version that fits their dependency graph,
+  migrates once, and upgrades freely from that point forward.
+
+This is the core value proposition: **migration is not a cliff**.
+Unlike switching to Connect (which is a rewrite) or waiting for
+grpc-go v2 (which may never come), migrating to stablerpc-go is a
+mechanical, version-matched, non-breaking operation. Every subsequent
+upgrade is guaranteed safe by the v1.x stability contract.
+
+### Validation: Full-History Migration Test
+
+The migration tool is validated by applying it across the **entire
+release history** of real downstream projects. Specifically:
+
+For each grpc-go version v1.x.y that has a corresponding stablerpc-go
+release:
+
+1. Check out each of the five OTel Go repositories at the commit
+   where they depended on grpc-go v1.x.y
+2. Run `stablerpc-migrate --target v1.x.y` against that checkout
+3. Verify the result compiles and tests pass against stablerpc-go
+   v1.x.y
+
+The five OTel repositories are:
+
+- `opentelemetry-go`
+- `opentelemetry-go-contrib`
+- `opentelemetry-collector`
+- `opentelemetry-collector-contrib`
+- `opentelemetry-go` (instrumentation)
+
+This produces a **complete proof** that the migration tool works at
+every version boundary — not just the latest, but across the entire
+history of a major downstream ecosystem. If `stablerpc-migrate` can
+mechanically update every historical version of OpenTelemetry using
+only the tool and the input instructions, then it can handle any
+project in the Go ecosystem.
+
+This is the convergence test for the migration tool itself: the tool
+and instruction files are correct when they can replay the full OTel
+history without manual intervention. Any failure points back to a
+missing instruction or a toolkit bug, which gets fixed and re-tested.
+
+The same validation approach applies to any other ecosystem that
+wants to run the process. A Kubernetes validation pass would check
+out historical k8s commits, run the migration tool, and verify. The
+tool is proven correct by exhaustive historical replay against real
+code, not by unit tests against synthetic examples.
+
+---
+
 ## Open Questions
 
 1. **Instruction format**: YAML (structured, toolable) vs Markdown with
