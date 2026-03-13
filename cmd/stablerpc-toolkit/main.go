@@ -225,8 +225,14 @@ func runInstructions(args []string) {
 		base = filepath.Dir(filepath.Dir(abs))
 	}
 
+	absDir, err := filepath.Abs(*dir)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error resolving dir: %v\n", err)
+		os.Exit(1)
+	}
+
 	r := &runner.Runner{
-		Dir:     *dir,
+		Dir:     absDir,
 		BaseDir: base,
 		Verbose: *verbose,
 	}

@@ -1,4 +1,4 @@
-package grpc
+package stablerpc
 
 // grpclb_compat: symbols from this file were removed because the underlying
 // types (Balancer, naming.Resolver, AddressType) were removed in grpc-go v1.30.0.

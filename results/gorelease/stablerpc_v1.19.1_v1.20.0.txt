@@ -24,13 +24,13 @@ package added
 
 # github.com/jmacd/stablerpc-go/balancer/xds
 ## errors in release version:
-balancer/xds/xds_client.go:129:14: cannot use &types.Struct{…} (value of type *types.Struct) as *structpb.Struct value in struct literal
-balancer/xds/xds_client.go:145:14: cannot use &types.Struct{…} (value of type *types.Struct) as *structpb.Struct value in struct literal
-balancer/xds/xds_client.go:160:61: cannot use c.cc (variable of type *"github.com/jmacd/stablerpc-go".ClientConn) as "google.golang.org/grpc".ClientConnInterface value in argument to xdsdiscoverypb.NewAggregatedDiscoveryServiceClient: *"github.com/jmacd/stablerpc-go".ClientConn does not implement "google.golang.org/grpc".ClientConnInterface (wrong type for method Invoke)
-		have Invoke(context.Context, string, interface{}, interface{}, ..."github.com/jmacd/stablerpc-go".CallOption) error
-		want Invoke(context.Context, string, any, any, ..."google.golang.org/grpc".CallOption) error
-balancer/xds/xds_client.go:197:50: cannot use grpc.WaitForReady(true) (value of interface type "github.com/jmacd/stablerpc-go".CallOption) as "google.golang.org/grpc".CallOption value in argument to c.cli.StreamAggregatedResources: "github.com/jmacd/stablerpc-go".CallOption does not implement "google.golang.org/grpc".CallOption (missing method after)
-balancer/xds/xds_client.go:232:32: cannot use &resources[0] (value of type **anypb.Any) as *types.Any value in argument to types.UnmarshalAny
+balancer/xds/xds_client.go:130:14: cannot use &types.Struct{…} (value of type *types.Struct) as *structpb.Struct value in struct literal
+balancer/xds/xds_client.go:146:14: cannot use &types.Struct{…} (value of type *types.Struct) as *structpb.Struct value in struct literal
+balancer/xds/xds_client.go:161:61: cannot use c.cc (variable of type *stablerpc.ClientConn) as grpc.ClientConnInterface value in argument to xdsdiscoverypb.NewAggregatedDiscoveryServiceClient: *stablerpc.ClientConn does not implement grpc.ClientConnInterface (wrong type for method Invoke)
+		have Invoke(context.Context, string, interface{}, interface{}, ...stablerpc.CallOption) error
+		want Invoke(context.Context, string, any, any, ...grpc.CallOption) error
+balancer/xds/xds_client.go:198:50: cannot use stablerpc.WaitForReady(true) (value of interface type stablerpc.CallOption) as grpc.CallOption value in argument to c.cli.StreamAggregatedResources: stablerpc.CallOption does not implement grpc.CallOption (missing method after)
+balancer/xds/xds_client.go:233:32: cannot use &resources[0] (value of type **anypb.Any) as *types.Any value in argument to types.UnmarshalAny
 
 ## compatible changes
 package added

@@ -131,6 +131,86 @@ func importAlias(gf *GoFile, importPath, defaultPkg string) string {
 	return ""
 }
 
+// RenamePackageQualifier renames all selector expression qualifiers in
+// a file from oldPkg to newPkg, but only where the file imports the
+// given import path (with any alias or no alias). This is an AST
+// operation — it only changes identifiers used as package qualifiers
+// in SelectorExpr nodes, never touching string literals or comments.
+// If the file has an explicit import alias matching oldPkg, that
+// alias is also renamed.
+func RenamePackageQualifier(gf *GoFile, importPath, oldPkg, newPkg string) int {
+	// Check that this file imports the target path.
+	var matchedImport *ast.ImportSpec
+	for _, imp := range gf.AST.Imports {
+		path := strings.Trim(imp.Path.Value, `"`)
+		if path == importPath {
+			matchedImport = imp
+			break
+		}
+	}
+	if matchedImport == nil {
+		return 0
+	}
+
+	// Rename explicit import alias if it matches oldPkg.
+	if matchedImport.Name != nil && matchedImport.Name.Name == oldPkg {
+		matchedImport.Name.Name = newPkg
+	}
+
+	count := 0
+	ast.Inspect(gf.AST, func(n ast.Node) bool {
+		sel, ok := n.(*ast.SelectorExpr)
+		if !ok {
+			return true
+		}
+		ident, ok := sel.X.(*ast.Ident)
+		if !ok || ident.Name != oldPkg {
+			return true
+		}
+		ident.Name = newPkg
+		count++
+		return true
+	})
+	if count > 0 {
+		gf.MarkDirty()
+	}
+	return count
+}
+
+// RenamePackageQualifierRecursive renames package qualifiers from oldPkg
+// to newPkg in all .go files under rootDir that import importPath.
+func RenamePackageQualifierRecursive(rootDir, importPath, oldPkg, newPkg string) (int, error) {
+	total := 0
+	err := filepath.Walk(rootDir, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		if info.IsDir() {
+			name := info.Name()
+			if strings.HasPrefix(name, ".") || name == "vendor" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(info.Name(), ".go") {
+			return nil
+		}
+		gf, err := ParseFile(path)
+		if err != nil {
+			return nil // skip unparseable files
+		}
+		n := RenamePackageQualifier(gf, importPath, oldPkg, newPkg)
+		if n > 0 {
+			if err := gf.WriteFile(); err != nil {
+				return err
+			}
+		}
+		total += n
+		return nil
+	})
+	return total, err
+}
+
 // ConstToVarInFile converts a const declaration to var within a specific
 // file at a given path. This handles the case where a subpackage uses
 // a const block that references a symbol we've changed from const to var.

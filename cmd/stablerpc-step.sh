@@ -110,6 +110,10 @@ fi
 # Rewrite imports
 find . -name '*.go' -exec sed -i "s|google\.golang\.org/grpc|$MODULE_PATH|g" {} +
 
+# Rename root package: grpc → stablerpc
+find . -maxdepth 1 -name '*.go' -exec sed -i 's/^package grpc\b/package stablerpc/' {} +
+find . -maxdepth 1 -name '*.go' -exec sed -i 's/^package grpc_test\b/package stablerpc_test/' {} +
+
 # Install go.mod
 FOUND_GOMOD=false
 for try_tag in "$NEXT_TAG" "$(echo $NEXT_TAG | sed 's/\.[0-9]*$//')"; do

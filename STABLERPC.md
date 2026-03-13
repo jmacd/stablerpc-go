@@ -777,7 +777,7 @@ The goal, achievable through iterative forward planning, is to
 version bump in the stable module, we increment to v2 (or v3, etc.)
 and update all four OTel repos in the test suite accordingly. But
 each stabilization pass attempts to minimize major version bumps by
-applying hindsight: if we know at v1.5.0 that a decision will force
+applying hindsght: if we know at v1.5.0 that a decision will force
 a v2.0.0 at v1.45.0, we make a different decision at v1.5.0.
 
 ## 9. Refactoring Tooling

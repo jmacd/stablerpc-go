@@ -72,6 +72,8 @@ func (r *Runner) runStep(step *Step) error {
 		return r.doRewriteValueToCall(step)
 	case "const-to-var-in-file":
 		return r.doConstToVarInFile(step)
+	case "rename-package-qualifier":
+		return r.doRenamePackageQualifier(step)
 	case "private-field-assertions":
 		return r.doPrivateFieldAssertions(step)
 	default:
@@ -633,6 +635,21 @@ func (r *Runner) doConstToVarInFile(step *Step) error {
 		}
 		r.log("  const→var %q in %s", symbol, f)
 	}
+	return nil
+}
+
+func (r *Runner) doRenamePackageQualifier(step *Step) error {
+	importPath := step.Target.Symbol
+	oldPkg := step.OldName
+	newPkg := step.NewName
+	if importPath == "" || oldPkg == "" || newPkg == "" {
+		return fmt.Errorf("rename-package-qualifier requires target.symbol (import path), old_name, new_name")
+	}
+	n, err := toolkit.RenamePackageQualifierRecursive(r.Dir, importPath, oldPkg, newPkg)
+	if err != nil {
+		return err
+	}
+	r.log("  renamed %d package qualifiers %s→%s (import %s)", n, oldPkg, newPkg, importPath)
 	return nil
 }
 

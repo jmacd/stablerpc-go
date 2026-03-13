@@ -8,10 +8,10 @@ package added
 
 # github.com/jmacd/stablerpc-go/admin/test
 ## errors in release version:
-admin/test/utils.go:109:58: cannot use conn (variable of type *"github.com/jmacd/stablerpc-go".ClientConn) as "google.golang.org/grpc".ClientConnInterface value in argument to v3statusgrpc.NewClientStatusDiscoveryServiceClient: *"github.com/jmacd/stablerpc-go".ClientConn does not implement "google.golang.org/grpc".ClientConnInterface (wrong type for method Invoke)
-		have Invoke(context.Context, string, interface{}, interface{}, ..."github.com/jmacd/stablerpc-go".CallOption) error
-		want Invoke(context.Context, string, interface{}, interface{}, ..."google.golang.org/grpc".CallOption) error
-admin/test/utils.go:112:72: cannot use grpc.WaitForReady(true) (value of interface type "github.com/jmacd/stablerpc-go".CallOption) as "google.golang.org/grpc".CallOption value in argument to c.FetchClientStatus: "github.com/jmacd/stablerpc-go".CallOption does not implement "google.golang.org/grpc".CallOption (missing method after)
+admin/test/utils.go:109:58: cannot use conn (variable of type *stablerpc.ClientConn) as grpc.ClientConnInterface value in argument to v3statusgrpc.NewClientStatusDiscoveryServiceClient: *stablerpc.ClientConn does not implement grpc.ClientConnInterface (wrong type for method Invoke)
+		have Invoke(context.Context, string, interface{}, interface{}, ...stablerpc.CallOption) error
+		want Invoke(context.Context, string, interface{}, interface{}, ...grpc.CallOption) error
+admin/test/utils.go:112:72: cannot use stablerpc.WaitForReady(true) (value of interface type stablerpc.CallOption) as grpc.CallOption value in argument to c.FetchClientStatus: stablerpc.CallOption does not implement grpc.CallOption (missing method after)
 
 ## compatible changes
 package added
@@ -85,9 +85,6 @@ package added
 package added
 
 # github.com/jmacd/stablerpc-go/benchmark/stats
-## errors in release version:
-benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
-
 ## compatible changes
 package added
 
@@ -349,7 +346,7 @@ package added
 
 # github.com/jmacd/stablerpc-go/xds
 ## errors in release version:
-xds/xds.go:70:59: cannot use grpcServer (variable of type *"github.com/jmacd/stablerpc-go".Server) as *"google.golang.org/grpc".Server value in argument to v3statusgrpc.RegisterClientStatusDiscoveryServiceServer
+xds/xds.go:70:59: cannot use grpcServer (variable of type *stablerpc.Server) as *grpc.Server value in argument to v3statusgrpc.RegisterClientStatusDiscoveryServiceServer
 
 ## compatible changes
 package added
@@ -359,9 +356,6 @@ package added
 package added
 
 # github.com/jmacd/stablerpc-go/xds/googledirectpath
-## errors in release version:
-xds/googledirectpath/googlec2p.go:163:75: cannot use grpc.Version (value of type func() string) as string value in struct literal
-
 ## compatible changes
 package added
 

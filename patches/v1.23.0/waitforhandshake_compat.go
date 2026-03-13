@@ -1,4 +1,4 @@
-package grpc
+package stablerpc
 
 // WithWaitForHandshake blocks until the initial settings frame is received from
 // the server before assigning RPCs to the connection.

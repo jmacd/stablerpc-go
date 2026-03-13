@@ -71,9 +71,6 @@ package added
 package added
 
 # github.com/jmacd/stablerpc-go/benchmark/stats
-## errors in release version:
-benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
-
 ## compatible changes
 package added
 
@@ -339,4 +336,4 @@ package added
 
 # summary
 v1.36.0 is not a valid semantic version for this release.
-Errors were found in one or more packages.
+version v1.36.0 already exists

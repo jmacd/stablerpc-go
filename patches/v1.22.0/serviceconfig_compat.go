@@ -1,4 +1,4 @@
-package grpc
+package stablerpc
 
 import (
 "github.com/jmacd/stablerpc-go/serviceconfig"
