@@ -1,0 +1,152 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+ServiceRegistrar: added
+SupportPackageIsVersion7: added
+
+# github.com/jmacd/stablerpc-go/balancer/grpclb/grpc_lb_v1
+## compatible changes
+LoadBalancerService: added
+NewLoadBalancerService: added
+RegisterLoadBalancerService: added
+UnstableLoadBalancerService: added
+
+# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
+## incompatible changes
+BenchmarkServiceServer: removed
+RegisterBenchmarkServiceServer: removed
+RegisterWorkerServiceServer: removed
+UnimplementedBenchmarkServiceServer: removed
+UnimplementedWorkerServiceServer: removed
+WorkerServiceServer: removed
+## compatible changes
+BenchmarkServiceService: added
+NewBenchmarkServiceService: added
+NewWorkerServiceService: added
+RegisterBenchmarkServiceService: added
+RegisterWorkerServiceService: added
+UnstableBenchmarkServiceService: added
+UnstableWorkerServiceService: added
+WorkerServiceService: added
+
+# github.com/jmacd/stablerpc-go/benchmark/stats
+## errors in base version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+## errors in release version:
+benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# github.com/jmacd/stablerpc-go/channelz/grpc_channelz_v1
+## compatible changes
+ChannelzService: added
+NewChannelzService: added
+RegisterChannelzService: added
+UnstableChannelzService: added
+
+# github.com/jmacd/stablerpc-go/credentials/tls/certprovider
+## incompatible changes
+Builder.Build: changed from func(StableConfig) Provider to func(StableConfig, Options) Provider
+GetProvider: changed from func(string, interface{}) (Provider, error) to func(string, interface{}, Options) (Provider, error)
+## compatible changes
+Options: added
+
+# github.com/jmacd/stablerpc-go/health/grpc_health_v1
+## compatible changes
+HealthService: added
+NewHealthService: added
+RegisterHealthService: added
+UnstableHealthService: added
+
+# github.com/jmacd/stablerpc-go/interop
+## incompatible changes
+NewTestServer: changed from func() github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceServer to func() *github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceService
+
+# github.com/jmacd/stablerpc-go/interop/grpc_testing
+## incompatible changes
+LoadBalancerStatsServiceServer: removed
+RegisterLoadBalancerStatsServiceServer: removed
+RegisterTestServiceServer: removed
+RegisterUnimplementedServiceServer: removed
+TestServiceServer: removed
+UnimplementedLoadBalancerStatsServiceServer: removed
+UnimplementedServiceServer: removed
+UnimplementedTestServiceServer: removed
+UnimplementedUnimplementedServiceServer: removed
+## compatible changes
+LoadBalancerStatsServiceService: added
+NewLoadBalancerStatsServiceService: added
+NewTestServiceService: added
+NewUnimplementedServiceService: added
+RegisterLoadBalancerStatsServiceService: added
+RegisterTestServiceService: added
+RegisterUnimplementedServiceService: added
+TestServiceService: added
+UnimplementedServiceService: added
+UnstableLoadBalancerStatsServiceService: added
+UnstableTestServiceService: added
+UnstableUnimplementedServiceService: added
+
+# github.com/jmacd/stablerpc-go/profiling/proto
+## compatible changes
+NewProfilingService: added
+ProfilingService: added
+RegisterProfilingService: added
+UnstableProfilingService: added
+
+# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
+## compatible changes
+NewServerReflectionService: added
+RegisterServerReflectionService: added
+ServerReflectionService: added
+UnstableServerReflectionService: added
+
+# github.com/jmacd/stablerpc-go/reflection/grpc_testing
+## incompatible changes
+RegisterSearchServiceServer: removed
+SearchServiceServer: removed
+UnimplementedSearchServiceServer: removed
+## compatible changes
+NewSearchServiceService: added
+RegisterSearchServiceService: added
+SearchServiceService: added
+UnstableSearchServiceService: added
+
+# github.com/jmacd/stablerpc-go/stats/grpc_testing
+## incompatible changes
+RegisterTestServiceServer: removed
+TestServiceServer: removed
+UnimplementedTestServiceServer: removed
+## compatible changes
+NewTestServiceService: added
+RegisterTestServiceService: added
+TestServiceService: added
+UnstableTestServiceService: added
+
+# github.com/jmacd/stablerpc-go/stress/grpc_testing
+## incompatible changes
+MetricsServiceServer: removed
+RegisterMetricsServiceServer: removed
+UnimplementedMetricsServiceServer: removed
+## compatible changes
+MetricsServiceService: added
+NewMetricsServiceService: added
+RegisterMetricsServiceService: added
+UnstableMetricsServiceService: added
+
+# github.com/jmacd/stablerpc-go/test/go_vet
+## incompatible changes
+package removed
+
+# github.com/jmacd/stablerpc-go/test/grpc_testing
+## incompatible changes
+RegisterTestServiceServer: removed
+TestServiceServer: removed
+UnimplementedTestServiceServer: removed
+## compatible changes
+NewTestServiceService: added
+RegisterTestServiceService: added
+TestServiceService: added
+UnstableTestServiceService: added
+
+# summary
+v1.32.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

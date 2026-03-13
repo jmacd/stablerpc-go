@@ -1,0 +1,56 @@
+# github.com/jmacd/stablerpc-go/admin/test
+## errors in base version:
+admin/test/utils.go:99:58: cannot use conn (variable of type *"github.com/jmacd/stablerpc-go".ClientConn) as "google.golang.org/grpc".ClientConnInterface value in argument to v3statusgrpc.NewClientStatusDiscoveryServiceClient: *"github.com/jmacd/stablerpc-go".ClientConn does not implement "google.golang.org/grpc".ClientConnInterface (wrong type for method Invoke)
+		have Invoke(context.Context, string, any, any, ..."github.com/jmacd/stablerpc-go".CallOption) error
+		want Invoke(context.Context, string, any, any, ..."google.golang.org/grpc".CallOption) error
+admin/test/utils.go:102:72: cannot use grpc.WaitForReady(true) (value of interface type "github.com/jmacd/stablerpc-go".CallOption) as "google.golang.org/grpc".CallOption value in argument to c.FetchClientStatus: "github.com/jmacd/stablerpc-go".CallOption does not implement "google.golang.org/grpc".CallOption (missing method after)
+
+## errors in release version:
+admin/test/utils.go:99:58: cannot use conn (variable of type *"github.com/jmacd/stablerpc-go".ClientConn) as "google.golang.org/grpc".ClientConnInterface value in argument to v3statusgrpc.NewClientStatusDiscoveryServiceClient: *"github.com/jmacd/stablerpc-go".ClientConn does not implement "google.golang.org/grpc".ClientConnInterface (wrong type for method Invoke)
+		have Invoke(context.Context, string, any, any, ..."github.com/jmacd/stablerpc-go".CallOption) error
+		want Invoke(context.Context, string, any, any, ..."google.golang.org/grpc".CallOption) error
+admin/test/utils.go:102:72: cannot use grpc.WaitForReady(true) (value of interface type "github.com/jmacd/stablerpc-go".CallOption) as "google.golang.org/grpc".CallOption value in argument to c.FetchClientStatus: "github.com/jmacd/stablerpc-go".CallOption does not implement "google.golang.org/grpc".CallOption (missing method after)
+
+# github.com/jmacd/stablerpc-go/benchmark/stats
+## errors in base version:
+benchmark/stats/stats.go:344:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+## errors in release version:
+benchmark/stats/stats.go:344:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
+
+# github.com/jmacd/stablerpc-go/orca
+## errors in base version:
+orca/producer.go:43:56: cannot use cci.(grpc.ClientConnInterface) (comma, ok expression of interface type "github.com/jmacd/stablerpc-go".ClientConnInterface) as "google.golang.org/grpc".ClientConnInterface value in argument to v3orcaservicegrpc.NewOpenRcaServiceClient: "github.com/jmacd/stablerpc-go".ClientConnInterface does not implement "google.golang.org/grpc".ClientConnInterface (wrong type for method Invoke)
+		have Invoke(context.Context, string, any, any, ..."github.com/jmacd/stablerpc-go".CallOption) error
+		want Invoke(context.Context, string, any, any, ..."google.golang.org/grpc".CallOption) error
+orca/service.go:121:49: cannot use s (variable of type *"github.com/jmacd/stablerpc-go".Server) as "google.golang.org/grpc".ServiceRegistrar value in argument to v3orcaservicegrpc.RegisterOpenRcaServiceServer: *"github.com/jmacd/stablerpc-go".Server does not implement "google.golang.org/grpc".ServiceRegistrar (wrong type for method RegisterService)
+		have RegisterService(*"github.com/jmacd/stablerpc-go".ServiceDesc, any)
+		want RegisterService(*"google.golang.org/grpc".ServiceDesc, any)
+
+## errors in release version:
+orca/producer.go:43:56: cannot use cci.(grpc.ClientConnInterface) (comma, ok expression of interface type "github.com/jmacd/stablerpc-go".ClientConnInterface) as "google.golang.org/grpc".ClientConnInterface value in argument to v3orcaservicegrpc.NewOpenRcaServiceClient: "github.com/jmacd/stablerpc-go".ClientConnInterface does not implement "google.golang.org/grpc".ClientConnInterface (wrong type for method Invoke)
+		have Invoke(context.Context, string, any, any, ..."github.com/jmacd/stablerpc-go".CallOption) error
+		want Invoke(context.Context, string, any, any, ..."google.golang.org/grpc".CallOption) error
+orca/service.go:121:49: cannot use s (variable of type *"github.com/jmacd/stablerpc-go".Server) as "google.golang.org/grpc".ServiceRegistrar value in argument to v3orcaservicegrpc.RegisterOpenRcaServiceServer: *"github.com/jmacd/stablerpc-go".Server does not implement "google.golang.org/grpc".ServiceRegistrar (wrong type for method RegisterService)
+		have RegisterService(*"github.com/jmacd/stablerpc-go".ServiceDesc, any)
+		want RegisterService(*"google.golang.org/grpc".ServiceDesc, any)
+
+# github.com/jmacd/stablerpc-go/xds
+## errors in base version:
+xds/xds.go:78:59: cannot use grpcServer (variable of type *"github.com/jmacd/stablerpc-go".Server) as "google.golang.org/grpc".ServiceRegistrar value in argument to v3statusgrpc.RegisterClientStatusDiscoveryServiceServer: *"github.com/jmacd/stablerpc-go".Server does not implement "google.golang.org/grpc".ServiceRegistrar (wrong type for method RegisterService)
+		have RegisterService(*"github.com/jmacd/stablerpc-go".ServiceDesc, any)
+		want RegisterService(*"google.golang.org/grpc".ServiceDesc, any)
+
+## errors in release version:
+xds/xds.go:78:59: cannot use grpcServer (variable of type *"github.com/jmacd/stablerpc-go".Server) as "google.golang.org/grpc".ServiceRegistrar value in argument to v3statusgrpc.RegisterClientStatusDiscoveryServiceServer: *"github.com/jmacd/stablerpc-go".Server does not implement "google.golang.org/grpc".ServiceRegistrar (wrong type for method RegisterService)
+		have RegisterService(*"github.com/jmacd/stablerpc-go".ServiceDesc, any)
+		want RegisterService(*"google.golang.org/grpc".ServiceDesc, any)
+
+# diagnostics
+go.mod: the following requirements are needed
+	google.golang.org/grpc@v1.64.0
+Run 'go mod tidy' to add missing requirements.
+
+# summary
+v1.66.3 is not a valid semantic version for this release.
+Errors were found in one or more packages.
