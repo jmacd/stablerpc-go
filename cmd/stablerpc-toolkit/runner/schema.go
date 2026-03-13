@@ -1,0 +1,109 @@
+package runner
+
+import (
+	"fmt"
+	"os"
+
+	"gopkg.in/yaml.v3"
+)
+
+// InstructionFile is the top-level structure of a per-version instruction YAML.
+type InstructionFile struct {
+	Transition Transition `yaml:"transition"`
+	Context    string     `yaml:"context"`
+	Steps      []Step     `yaml:"steps"`
+	Notes      string     `yaml:"previous_iteration_notes"`
+}
+
+// Transition identifies the grpc-go version transition.
+type Transition struct {
+	From string `yaml:"from"`
+	To   string `yaml:"to"`
+}
+
+// Step is a single transformation step.
+type Step struct {
+	Action      string `yaml:"action"`
+	Description string `yaml:"description"`
+	Condition   string `yaml:"condition"`
+
+	// Common targeting.
+	Target Target `yaml:"target"`
+	Source string `yaml:"source"`
+
+	// seal-interface
+	SealMethod string `yaml:"seal_method"`
+	Marker     string `yaml:"marker"`
+
+	// struct-to-sealed-interface
+	ImplName      string                  `yaml:"impl_name"`
+	PatchSource   string                  `yaml:"patch_source"`
+	FieldRewrites map[string]FieldRewrite `yaml:"field_rewrites"`
+	AffectedFiles []string                `yaml:"affected_files"`
+
+	// functype-to-interface
+	ParamType        string  `yaml:"param_type"`
+	Method           string  `yaml:"method"`
+	Adapter          string  `yaml:"adapter"`
+	Constructor      string  `yaml:"constructor"`
+	Empty            string  `yaml:"empty"`
+	CallSiteRewrites []Fixup `yaml:"call_site_rewrites"`
+
+	// const-to-func, const-to-var
+	ReturnType      string  `yaml:"return_type"`
+	DependentFixups []Fixup `yaml:"dependent_fixups"`
+
+	// add-field
+	FieldName string `yaml:"field_name"`
+	FieldType string `yaml:"field_type"`
+	Import    string `yaml:"import"`
+
+	// rename
+	OldName string `yaml:"old_name"`
+	NewName string `yaml:"new_name"`
+
+	// retain-const
+	Value string `yaml:"value"`
+
+	// rewrite-imports, inject-file
+	From           string            `yaml:"from"`
+	To             string            `yaml:"to"`
+	ImportRewrites map[string]string `yaml:"import_rewrites"`
+}
+
+// Target identifies which file(s) and declaration a step operates on.
+type Target struct {
+	File      string   `yaml:"file"`
+	Files     []string `yaml:"files"`
+	Interface string   `yaml:"interface"`
+	Struct    string   `yaml:"struct"`
+	Type      string   `yaml:"type"`
+	Symbol    string   `yaml:"symbol"`
+}
+
+// FieldRewrite describes how to transform a struct field.
+type FieldRewrite struct {
+	Method   string `yaml:"method"`
+	Access   string `yaml:"access"`
+	Unexport string `yaml:"unexport"`
+	Note     string `yaml:"note"`
+}
+
+// Fixup is a pattern→replacement pair for dependent rewrites.
+type Fixup struct {
+	Pattern string `yaml:"pattern"`
+	Replace string `yaml:"replace"`
+}
+
+// LoadInstructions reads and parses a YAML instruction file.
+func LoadInstructions(path string) (*InstructionFile, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("load instructions: %w", err)
+	}
+	var inst InstructionFile
+	if err := yaml.Unmarshal(data, &inst); err != nil {
+		return nil, fmt.Errorf("parse instructions %s: %w", path, err)
+	}
+	return &inst, nil
+}

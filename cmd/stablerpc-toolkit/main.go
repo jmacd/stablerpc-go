@@ -21,7 +21,9 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 
+	"github.com/jmacd/stablerpc-go/cmd/stablerpc-toolkit/runner"
 	"github.com/jmacd/stablerpc-go/cmd/stablerpc-toolkit/toolkit"
 )
 
@@ -41,6 +43,8 @@ func main() {
 		runSeal(args)
 	case "convert":
 		runConvert(args)
+	case "run":
+		runInstructions(args)
 	case "help", "-h", "--help":
 		usage()
 	default:
@@ -52,7 +56,7 @@ func main() {
 
 func usage() {
 	fmt.Fprintln(os.Stderr, "Usage: stablerpc-toolkit <command> [flags]")
-	fmt.Fprintln(os.Stderr, "Commands: query, seal, convert, inject, rewrite")
+	fmt.Fprintln(os.Stderr, "Commands: query, seal, convert, run")
 }
 
 func runQuery(args []string) {
@@ -187,4 +191,45 @@ func outputJSON(v any) {
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
 	enc.Encode(v)
+}
+
+func runInstructions(args []string) {
+	fs := flag.NewFlagSet("run", flag.ExitOnError)
+	instructions := fs.String("instructions", "", "Path to YAML instruction file")
+	dir := fs.String("dir", ".", "Target directory containing Go source")
+	baseDir := fs.String("base", "", "Base directory for resolving relative patch paths (defaults to parent of instruction file)")
+	verbose := fs.Bool("v", true, "Verbose output")
+	fs.Parse(args)
+
+	if *instructions == "" {
+		fs.Usage()
+		os.Exit(1)
+	}
+
+	inst, err := runner.LoadInstructions(*instructions)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		os.Exit(1)
+	}
+
+	base := *baseDir
+	if base == "" {
+		// Default to the grandparent of the instruction file
+		// (instructions/v1.x.y.yaml → project root)
+		abs, _ := filepath.Abs(*instructions)
+		base = filepath.Dir(filepath.Dir(abs))
+	}
+
+	r := &runner.Runner{
+		Dir:     *dir,
+		BaseDir: base,
+		Verbose: *verbose,
+	}
+
+	if err := r.Run(inst); err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		os.Exit(1)
+	}
+
+	fmt.Printf("✅ %s → %s complete\n", inst.Transition.From, inst.Transition.To)
 }
