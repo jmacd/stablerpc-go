@@ -76,6 +76,9 @@ git -C "$GRPC" archive "$NEXT_TAG" | tar -x
 # Apply accumulated compat files from patches/ directory.
 # Each patches/vX.Y.Z/ directory contains files introduced at that version;
 # all patches at or before NEXT_TAG are applied, in version order.
+# Files in the root of patches/vX.Y.Z/ go into the root directory.
+# Subdirectories are preserved (e.g., patches/v1.2.0/internal/serviceconfig/x.go
+# → internal/serviceconfig/x.go).
 PATCHES_DIR="$BASE/patches"
 if [ -d "$PATCHES_DIR" ]; then
   for patch_ver_dir in $(ls -d "$PATCHES_DIR"/v* 2>/dev/null | sort -V); do
@@ -83,10 +86,13 @@ if [ -d "$PATCHES_DIR" ]; then
     patch_ver=$(basename "$patch_ver_dir")
     # Apply if patch version <= NEXT_TAG (using sort -V for semver comparison)
     if printf '%s\n%s\n' "$patch_ver" "$NEXT_TAG" | sort -V | head -1 | grep -qx "$patch_ver"; then
-      for f in "$patch_ver_dir"/*.go; do
-        [ -f "$f" ] || continue
-        cp "$f" .
-        echo "  Applied patch: $patch_ver/$(basename $f)"
+      # Copy all .go files, preserving directory structure
+      find "$patch_ver_dir" -name '*.go' -type f | while read f; do
+        relpath="${f#$patch_ver_dir/}"
+        reldir="$(dirname "$relpath")"
+        [ "$reldir" != "." ] && mkdir -p "$reldir"
+        cp "$f" "$relpath"
+        echo "  Applied patch: $patch_ver/$relpath"
       done
     fi
   done
@@ -762,6 +768,35 @@ fi
 
 # Fix K: Retain WithWaitForHandshake (v1.23.0+).
 # Retained as deprecated stub via patches/v1.23.0/waitforhandshake_compat.go.
+
+# Fix L: PickFirstBalancerName const → var (from v1.9.0 onward).
+# Upstream changed this from const to var at v1.65.0. With hindsight,
+# we declare it as var from the start so the transition is invisible.
+for pf_file in pickfirst.go clientconn.go; do
+  [ -f "$pf_file" ] || continue
+  grep -q 'PickFirstBalancerName' "$pf_file" || continue
+  python3 -c "
+import re
+text = open('$pf_file').read()
+# Standalone: const PickFirstBalancerName = ...
+text = re.sub(r'^const (PickFirstBalancerName\b)', r'var \1', text, flags=re.MULTILINE)
+# In a const block: pull out PickFirstBalancerName, leave rest of block
+def fix_const_block(m):
+    block = m.group(0)
+    lines = block.split('\n')
+    kept, extracted = [], []
+    for line in lines:
+        if re.match(r'\s*PickFirstBalancerName\s*=', line):
+            extracted.append('var ' + line.strip())
+        elif '// PickFirstBalancerName' in line and not extracted:
+            extracted.append(line)
+        else:
+            kept.append(line)
+    return '\n'.join(kept) + '\n' + '\n'.join(extracted)
+text = re.sub(r'const \([^)]*PickFirstBalancerName[^)]*\)', fix_const_block, text)
+open('$pf_file', 'w').write(text)
+" 2>/dev/null && echo "  PickFirstBalancerName: const → var in $pf_file"
+done
 
 # Step 4: Build
 echo "[4/6] Building..."

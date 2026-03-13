@@ -730,6 +730,85 @@ stablerpc-go project. Getting it right means:
 - Everything volatile is in v0.x (honestly labeled).
 - Users who only import v1.x never experience breakage.
 
+### 9.1 Unstable Development Packages (x-prefix convention)
+
+When a symbol that lives in a stable package is known (with
+hindsight) to eventually be removed by upstream, it should never
+enter the stable API surface. Instead, it is **proactively
+relocated** to an unstable development package using the x-prefix
+naming convention borrowed from the OTel Collector:
+
+```
+stable_package/x<stable_package>/   →   v0.x module
+```
+
+The x-prefix package is always a **child** of the stable package it
+feeds into. This makes the relationship clear: `xbalancer` is the
+development/unstable companion to `balancer`. The lifecycle is:
+
+1. **New feature appears upstream in root package.** With hindsight
+   we know it will be removed. Instead of adding it to our v1.x
+   root, we place it in the x-package from the start.
+
+2. **Feature lives in x-package at v0.x.** Breaking changes are
+   absorbed freely. Users who need it import the x-package and
+   accept instability.
+
+3. **Feature graduates to stable.** When a symbol reaches its final
+   stable form, it moves from `x<pkg>` into `<pkg>`, breaking the
+   x-package one last time (minor version bump).
+
+4. **Feature is permanently removed.** Some symbols never graduate —
+   they are deprecated API that lived too long upstream. The
+   x-package provides them for backward compatibility consumers
+   while the stable package stays clean.
+
+### 9.2 Hindsight Relocation: Removing Symbols Before They Appear
+
+The replay process gives us perfect hindsight: we know exactly which
+symbols upstream will eventually remove or break. The principle:
+
+> **If upstream removes a root-package symbol during the v1.x
+> lifetime, that symbol should never enter our v1.x API surface.**
+
+Instead of the traditional pattern (add symbol → deprecate → retain
+compat stub → eventually remove = break), we relocate proactively:
+
+| Upstream action | Traditional approach | Hindsight approach |
+|---|---|---|
+| Symbol added at v1.X, removed at v1.Y | Add to v1.x root, break at v1.Y | Place in x-package from v1.X |
+| Symbol signature changes at v1.Y | Add compat wrapper in root | If experimental, relocate to x-package |
+| Symbol moves to subpackage at v1.Y | Type alias in root | Define in destination from v1.X, alias from start |
+
+### 9.3 Current v0.x Module Layout
+
+Determined by analysis of the 7 root-package breaks found in
+iteration 2 (see ITERATIONS.md):
+
+| Module | Symbols | Why unstable |
+|---|---|---|
+| `balancer/xbalancer/` | Balancer, Address, BalancerConfig, BalancerGetOptions, RoundRobin, WithBalancer, WithBalancerName, NewGRPCLBBalancer | Old balancer API, permanently removed at v1.30.0/v1.46.0. Replaced by `balancer.Balancer`. |
+| `naming/xnaming/` | AddressType, Backend, GRPCLB, AddrMetadataGRPCLB | Naming-adjacent types, permanently removed at v1.30.0. Replaced by `resolver/`. |
+| `xgrpc/` | WithServiceConfig (channel-based), WithChannelzParentID, SharedBufferPool, NewSharedBufferPool, RecvBufferPool, WithRecvBufferPool | Root-package orphans with no natural parent. Each has a stable replacement elsewhere. |
+
+**Naming rule:** The x-prefix package name is `x` + the stable
+parent package name. For root-package orphans that have no natural
+parent, the blanket `xgrpc/` module is used.
+
+### 9.4 Signature Changes (remain in v1.x root)
+
+Not all breaks are removals. Some symbols change signature but
+persist. These stay in the stable root with compat fixes:
+
+| Symbol | Change | Fix |
+|---|---|---|
+| `MethodConfig` | Type identity moved to `internal/serviceconfig` at v1.34.0 | Define in `internal/serviceconfig` from v1.2.0, type alias in root from start |
+| `PickFirstBalancerName` | `const` → `var` at v1.65.0 | Declare as `var` from v1.9.0 (Fix L) |
+
+The decision tree: **Is the symbol marked Experimental or eventually
+removed?** → relocate to x-package. **Does the symbol persist with
+a changed signature?** → keep in root, apply hindsight fix.
+
 ---
 
 ## Appendix A: Structs Known to Lose Comparability
