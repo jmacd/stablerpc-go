@@ -69,6 +69,31 @@ type Step struct {
 	From           string            `yaml:"from"`
 	To             string            `yaml:"to"`
 	ImportRewrites map[string]string `yaml:"import_rewrites"`
+
+	// Behavior modifiers
+	SkipIfMissing bool `yaml:"skip_if_missing"` // Don't error if target file/symbol not found
+
+	// Cross-file text fixups
+	TextFixups []TextFixup `yaml:"text_fixups"`
+
+	// Private field type assertions (for struct-to-sealed-interface)
+	PrivateFieldAssertions *PrivateFieldAssertions `yaml:"private_field_assertions"`
+}
+
+// TextFixup is a pattern→replacement applied across .go files in the directory.
+type TextFixup struct {
+	Pattern string   `yaml:"pattern"`
+	Replace string   `yaml:"replace"`
+	Files   []string `yaml:"files"` // if empty, applies to all .go files
+}
+
+// PrivateFieldAssertions configures type assertion insertion for private
+// field access on interface values.
+type PrivateFieldAssertions struct {
+	ImplName      string   `yaml:"impl_name"`
+	VarNames      []string `yaml:"var_names"`
+	PrivateFields []string `yaml:"private_fields"`
+	Files         []string `yaml:"files"`
 }
 
 // Target identifies which file(s) and declaration a step operates on.

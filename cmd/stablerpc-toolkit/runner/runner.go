@@ -34,6 +34,14 @@ func (r *Runner) Run(inst *InstructionFile) error {
 }
 
 func (r *Runner) runStep(step *Step) error {
+	// Evaluate global condition before running.
+	if step.Condition != "" {
+		if !r.evaluateCondition(step.Condition) {
+			r.log("  condition not met, skipping: %s", step.Condition)
+			return nil
+		}
+	}
+
 	switch step.Action {
 	case "seal-interface":
 		return r.doSealInterface(step)
@@ -57,6 +65,10 @@ func (r *Runner) runStep(step *Step) error {
 		return r.doStructToSealedInterface(step)
 	case "functype-to-interface":
 		return r.doFuncTypeToInterface(step)
+	case "text-fixups":
+		return r.doTextFixups(step)
+	case "private-field-assertions":
+		return r.doPrivateFieldAssertions(step)
 	default:
 		return fmt.Errorf("unknown action: %s", step.Action)
 	}
@@ -66,34 +78,18 @@ func (r *Runner) doSealInterface(step *Step) error {
 	file := filepath.Join(r.Dir, step.Target.File)
 	gf, err := toolkit.ParseFile(file)
 	if err != nil {
+		if step.SkipIfMissing {
+			r.log("  file %s not found, skipping", step.Target.File)
+			return nil
+		}
 		return err
 	}
 
-	// Evaluate condition if present.
-	if step.Condition != "" {
-		// For now, we support the common condition: "ClientStream embeds Stream"
-		// More conditions can be added as needed.
-		if strings.Contains(step.Condition, "embeds") {
-			parts := strings.Fields(step.Condition)
-			// Find "X embeds Y" or "X still embeds Y"
-			var parent, child string
-			for i, p := range parts {
-				if p == "embeds" && i > 0 && i < len(parts)-1 {
-					parent = parts[i-1]
-					child = parts[i+1]
-					break
-				}
-			}
-			if parent != "" && child != "" {
-				if !toolkit.HasEmbedded(gf, parent, child) {
-					r.log("  condition not met: %s does not embed %s, skipping", parent, child)
-					return nil
-				}
-			}
-		}
-	}
-
 	if err := toolkit.SealInterface(gf, step.Target.Interface, step.SealMethod, step.Marker); err != nil {
+		if step.SkipIfMissing {
+			r.log("  seal-interface skipping: %v", err)
+			return nil
+		}
 		return err
 	}
 	return gf.WriteFile()
@@ -126,6 +122,10 @@ func (r *Runner) doConstToFunc(step *Step) error {
 			return nil
 		}
 	}
+	if step.SkipIfMissing {
+		r.log("  const %q not found, skipping (skip_if_missing)", step.Target.Symbol)
+		return nil
+	}
 	return fmt.Errorf("const %q not found in any of %v", step.Target.Symbol, files)
 }
 
@@ -147,6 +147,10 @@ func (r *Runner) doConstToVar(step *Step) error {
 			r.log("  converted const %s to var in %s", step.Target.Symbol, fname)
 			return nil
 		}
+	}
+	if step.SkipIfMissing {
+		r.log("  const %q not found, skipping (skip_if_missing)", step.Target.Symbol)
+		return nil
 	}
 	return fmt.Errorf("const %q not found in any of %v", step.Target.Symbol, files)
 }
@@ -250,16 +254,297 @@ func (r *Runner) doUnexport(step *Step) error {
 	return nil
 }
 
-// Placeholder for complex transforms — these will be implemented as
-// the toolkit grows.
 func (r *Runner) doStructToSealedInterface(step *Step) error {
-	r.log("  TODO: struct-to-sealed-interface is not yet implemented in the runner")
-	return fmt.Errorf("struct-to-sealed-interface not yet implemented")
+	// Step 1: Inject the interface definition from the patch source.
+	if step.PatchSource != "" {
+		src := step.PatchSource
+		if !filepath.IsAbs(src) {
+			src = filepath.Join(r.BaseDir, src)
+		}
+		if err := toolkit.InjectFile(src, r.Dir, step.ImportRewrites); err != nil {
+			return fmt.Errorf("inject patch: %w", err)
+		}
+		r.log("  injected %s", step.PatchSource)
+	}
+
+	// Step 2: Build field rename map from field_rewrites.
+	fieldRenames := make(map[string]string)
+	fieldToMethod := make(map[string]string)
+	for fieldName, rewrite := range step.FieldRewrites {
+		if rewrite.Unexport != "" {
+			fieldRenames[fieldName] = rewrite.Unexport
+		}
+		if rewrite.Method != "" {
+			fieldToMethod[fieldName] = rewrite.Method
+		}
+	}
+
+	// Step 3: Find the struct in the source file or affected files.
+	var gf *toolkit.GoFile
+	file := filepath.Join(r.Dir, step.Target.File)
+	foundInFile := ""
+
+	// Try the primary target file first.
+	if primary, err := toolkit.ParseFile(file); err == nil {
+		if _, st := toolkit.FindStruct(primary, step.Target.Struct); st != nil {
+			gf = primary
+			foundInFile = step.Target.File
+		}
+	}
+
+	// If not found in primary, try affected files.
+	if gf == nil {
+		for _, alt := range step.AffectedFiles {
+			altPath := filepath.Join(r.Dir, alt)
+			if f, err := toolkit.ParseFile(altPath); err == nil {
+				if _, st := toolkit.FindStruct(f, step.Target.Struct); st != nil {
+					gf = f
+					file = altPath
+					foundInFile = alt
+					break
+				}
+			}
+		}
+	}
+
+	if gf == nil {
+		if step.SkipIfMissing {
+			r.log("  struct %q not found, skipping", step.Target.Struct)
+			return nil
+		}
+		return fmt.Errorf("struct %q not found in %s or affected files", step.Target.Struct, step.Target.File)
+	}
+
+	if err := toolkit.StructToSealedInterface(gf, step.Target.Struct, step.ImplName, fieldRenames); err != nil {
+		return err
+	}
+	if err := gf.WriteFile(); err != nil {
+		return err
+	}
+	r.log("  renamed struct %s → %s in %s", step.Target.Struct, step.ImplName, foundInFile)
+
+	// Step 4: Remove *StructName → StructName across affected files.
+	if _, err := toolkit.RemovePointerToTypeInDir(r.Dir, step.Target.Struct); err != nil {
+		return fmt.Errorf("remove pointer-to-type: %w", err)
+	}
+
+	// Step 5: Remove &varName → varName for common ServiceConfig variables.
+	if _, err := toolkit.RemoveAddressOfInDir(r.Dir, "sc", step.AffectedFiles); err != nil {
+		r.log("  warning: remove address-of: %v", err)
+	}
+
+	// Step 6: Rewrite field access → method calls.
+	if len(fieldToMethod) > 0 {
+		if _, err := toolkit.FieldAccessToMethodCallInDir(r.Dir, fieldToMethod); err != nil {
+			return fmt.Errorf("field-to-method: %w", err)
+		}
+	}
+
+	// Step 7: Rename struct literals across all files.
+	if _, err := toolkit.RenameStructLiteralInDir(r.Dir, step.Target.Struct, step.ImplName); err != nil {
+		return fmt.Errorf("rename struct literal: %w", err)
+	}
+
+	r.log("  struct-to-sealed-interface complete for %s", step.Target.Struct)
+	return nil
 }
 
 func (r *Runner) doFuncTypeToInterface(step *Step) error {
-	r.log("  TODO: functype-to-interface is not yet implemented in the runner")
-	return fmt.Errorf("functype-to-interface not yet implemented")
+	// Find the file containing the func type declaration.
+	files := r.resolveFiles(step)
+	var targetFile string
+	var gf *toolkit.GoFile
+	for _, fname := range files {
+		path := filepath.Join(r.Dir, fname)
+		f, err := toolkit.ParseFile(path)
+		if err != nil {
+			continue
+		}
+		if ts, _ := toolkit.FindFuncType(f, step.Target.Type); ts != nil {
+			targetFile = fname
+			gf = f
+			break
+		}
+	}
+	if gf == nil {
+		if step.SkipIfMissing {
+			r.log("  func type %q not found, skipping", step.Target.Type)
+			return nil
+		}
+		return fmt.Errorf("func type %q not found in any of %v", step.Target.Type, files)
+	}
+
+	// Convert the func type to an interface.
+	if err := toolkit.FuncTypeToInterface(
+		gf,
+		step.Target.Type,
+		step.ParamType,
+		step.Method,
+		step.Adapter,
+		step.Constructor,
+		step.Empty,
+	); err != nil {
+		return err
+	}
+
+	// Wrap func literals in the same file.
+	wrapped := toolkit.WrapFuncLiterals(gf, step.ParamType, step.Constructor)
+	r.log("  wrapped %d func literals in %s", wrapped, targetFile)
+
+	if err := gf.WriteFile(); err != nil {
+		return err
+	}
+	r.log("  converted func type %s to interface in %s", step.Target.Type, targetFile)
+
+	// Wrap func literals in all other .go files.
+	allFiles, err := toolkit.ParseDir(r.Dir)
+	if err != nil {
+		return err
+	}
+	for fname, f := range allFiles {
+		if fname == filepath.Base(targetFile) {
+			continue
+		}
+		n := toolkit.WrapFuncLiterals(f, step.ParamType, step.Constructor)
+		if n > 0 {
+			r.log("  wrapped %d func literals in %s", n, fname)
+			if err := f.WriteFile(); err != nil {
+				return err
+			}
+		}
+	}
+
+	// Apply call site fixups.
+	r.applyFixups(step.CallSiteRewrites)
+
+	r.log("  functype-to-interface complete for %s", step.Target.Type)
+	return nil
+}
+
+// evaluateCondition parses and evaluates a condition string.
+// Supported patterns:
+//   - "file_exists <filename>" — checks if file exists in target dir
+//   - "file_contains <filename> <pattern>" — checks if file contains text
+//   - "not_file_contains <filename> <pattern>" — checks if file does NOT contain text
+//   - "<X> embeds <Y>" — checks if interface X embeds Y (requires step.Target.File)
+func (r *Runner) evaluateCondition(cond string) bool {
+	parts := strings.Fields(cond)
+	if len(parts) < 2 {
+		return true // unknown format, assume true
+	}
+
+	switch parts[0] {
+	case "file_exists":
+		path := filepath.Join(r.Dir, parts[1])
+		_, err := os.Stat(path)
+		return err == nil
+
+	case "file_contains":
+		if len(parts) < 3 {
+			return true
+		}
+		path := filepath.Join(r.Dir, parts[1])
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return false
+		}
+		pattern := strings.Join(parts[2:], " ")
+		pattern = strings.Trim(pattern, "'\"")
+		return strings.Contains(string(data), pattern)
+
+	case "not_file_contains":
+		if len(parts) < 3 {
+			return true
+		}
+		path := filepath.Join(r.Dir, parts[1])
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return true // file doesn't exist = doesn't contain
+		}
+		pattern := strings.Join(parts[2:], " ")
+		pattern = strings.Trim(pattern, "'\"")
+		return !strings.Contains(string(data), pattern)
+
+	default:
+		// Check for "X embeds Y" pattern.
+		for i, p := range parts {
+			if p == "embeds" && i > 0 && i < len(parts)-1 {
+				parent := parts[i-1]
+				child := parts[i+1]
+				// Try to find the file with the interface.
+				var fileToCheck string
+				// Check for "in <file>" suffix.
+				for j := i + 2; j < len(parts)-1; j++ {
+					if parts[j] == "in" {
+						fileToCheck = parts[j+1]
+						break
+					}
+				}
+				if fileToCheck == "" {
+					return true // can't check, assume true
+				}
+				path := filepath.Join(r.Dir, fileToCheck)
+				gf, err := toolkit.ParseFile(path)
+				if err != nil {
+					return false
+				}
+				return toolkit.HasEmbedded(gf, parent, child)
+			}
+		}
+	}
+	return true // unknown condition, assume true
+}
+
+func (r *Runner) doTextFixups(step *Step) error {
+	for _, fixup := range step.TextFixups {
+		files := fixup.Files
+		if len(files) == 0 {
+			// Apply to all .go files.
+			entries, err := os.ReadDir(r.Dir)
+			if err != nil {
+				return err
+			}
+			for _, e := range entries {
+				if !e.IsDir() && strings.HasSuffix(e.Name(), ".go") {
+					files = append(files, e.Name())
+				}
+			}
+		}
+		for _, fname := range files {
+			path := filepath.Join(r.Dir, fname)
+			data, err := os.ReadFile(path)
+			if err != nil {
+				if step.SkipIfMissing || os.IsNotExist(err) {
+					continue
+				}
+				return err
+			}
+			text := string(data)
+			if strings.Contains(text, fixup.Pattern) {
+				text = strings.ReplaceAll(text, fixup.Pattern, fixup.Replace)
+				if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+					return err
+				}
+				r.log("  fixup in %s: %q → %q", fname, fixup.Pattern, fixup.Replace)
+			}
+		}
+	}
+	return nil
+}
+
+func (r *Runner) doPrivateFieldAssertions(step *Step) error {
+	if step.PrivateFieldAssertions == nil {
+		return fmt.Errorf("private_field_assertions not specified")
+	}
+	pfa := step.PrivateFieldAssertions
+	_, err := toolkit.AddTypeAssertionForPrivateFields(
+		r.Dir,
+		pfa.ImplName,
+		pfa.VarNames,
+		pfa.PrivateFields,
+		pfa.Files,
+	)
+	return err
 }
 
 // resolveFiles returns the list of target files from a step.

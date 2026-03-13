@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/format"
 	"go/parser"
+	"go/printer"
 	"go/token"
 	"os"
 	"path/filepath"
@@ -64,16 +65,39 @@ func ParseDir(dir string) (map[string]*GoFile, error) {
 
 // WriteFile writes the AST back to disk using go/format (gofmt-style).
 // Only writes if Dirty is true. Resets Dirty after writing.
+// Uses a two-pass approach: first print to bytes, then format. This
+// handles AST modifications that create positional conflicts.
 func (gf *GoFile) WriteFile() error {
 	if !gf.Dirty {
 		return nil
 	}
+
+	// First pass: print AST to bytes using printer (tolerant of bad positions).
+	var buf strings.Builder
+	cfg := &printer.Config{Mode: printer.UseSpaces | printer.TabIndent, Tabwidth: 8}
+	if err := cfg.Fprint(&buf, gf.Fset, gf.AST); err != nil {
+		// If printer fails, try with a fresh FileSet as last resort.
+		buf.Reset()
+		freshFset := token.NewFileSet()
+		if err2 := cfg.Fprint(&buf, freshFset, gf.AST); err2 != nil {
+			return err // return original error
+		}
+	}
+
+	// Second pass: format the printed output (equivalent to gofmt).
+	formatted, err := format.Source([]byte(buf.String()))
+	if err != nil {
+		// If format.Source fails, write the unformatted output.
+		// This can happen with ASTs that have complex modifications.
+		formatted = []byte(buf.String())
+	}
+
 	f, err := os.Create(gf.Path)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	if err := format.Node(f, gf.Fset, gf.AST); err != nil {
+	if _, err := f.Write(formatted); err != nil {
 		return err
 	}
 	gf.Dirty = false

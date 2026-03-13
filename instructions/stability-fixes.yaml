@@ -1,0 +1,273 @@
+# stability-fixes.yaml — Master instruction file for stablerpc-go
+#
+# This file encodes all accumulated stability fixes (Fix A through L)
+# that are applied at every grpc-go version transition. Each step has
+# conditions that the runner evaluates against the current source.
+# Steps are skipped when conditions aren't met (e.g., the type was
+# already converted in a prior version).
+#
+# Patches (serviceconfig_compat.go, etc.) are applied separately by
+# the shell infrastructure before this file runs.
+
+transition:
+  from: "*"
+  to: "*"
+
+context: |
+  Universal stability fixes applied at every grpc-go version transition.
+  Each fix uses conditions to determine applicability. Patches from the
+  patches/ directory are applied before these fixes run.
+
+steps:
+  # ── Fix A: Seal the deprecated Stream interface ──────────────────
+  # At v1.14.0+, ClientStream/ServerStream no longer embed Stream.
+  # Only seal Stream when ClientStream still embeds it.
+  - action: seal-interface
+    description: >
+      Seal the Stream interface with an unexported privateStream() method.
+      This prevents external implementations. Also adds privateStream() to
+      all structs that implement RecvMsg in stream.go.
+    condition: "ClientStream embeds Stream in stream.go"
+    target:
+      file: stream.go
+      interface: Stream
+    seal_method: privateStream
+    marker: RecvMsg
+    skip_if_missing: true
+
+  # ── Fix D: Version const → func ─────────────────────────────────
+  # The const changes value every release, which would cause a breaking
+  # change when consumers use it in const expressions. Converting to a
+  # func makes every version's Version() compatible with all others.
+  - action: const-to-func
+    description: >
+      Convert `const Version = "X.Y.Z"` to `func Version() string`.
+    target:
+      files: [rpc_util.go, version.go]
+      symbol: Version
+    return_type: string
+    skip_if_missing: true
+    dependent_fixups:
+      - pattern: '"grpc-go/" + Version'
+        replace: '"grpc-go/" + Version()'
+      - pattern: 'const grpcUA ='
+        replace: 'var grpcUA ='
+
+  # ── Fix F: DialOption func → interface ───────────────────────────
+  # grpc-go converts this itself at v1.14.0. With hindsight, we do it
+  # from v1.0.0 so the transition at v1.14.0 is invisible.
+  - action: functype-to-interface
+    description: >
+      Convert `type DialOption func(*dialOptions)` to an interface with
+      apply method, plus EmptyDialOption and funcDialOption adapter.
+    target:
+      files: [clientconn.go, dialoptions.go]
+      type: DialOption
+    param_type: "*dialOptions"
+    method: apply
+    adapter: funcDialOption
+    constructor: newFuncDialOption
+    empty: EmptyDialOption
+    skip_if_missing: true
+    call_site_rewrites:
+      - pattern: 'opt(&cc.dopts)'
+        replace: 'opt.apply(&cc.dopts)'
+      - pattern: 'o(&cc.dopts)'
+        replace: 'o.apply(&cc.dopts)'
+
+  # ── Fix G: ServerOption func → interface ─────────────────────────
+  # grpc-go converts this at v1.21.0. With hindsight, from v1.0.0.
+  - action: functype-to-interface
+    description: >
+      Convert `type ServerOption func(*options)` to an interface with
+      apply method, plus EmptyServerOption and funcServerOption adapter.
+    target:
+      files: [server.go]
+      type: ServerOption
+    param_type: "*options"
+    method: apply
+    adapter: funcServerOption
+    constructor: newFuncServerOption
+    empty: EmptyServerOption
+    skip_if_missing: true
+    call_site_rewrites:
+      - pattern: 'o(&opts)'
+        replace: 'o.apply(&opts)'
+
+  # ── Fix H: MethodConfig pointer fields ───────────────────────────
+  # At v1.3.0 fields are bool/time.Duration/uint32; v1.4.0 changes to
+  # *bool/*time.Duration/*int. With hindsight, apply from v1.3.0.
+  - action: text-fixups
+    description: >
+      Convert MethodConfig fields from value types to pointer types.
+      WaitForReady bool → *bool, Timeout time.Duration → *time.Duration,
+      MaxReqSize uint32 → *int, MaxRespSize uint32 → *int.
+    condition: "file_contains rpc_util.go WaitForReady bool"
+    text_fixups:
+      - pattern: "WaitForReady bool"
+        replace: "WaitForReady *bool"
+        files: [rpc_util.go]
+      - pattern: "Timeout time.Duration"
+        replace: "Timeout *time.Duration"
+        files: [rpc_util.go]
+      - pattern: "MaxReqSize uint32"
+        replace: "MaxReqSize *int"
+        files: [rpc_util.go]
+      - pattern: "MaxRespSize uint32"
+        replace: "MaxRespSize *int"
+        files: [rpc_util.go]
+      - pattern: "!mc.WaitForReady"
+        replace: "!(mc.WaitForReady != nil && *mc.WaitForReady)"
+        files: [call.go, stream.go]
+      - pattern: "mc.Timeout > 0"
+        replace: "mc.Timeout != nil && *mc.Timeout > 0"
+        files: [call.go, stream.go]
+      - pattern: "WithTimeout(ctx, mc.Timeout)"
+        replace: "WithTimeout(ctx, *mc.Timeout)"
+        files: [call.go, stream.go]
+
+  # ── Fix H2: BalancerConfig Dialer field ──────────────────────────
+  # Add a func field to BalancerConfig from v1.0.5 to prevent
+  # a comparability change when grpc-go adds it at v1.4.0.
+  - action: add-field
+    description: >
+      Add Dialer field to BalancerConfig to prevent comparability break.
+    condition: "file_contains balancer.go type BalancerConfig struct"
+    target:
+      file: balancer.go
+      struct: BalancerConfig
+    field_name: Dialer
+    field_type: "func(context.Context, string) (net.Conn, error)"
+    import: net
+    skip_if_missing: true
+
+  # ── Fix E: ServiceConfig struct → sealed interface ───────────────
+  # The patches inject serviceconfig_compat.go with the interface def.
+  # This fix renames the struct and rewrites access patterns.
+  - action: struct-to-sealed-interface
+    description: >
+      Convert ServiceConfig struct to serviceConfigImpl, making the
+      public type an interface (from serviceconfig_compat.go patch).
+    condition: "file_exists serviceconfig_compat.go"
+    target:
+      file: rpc_util.go
+      struct: ServiceConfig
+    impl_name: serviceConfigImpl
+    patch_source: ""
+    field_rewrites:
+      Methods:
+        method: "Methods()"
+        access: ".methods"
+      LB:
+        unexport: "lbPolicy"
+    affected_files:
+      - clientconn.go
+      - service_config.go
+      - rpc_util.go
+      - dialoptions.go
+      - resolver_conn_wrapper.go
+      - resolver_wrapper.go
+    skip_if_missing: true
+
+  # ── Fix E (post): Text fixups for ServiceConfig ──────────────────
+  - action: text-fixups
+    description: >
+      Additional ServiceConfig rewrites: fix struct literals, field
+      names in parseServiceConfig, return pointers.
+    condition: "file_exists serviceconfig_compat.go"
+    text_fixups:
+      - pattern: "return ServiceConfig{},"
+        replace: "return emptyServiceConfig,"
+        files: [service_config.go]
+      - pattern: "\tLB:"
+        replace: "\tlbPolicy:"
+        files: [service_config.go]
+      - pattern: "\tMethods:"
+        replace: "\tmethods:"
+        files: [service_config.go]
+      - pattern: "sc.Methods["
+        replace: "sc.methods["
+        files: [service_config.go]
+      - pattern: "sc.LB"
+        replace: "sc.lbPolicy"
+        files: [service_config.go]
+      - pattern: "return sc, nil"
+        replace: "return &sc, nil"
+        files: [service_config.go]
+      - pattern: ".(ServiceConfig)"
+        replace: ".(*serviceConfigImpl)"
+        files: [service_config.go]
+      - pattern: "sc.LB"
+        replace: "sc.LBPolicy()"
+        files: [clientconn.go]
+
+  # ── Fix E (private fields): Type assertions for private access ───
+  - action: private-field-assertions
+    description: >
+      Add type assertions for private field access on ServiceConfig
+      interface values (cc.sc, sc, oldSC, newSC).
+    condition: "file_exists serviceconfig_compat.go"
+    private_field_assertions:
+      impl_name: serviceConfigImpl
+      var_names: [sc, oldSC, newSC, "cc.sc"]
+      private_fields: [stickinessMetadataKey, healthCheckConfig, rawJSONString, retryThrottling, lbConfig]
+      files: [clientconn.go, resolver_conn_wrapper.go, resolver_wrapper.go]
+
+  # ── Fix I: ChannelzMetric/RegisterChannelz unexport ──────────────
+  - action: text-fixups
+    description: >
+      Unexport ChannelzMetric methods and RegisterChannelz function
+      from public API. These were marked EXPERIMENTAL.
+    condition: "file_contains clientconn.go func (cc *ClientConn) ChannelzMetric"
+    text_fixups:
+      - pattern: "func (cc *ClientConn) ChannelzMetric"
+        replace: "func (cc *ClientConn) channelzMetric"
+        files: [clientconn.go]
+      - pattern: "func (ac *addrConn) ChannelzMetric"
+        replace: "func (ac *addrConn) channelzMetric"
+        files: [clientconn.go]
+      - pattern: "func (s *Server) ChannelzMetric"
+        replace: "func (s *Server) channelzMetric"
+        files: [server.go]
+
+  # ── Fix I2: RegisterChannelz removal ─────────────────────────────
+  - action: text-fixups
+    description: Unexport RegisterChannelz from public API.
+    condition: "file_contains clientconn.go func RegisterChannelz()"
+    text_fixups:
+      - pattern: "func RegisterChannelz()"
+        replace: "func registerChannelz()"
+        files: [clientconn.go]
+      - pattern: "RegisterChannelz()"
+        replace: "registerChannelz()"
+        files: [clientconn.go]
+
+  # ── Fix L: PickFirstBalancerName const → var ─────────────────────
+  # Upstream changes this from const to var at v1.65.0. With hindsight,
+  # we make it var from the start so the transition is invisible.
+  - action: const-to-var
+    description: >
+      Convert PickFirstBalancerName from const to var so the change
+      at v1.65.0 is invisible to consumers.
+    target:
+      files: [pickfirst.go, clientconn.go]
+      symbol: PickFirstBalancerName
+    skip_if_missing: true
+
+  # ── Fix C: SupportPackageIsVersion3 retention ────────────────────
+  - action: retain-const
+    description: >
+      Ensure SupportPackageIsVersion3 exists for backward compatibility
+      with generated protobuf code.
+    condition: "not_file_contains rpc_util.go SupportPackageIsVersion3"
+    target:
+      files: [rpc_util.go]
+      symbol: SupportPackageIsVersion3
+    value: "true"
+    skip_if_missing: true
+
+previous_iteration_notes: |
+  Iteration 2 showed 7 root-package incompatible transitions. Fixes A-L
+  (above) address the "signature change" breaks. The "removal" breaks
+  (Balancer, Address, etc.) are handled by v0.x module relocation, not
+  yet implemented.
