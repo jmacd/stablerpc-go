@@ -1,6 +1,14 @@
+# github.com/jmacd/stablerpc-go
+## compatible changes
+package added
+
 # github.com/jmacd/stablerpc-go/balancer
 ## compatible changes
-ConnectivityStateEvaluator: added
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/base
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/balancer/grpclb
 ## compatible changes
@@ -10,186 +18,321 @@ package added
 ## compatible changes
 package added
 
+# github.com/jmacd/stablerpc-go/balancer/roundrobin
+## compatible changes
+package added
+
 # github.com/jmacd/stablerpc-go/benchmark
 ## compatible changes
-NewClientConnWithContext: added
+package added
 
-# github.com/jmacd/stablerpc-go/channelz
-## incompatible changes
-package removed
+# github.com/jmacd/stablerpc-go/benchmark/benchmain
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/benchresult
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/latency
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/primitives
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/stats
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/worker
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/channelz/grpc_channelz_v1
 ## compatible changes
-(*ChannelTrace).GetCreationTimestamp: added
-(*ChannelTrace).GetEvents: added
-(*ChannelTrace).GetNumEventsLogged: added
-ChannelTrace.CreationTimestamp: added
-ChannelTrace.Events: added
-ChannelTrace.NumEventsLogged: added
-ChannelTraceEvent: added
-ChannelTraceEvent_CT_ERROR: added
-ChannelTraceEvent_CT_INFO: added
-ChannelTraceEvent_CT_UNKNOWN: added
-ChannelTraceEvent_CT_WARNING: added
-ChannelTraceEvent_ChannelRef: added
-ChannelTraceEvent_Severity: added
-ChannelTraceEvent_Severity_name: added
-ChannelTraceEvent_Severity_value: added
-ChannelTraceEvent_SubchannelRef: added
+package added
+
+# github.com/jmacd/stablerpc-go/channelz/service
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/codes
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/connectivity
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/credentials/alts
 ## compatible changes
-AuthInfoFromContext: added
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/authinfo
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/conn
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/handshaker
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/handshaker/service
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/credentials/alts/core/proto/grpc_gcp
-## incompatible changes
-AltsContext: old is comparable, new is not
-Endpoint: old is comparable, new is not
-HandshakerReq: old is comparable, new is not
-HandshakerStatus: old is comparable, new is not
-Identity: old is comparable, new is not
-RpcProtocolVersions: old is comparable, new is not
-RpcProtocolVersions_Version: old is comparable, new is not
 ## compatible changes
-(*AltsContext).XXX_DiscardUnknown: added
-(*AltsContext).XXX_Marshal: added
-(*AltsContext).XXX_Merge: added
-(*AltsContext).XXX_Size: added
-(*AltsContext).XXX_Unmarshal: added
-(*Endpoint).XXX_DiscardUnknown: added
-(*Endpoint).XXX_Marshal: added
-(*Endpoint).XXX_Merge: added
-(*Endpoint).XXX_Size: added
-(*Endpoint).XXX_Unmarshal: added
-(*HandshakerReq).XXX_DiscardUnknown: added
-(*HandshakerReq).XXX_Marshal: added
-(*HandshakerReq).XXX_Merge: added
-(*HandshakerReq).XXX_Size: added
-(*HandshakerReq).XXX_Unmarshal: added
-(*HandshakerResp).XXX_DiscardUnknown: added
-(*HandshakerResp).XXX_Marshal: added
-(*HandshakerResp).XXX_Merge: added
-(*HandshakerResp).XXX_Size: added
-(*HandshakerResp).XXX_Unmarshal: added
-(*HandshakerResult).XXX_DiscardUnknown: added
-(*HandshakerResult).XXX_Marshal: added
-(*HandshakerResult).XXX_Merge: added
-(*HandshakerResult).XXX_Size: added
-(*HandshakerResult).XXX_Unmarshal: added
-(*HandshakerStatus).XXX_DiscardUnknown: added
-(*HandshakerStatus).XXX_Marshal: added
-(*HandshakerStatus).XXX_Merge: added
-(*HandshakerStatus).XXX_Size: added
-(*HandshakerStatus).XXX_Unmarshal: added
-(*Identity).XXX_DiscardUnknown: added
-(*Identity).XXX_Marshal: added
-(*Identity).XXX_Merge: added
-(*Identity).XXX_Size: added
-(*Identity).XXX_Unmarshal: added
-(*NextHandshakeMessageReq).XXX_DiscardUnknown: added
-(*NextHandshakeMessageReq).XXX_Marshal: added
-(*NextHandshakeMessageReq).XXX_Merge: added
-(*NextHandshakeMessageReq).XXX_Size: added
-(*NextHandshakeMessageReq).XXX_Unmarshal: added
-(*RpcProtocolVersions).XXX_DiscardUnknown: added
-(*RpcProtocolVersions).XXX_Marshal: added
-(*RpcProtocolVersions).XXX_Merge: added
-(*RpcProtocolVersions).XXX_Size: added
-(*RpcProtocolVersions).XXX_Unmarshal: added
-(*RpcProtocolVersions_Version).XXX_DiscardUnknown: added
-(*RpcProtocolVersions_Version).XXX_Marshal: added
-(*RpcProtocolVersions_Version).XXX_Merge: added
-(*RpcProtocolVersions_Version).XXX_Size: added
-(*RpcProtocolVersions_Version).XXX_Unmarshal: added
-(*ServerHandshakeParameters).XXX_DiscardUnknown: added
-(*ServerHandshakeParameters).XXX_Marshal: added
-(*ServerHandshakeParameters).XXX_Merge: added
-(*ServerHandshakeParameters).XXX_Size: added
-(*ServerHandshakeParameters).XXX_Unmarshal: added
-(*StartClientHandshakeReq).XXX_DiscardUnknown: added
-(*StartClientHandshakeReq).XXX_Marshal: added
-(*StartClientHandshakeReq).XXX_Merge: added
-(*StartClientHandshakeReq).XXX_Size: added
-(*StartClientHandshakeReq).XXX_Unmarshal: added
-(*StartServerHandshakeReq).XXX_DiscardUnknown: added
-(*StartServerHandshakeReq).XXX_Marshal: added
-(*StartServerHandshakeReq).XXX_Merge: added
-(*StartServerHandshakeReq).XXX_Size: added
-(*StartServerHandshakeReq).XXX_Unmarshal: added
-AltsContext.XXX_NoUnkeyedLiteral: added
-AltsContext.XXX_sizecache: added
-AltsContext.XXX_unrecognized: added
-Endpoint.XXX_NoUnkeyedLiteral: added
-Endpoint.XXX_sizecache: added
-Endpoint.XXX_unrecognized: added
-HandshakerReq.XXX_NoUnkeyedLiteral: added
-HandshakerReq.XXX_sizecache: added
-HandshakerReq.XXX_unrecognized: added
-HandshakerResp.XXX_NoUnkeyedLiteral: added
-HandshakerResp.XXX_sizecache: added
-HandshakerResp.XXX_unrecognized: added
-HandshakerResult.XXX_NoUnkeyedLiteral: added
-HandshakerResult.XXX_sizecache: added
-HandshakerResult.XXX_unrecognized: added
-HandshakerStatus.XXX_NoUnkeyedLiteral: added
-HandshakerStatus.XXX_sizecache: added
-HandshakerStatus.XXX_unrecognized: added
-Identity.XXX_NoUnkeyedLiteral: added
-Identity.XXX_sizecache: added
-Identity.XXX_unrecognized: added
-NextHandshakeMessageReq.XXX_NoUnkeyedLiteral: added
-NextHandshakeMessageReq.XXX_sizecache: added
-NextHandshakeMessageReq.XXX_unrecognized: added
-RpcProtocolVersions.XXX_NoUnkeyedLiteral: added
-RpcProtocolVersions.XXX_sizecache: added
-RpcProtocolVersions.XXX_unrecognized: added
-RpcProtocolVersions_Version.XXX_NoUnkeyedLiteral: added
-RpcProtocolVersions_Version.XXX_sizecache: added
-RpcProtocolVersions_Version.XXX_unrecognized: added
-ServerHandshakeParameters.XXX_NoUnkeyedLiteral: added
-ServerHandshakeParameters.XXX_sizecache: added
-ServerHandshakeParameters.XXX_unrecognized: added
-StartClientHandshakeReq.XXX_NoUnkeyedLiteral: added
-StartClientHandshakeReq.XXX_sizecache: added
-StartClientHandshakeReq.XXX_unrecognized: added
-StartServerHandshakeReq.XXX_NoUnkeyedLiteral: added
-StartServerHandshakeReq.XXX_sizecache: added
-StartServerHandshakeReq.XXX_unrecognized: added
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts/core/testutil
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/oauth
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/encoding
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/encoding/gzip
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/encoding/proto
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/helloworld/greeter_client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/helloworld/greeter_server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/helloworld/helloworld
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/helloworld/mock_helloworld
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/oauth/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/oauth/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/route_guide/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/route_guide/mock_routeguide
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/route_guide/routeguide
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/route_guide/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/rpc_errors/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/examples/rpc_errors/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/grpclb
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1/messages
-## incompatible changes
-(*ClientStats).GetNumCallsFinishedWithDropForLoadBalancing: removed
-(*ClientStats).GetNumCallsFinishedWithDropForRateLimiting: removed
-(*ClientStats).GetTimestamp: changed from func() *Timestamp to func() *github.com/golang/protobuf/ptypes/timestamp.Timestamp
-(*InitialLoadBalanceResponse).GetClientStatsReportInterval: changed from func() *Duration to func() *github.com/golang/protobuf/ptypes/duration.Duration
-(*Server).GetDropForLoadBalancing: removed
-(*Server).GetDropForRateLimiting: removed
-ClientStats.NumCallsFinishedWithDropForLoadBalancing: removed
-ClientStats.NumCallsFinishedWithDropForRateLimiting: removed
-ClientStats.Timestamp: changed from *Timestamp to *github.com/golang/protobuf/ptypes/timestamp.Timestamp
-Duration: removed
-InitialLoadBalanceResponse.ClientStatsReportInterval: changed from *Duration to *github.com/golang/protobuf/ptypes/duration.Duration
-Server.DropForLoadBalancing: removed
-Server.DropForRateLimiting: removed
-Timestamp: removed
 ## compatible changes
-(*ClientStats).GetCallsFinishedWithDrop: added
-(*Server).GetDrop: added
-ClientStats.CallsFinishedWithDrop: added
-ClientStatsPerToken: added
-Server.Drop: added
+package added
+
+# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1/service
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/grpclog
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/grpclog/glogger
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/health
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/health/grpc_health_v1
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/alts/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/alts/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/grpc_testing
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/http2
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/keepalive
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/metadata
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/naming
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/peer
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/reflection
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/reflection/grpc_testing
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/reflection/grpc_testingv3
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver/dns
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver/manual
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver/passthrough
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/stats
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/stats/grpc_testing
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/status
 ## compatible changes
-FromContextError: added
+package added
 
-# github.com/jmacd/stablerpc-go/test/leakcheck
-## incompatible changes
-package removed
+# github.com/jmacd/stablerpc-go/stress/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/stress/grpc_testing
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/stress/metrics_client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/tap
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/test
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/test/bufconn
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/test/codec_perf
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/test/grpc_testing
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/transport
+## compatible changes
+package added
 
 # diagnostics
 go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
 v1.13.0 is not a valid semantic version for this release.
-There are incompatible changes.
+version v1.13.0 already exists

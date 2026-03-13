@@ -20,11 +20,14 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 
 	"github.com/jmacd/stablerpc-go/cmd/stablerpc-toolkit/runner"
 	"github.com/jmacd/stablerpc-go/cmd/stablerpc-toolkit/toolkit"
+	modzip "golang.org/x/mod/zip"
+	"golang.org/x/mod/module"
 )
 
 func main() {
@@ -45,6 +48,8 @@ func main() {
 		runConvert(args)
 	case "run":
 		runInstructions(args)
+	case "modzip":
+		runModzip(args)
 	case "help", "-h", "--help":
 		usage()
 	default:
@@ -233,3 +238,67 @@ func runInstructions(args []string) {
 
 	fmt.Printf("✅ %s → %s complete\n", inst.Transition.From, inst.Transition.To)
 }
+
+func runModzip(args []string) {
+	fs := flag.NewFlagSet("modzip", flag.ExitOnError)
+	module := fs.String("module", "", "Module path (e.g., stablerpc.io/grpc)")
+	version := fs.String("version", "", "Module version (e.g., v1.2.0)")
+	dir := fs.String("dir", "", "Directory containing the module source")
+	out := fs.String("out", "", "Output zip file path")
+	fs.Parse(args)
+
+	if *module == "" || *version == "" || *dir == "" || *out == "" {
+		fs.Usage()
+		os.Exit(1)
+	}
+
+	if err := createModuleZip(*module, *version, *dir, *out); err != nil {
+		fmt.Fprintf(os.Stderr, "modzip error: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func createModuleZip(modulePath, version, srcDir, outPath string) error {
+	prefix := fmt.Sprintf("%s@%s/", modulePath, version)
+
+	var files []modzip.File
+	err := filepath.Walk(srcDir, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		if info.IsDir() {
+			return nil
+		}
+		rel, err := filepath.Rel(srcDir, path)
+		if err != nil {
+			return err
+		}
+		files = append(files, zipFileEntry{
+			path:    prefix + rel,
+			absPath: path,
+			size:    info.Size(),
+		})
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+
+	f, err := os.Create(outPath)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	return modzip.Create(f, module.Version{Path: modulePath, Version: version}, files)
+}
+
+type zipFileEntry struct {
+	path    string
+	absPath string
+	size    int64
+}
+
+func (z zipFileEntry) Path() string                 { return z.path }
+func (z zipFileEntry) Lstat() (os.FileInfo, error)  { return os.Lstat(z.absPath) }
+func (z zipFileEntry) Open() (io.ReadCloser, error) { return os.Open(z.absPath) }

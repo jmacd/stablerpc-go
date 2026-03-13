@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/jmacd/stablerpc-go/cmd/stablerpc-toolkit/toolkit"
@@ -510,6 +511,16 @@ func (r *Runner) doTextFixups(step *Step) error {
 				}
 			}
 		}
+
+		var re *regexp.Regexp
+		if fixup.Regex {
+			var err error
+			re, err = regexp.Compile(fixup.Pattern)
+			if err != nil {
+				return fmt.Errorf("bad regex %q: %w", fixup.Pattern, err)
+			}
+		}
+
 		for _, fname := range files {
 			path := filepath.Join(r.Dir, fname)
 			data, err := os.ReadFile(path)
@@ -520,9 +531,21 @@ func (r *Runner) doTextFixups(step *Step) error {
 				return err
 			}
 			text := string(data)
-			if strings.Contains(text, fixup.Pattern) {
-				text = strings.ReplaceAll(text, fixup.Pattern, fixup.Replace)
-				if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			var newText string
+			var matched bool
+			if fixup.Regex {
+				if re.MatchString(text) {
+					newText = re.ReplaceAllString(text, fixup.Replace)
+					matched = true
+				}
+			} else {
+				if strings.Contains(text, fixup.Pattern) {
+					newText = strings.ReplaceAll(text, fixup.Pattern, fixup.Replace)
+					matched = true
+				}
+			}
+			if matched {
+				if err := os.WriteFile(path, []byte(newText), 0o644); err != nil {
 					return err
 				}
 				r.log("  fixup in %s: %q → %q", fname, fixup.Pattern, fixup.Replace)

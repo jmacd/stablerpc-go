@@ -39,6 +39,17 @@ export PATH=~/go/bin:~/sdk/go1.25.7/bin:$PATH
 export GONOSUMCHECK='*'
 export GONOSUMDB='*'
 
+# Build the toolkit once, before any steps need it.
+TOOLKIT="$BASE/cmd/stablerpc-toolkit"
+TOOLKIT_BIN="$TOOLKIT/stablerpc-toolkit"
+if [ ! -f "$TOOLKIT_BIN" ] || find "$TOOLKIT" -name '*.go' -newer "$TOOLKIT_BIN" -print -quit | grep -q .; then
+  echo "  Building stablerpc-toolkit..."
+  (cd "$TOOLKIT" && go build -o stablerpc-toolkit .) || {
+    echo "ERROR: Failed to build stablerpc-toolkit"
+    exit 1
+  }
+fi
+
 if $BOOTSTRAP; then
   echo "=== Bootstrap: $NEXT_TAG ==="
 else
@@ -56,9 +67,7 @@ else
 
   TMPDIR=$(mktemp -d)
   git -C "$STABLERPC" archive "$PREV_TAG" | tar -C "$TMPDIR" -x
-  cd /tmp
-  go run mkmodzip.go "$MODULE_PATH" "$PREV_TAG" "$TMPDIR" >/dev/null
-  mv "$PREV_TAG.zip" "$PROXY_DIR/"
+  "$TOOLKIT_BIN" modzip -module "$MODULE_PATH" -version "$PREV_TAG" -dir "$TMPDIR" -out "$PROXY_DIR/$PREV_TAG.zip"
   rm -rf "$TMPDIR"
 
   # Update list
@@ -122,17 +131,6 @@ sed -i "s|module stablerpc\.io/grpc|module $MODULE_PATH|" go.mod
 
 # Step 3: Apply accumulated stability fixes
 echo "[3/6] Applying stability fixes..."
-
-# Build the toolkit if needed.
-TOOLKIT="$BASE/cmd/stablerpc-toolkit"
-TOOLKIT_BIN="$TOOLKIT/stablerpc-toolkit"
-if [ ! -f "$TOOLKIT_BIN" ] || [ "$TOOLKIT/main.go" -nt "$TOOLKIT_BIN" ]; then
-  echo "  Building stablerpc-toolkit..."
-  (cd "$TOOLKIT" && go build -o stablerpc-toolkit .) || {
-    echo "ERROR: Failed to build stablerpc-toolkit"
-    exit 1
-  }
-fi
 
 # Run AST-based stability fixes via the toolkit.
 "$TOOLKIT_BIN" run \

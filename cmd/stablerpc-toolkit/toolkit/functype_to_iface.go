@@ -213,8 +213,11 @@ func parseTypeExpr(s string) ast.Expr {
 // paramVarName extracts a reasonable parameter variable name from a type.
 func paramVarName(paramType string) string {
 	name := strings.TrimPrefix(paramType, "*")
-	if len(name) > 0 {
+	if len(name) > 0 && isUpper(name[0]) {
 		return string(toLower(name[0])) + name[1:]
+	}
+	if len(name) > 0 {
+		return name // already lowercase
 	}
 	return "p"
 }

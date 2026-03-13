@@ -84,7 +84,8 @@ type Step struct {
 type TextFixup struct {
 	Pattern string   `yaml:"pattern"`
 	Replace string   `yaml:"replace"`
-	Files   []string `yaml:"files"` // if empty, applies to all .go files
+	Files   []string `yaml:"files"`  // if empty, applies to all .go files
+	Regex   bool     `yaml:"regex"`  // if true, pattern is a Go regexp
 }
 
 // PrivateFieldAssertions configures type assertion insertion for private

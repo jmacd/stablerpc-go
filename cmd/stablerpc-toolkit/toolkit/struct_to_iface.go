@@ -35,18 +35,33 @@ func StructToSealedInterface(gf *GoFile, structName, implName string, fieldRenam
 		return fmt.Errorf("rename struct: %w", err)
 	}
 
-	// Rename all references to the old struct name in this file.
-	RenameIdent(gf, structName, implName)
+	// Only rename composite literal usages (ServiceConfig{...} → serviceConfigImpl{...}).
+	// Function signatures, variable types etc. should stay as the interface name.
+	renameCompositeLitType(gf, structName, implName)
 
-	// Rename specified fields.
+	// Rename specified fields in the struct declaration only.
+	// Cross-file field access rewrites are handled by text-fixups.
 	for oldField, newField := range fieldRenames {
 		renameStructField(st, oldField, newField)
-		// Also rename field references throughout the file.
-		RenameIdent(gf, oldField, newField)
 	}
 
 	gf.MarkDirty()
 	return nil
+}
+
+// renameCompositeLitType renames the type in composite literals from oldName to newName.
+// E.g., ServiceConfig{LB: x} → serviceConfigImpl{lbPolicy: x}
+func renameCompositeLitType(gf *GoFile, oldName, newName string) {
+	ast.Inspect(gf.AST, func(n ast.Node) bool {
+		cl, ok := n.(*ast.CompositeLit)
+		if !ok {
+			return true
+		}
+		if ident, ok := cl.Type.(*ast.Ident); ok && ident.Name == oldName {
+			ident.Name = newName
+		}
+		return true
+	})
 }
 
 // RemovePointerToType replaces all *TypeName with TypeName throughout the
