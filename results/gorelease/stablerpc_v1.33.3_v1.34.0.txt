@@ -1,62 +1,152 @@
 # github.com/jmacd/stablerpc-go
-## incompatible changes
-(*ClientConn).GetMethodConfig: changed from func(string) MethodConfig to func(string) MethodConfig
-MethodConfig: changed from MethodConfig to github.com/jmacd/stablerpc-go/internal/serviceconfig.MethodConfig
-NewServiceConfig: changed from func(map[string]MethodConfig) ServiceConfig to func(map[string]MethodConfig) ServiceConfig
-ServiceConfig.Methods: changed from func() map[string]MethodConfig to func() map[string]MethodConfig
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/attributes
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/backoff
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/balancer
 ## compatible changes
-BuildOptions.CustomUserAgent: added
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/base
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/grpclb
+## errors in release version:
+balancer/grpclb/grpclb_config.go:31:19: grpc.PickFirstBalancerName (variable of type string) is not constant
+
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/balancer/grpclb/grpc_lb_v1
-## incompatible changes
-RegisterLoadBalancerServer: changed from func(*github.com/jmacd/stablerpc-go.Server, LoadBalancerServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, LoadBalancerServer)
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/grpclb/state
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/roundrobin
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/balancer/weightedroundrobin
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/benchmain
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/benchresult
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/flags
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/benchmark/grpc_testing
-## incompatible changes
-RegisterBenchmarkServiceServer: changed from func(*github.com/jmacd/stablerpc-go.Server, BenchmarkServiceServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, BenchmarkServiceServer)
-RegisterWorkerServiceServer: changed from func(*github.com/jmacd/stablerpc-go.Server, WorkerServiceServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, WorkerServiceServer)
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/latency
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/primitives
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/server
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/benchmark/stats
-## errors in base version:
-benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
-
 ## errors in release version:
 benchmark/stats/stats.go:302:19: cannot use grpc.Version (value of type func() string) as string value in struct literal
 
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/benchmark/worker
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/binarylog
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/binarylog/grpc_binarylog_v1
+## compatible changes
+package added
+
 # github.com/jmacd/stablerpc-go/channelz/grpc_channelz_v1
-## incompatible changes
-RegisterChannelzServer: changed from func(*github.com/jmacd/stablerpc-go.Server, ChannelzServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, ChannelzServer)
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/channelz/service
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/codes
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/connectivity
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/credentials
-## incompatible changes
-(*CommonAuthInfo).GetCommonAuthInfo: changed from func() *CommonAuthInfo to func() CommonAuthInfo
-CheckSecurityLevel: changed from func(context.Context, SecurityLevel) error to func(AuthInfo, SecurityLevel) error
-Invalid: removed
 ## compatible changes
-CommonAuthInfo.GetCommonAuthInfo: added
-InvalidSecurityLevel: added
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/alts
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/google
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/credentials/insecure
 ## compatible changes
 package added
 
 # github.com/jmacd/stablerpc-go/credentials/local
-## incompatible changes
-Info: removed
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/oauth
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/sts
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/credentials/tls/certprovider
-## incompatible changes
-Builder.Build: removed
-Builder.ParseConfig: changed from func(interface{}) (StableConfig, error) to func(interface{}) (*BuildableConfig, error)
-Options: removed
-StableConfig: removed
 ## compatible changes
-BuildOptions: added
-BuildableConfig: added
-NewBuildableConfig: added
-ParseConfig: added
+package added
+
+# github.com/jmacd/stablerpc-go/credentials/tls/certprovider/meshca
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/credentials/tls/certprovider/pemfile
 ## compatible changes
@@ -64,51 +154,195 @@ package added
 
 # github.com/jmacd/stablerpc-go/credentials/xds
 ## compatible changes
-(*HandshakeInfo).UseFallbackCreds: added
+package added
+
+# github.com/jmacd/stablerpc-go/encoding
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/encoding/gzip
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/encoding/proto
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/grpclog
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/grpclog/glogger
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/health
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/health/grpc_health_v1
-## incompatible changes
-RegisterHealthServer: changed from func(*github.com/jmacd/stablerpc-go.Server, HealthServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, HealthServer)
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/alts/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/alts/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/fake_grpclb
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/interop/grpc_testing
-## incompatible changes
-RegisterLoadBalancerStatsServiceServer: changed from func(*github.com/jmacd/stablerpc-go.Server, LoadBalancerStatsServiceServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, LoadBalancerStatsServiceServer)
-RegisterTestServiceServer: changed from func(*github.com/jmacd/stablerpc-go.Server, TestServiceServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, TestServiceServer)
-RegisterUnimplementedServiceServer: changed from func(*github.com/jmacd/stablerpc-go.Server, UnimplementedServiceServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, UnimplementedServiceServer)
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/grpclb_fallback
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/http2
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/xds/client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/interop/xds/server
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/keepalive
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/metadata
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/peer
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/profiling
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/profiling/cmd
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/profiling/proto
-## incompatible changes
-RegisterProfilingServer: changed from func(*github.com/jmacd/stablerpc-go.Server, ProfilingServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, ProfilingServer)
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/profiling/service
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/reflection
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
-## incompatible changes
-RegisterServerReflectionServer: changed from func(*github.com/jmacd/stablerpc-go.Server, ServerReflectionServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, ServerReflectionServer)
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/reflection/grpc_testing
-## incompatible changes
-RegisterSearchServiceServer: changed from func(*github.com/jmacd/stablerpc-go.Server, SearchServiceServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, SearchServiceServer)
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/reflection/grpc_testingv3
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver/dns
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/resolver/manual
-## incompatible changes
-GenerateAndRegisterManualResolver: removed
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/resolver/passthrough
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/serviceconfig
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/stats
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/stats/grpc_testing
-## incompatible changes
-RegisterTestServiceServer: changed from func(*github.com/jmacd/stablerpc-go.Server, TestServiceServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, TestServiceServer)
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/status
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/stress/client
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/stress/grpc_testing
-## incompatible changes
-RegisterMetricsServiceServer: changed from func(*github.com/jmacd/stablerpc-go.Server, MetricsServiceServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, MetricsServiceServer)
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/stress/metrics_client
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/tap
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/test
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/test/bufconn
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/test/codec_perf
+## compatible changes
+package added
+
+# github.com/jmacd/stablerpc-go/test/go_vet
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/test/grpc_testing
-## incompatible changes
-RegisterTestServiceServer: changed from func(*github.com/jmacd/stablerpc-go.Server, TestServiceServer) to func(github.com/jmacd/stablerpc-go.ServiceRegistrar, TestServiceServer)
+## compatible changes
+package added
 
 # github.com/jmacd/stablerpc-go/xds
 ## compatible changes
-GRPCServer: added
-NewGRPCServer: added
-ServeOptions: added
+package added
 
 # summary
 v1.34.0 is not a valid semantic version for this release.

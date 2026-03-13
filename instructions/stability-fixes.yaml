@@ -213,6 +213,10 @@ steps:
         replace: "${1}.Methods()["
         files: [clientconn.go]
         regex: true
+      - pattern: '\.\(ServiceConfig\)\.Methods\b'
+        replace: ".(ServiceConfig).Methods()"
+        files: [clientconn.go]
+        regex: true
 
   # ── Fix E (private fields): Type assertions for private access ───
   - action: private-field-assertions
