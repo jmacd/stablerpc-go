@@ -1,0 +1,190 @@
+// stablerpc-toolkit provides AST-based Go source rewriting primitives
+// for the stablerpc-go production process. It can be used as a CLI tool
+// or as a library by the deterministic runner.
+//
+// Usage:
+//
+//	stablerpc-toolkit <command> [flags]
+//
+// Commands:
+//
+//	query       Inspect Go source files (find interfaces, structs, etc.)
+//	seal        Seal an interface with an unexported method
+//	rename      Rename a declaration or all identifier occurrences
+//	convert     Convert const→func, const→var, etc.
+//	inject      Copy a compat file into the target directory
+//	rewrite     Rewrite import paths
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+
+	"github.com/jmacd/stablerpc-go/cmd/stablerpc-toolkit/toolkit"
+)
+
+func main() {
+	if len(os.Args) < 2 {
+		usage()
+		os.Exit(1)
+	}
+
+	cmd := os.Args[1]
+	args := os.Args[2:]
+
+	switch cmd {
+	case "query":
+		runQuery(args)
+	case "seal":
+		runSeal(args)
+	case "convert":
+		runConvert(args)
+	case "help", "-h", "--help":
+		usage()
+	default:
+		fmt.Fprintf(os.Stderr, "unknown command: %s\n", cmd)
+		usage()
+		os.Exit(1)
+	}
+}
+
+func usage() {
+	fmt.Fprintln(os.Stderr, "Usage: stablerpc-toolkit <command> [flags]")
+	fmt.Fprintln(os.Stderr, "Commands: query, seal, convert, inject, rewrite")
+}
+
+func runQuery(args []string) {
+	fs := flag.NewFlagSet("query", flag.ExitOnError)
+	file := fs.String("file", "", "Go source file to inspect")
+	what := fs.String("what", "", "What to query: interface, struct, has-embedded, fields, methods, const, func-type")
+	name := fs.String("name", "", "Name of the declaration to find")
+	embedded := fs.String("embedded", "", "For has-embedded: name of the embedded type")
+	fs.Parse(args)
+
+	if *file == "" || *what == "" {
+		fs.Usage()
+		os.Exit(1)
+	}
+
+	gf, err := toolkit.ParseFile(*file)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "parse error: %v\n", err)
+		os.Exit(1)
+	}
+
+	switch *what {
+	case "interface":
+		ts, _ := toolkit.FindInterface(gf, *name)
+		outputJSON(map[string]any{"found": ts != nil, "name": *name})
+
+	case "struct":
+		ts, _ := toolkit.FindStruct(gf, *name)
+		outputJSON(map[string]any{"found": ts != nil, "name": *name})
+
+	case "has-embedded":
+		result := toolkit.HasEmbedded(gf, *name, *embedded)
+		outputJSON(map[string]any{"interface": *name, "embedded": *embedded, "result": result})
+
+	case "fields":
+		fields := toolkit.StructFields(gf, *name)
+		outputJSON(map[string]any{"struct": *name, "fields": fields})
+
+	case "methods":
+		methods := toolkit.InterfaceMethods(gf, *name)
+		outputJSON(map[string]any{"interface": *name, "methods": methods})
+
+	case "const":
+		gd, _ := toolkit.FindConstDecl(gf, *name)
+		outputJSON(map[string]any{"found": gd != nil, "name": *name})
+
+	case "func-type":
+		ts, _ := toolkit.FindFuncType(gf, *name)
+		outputJSON(map[string]any{"found": ts != nil, "name": *name})
+
+	default:
+		fmt.Fprintf(os.Stderr, "unknown query type: %s\n", *what)
+		os.Exit(1)
+	}
+}
+
+func runSeal(args []string) {
+	fs := flag.NewFlagSet("seal", flag.ExitOnError)
+	file := fs.String("file", "", "Go source file")
+	iface := fs.String("interface", "", "Interface to seal")
+	method := fs.String("method", "", "Unexported seal method name")
+	marker := fs.String("marker", "", "Method name that identifies implementing structs (e.g., RecvMsg)")
+	fs.Parse(args)
+
+	if *file == "" || *iface == "" || *method == "" {
+		fs.Usage()
+		os.Exit(1)
+	}
+
+	gf, err := toolkit.ParseFile(*file)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "parse error: %v\n", err)
+		os.Exit(1)
+	}
+
+	if err := toolkit.SealInterface(gf, *iface, *method, *marker); err != nil {
+		fmt.Fprintf(os.Stderr, "seal error: %v\n", err)
+		os.Exit(1)
+	}
+
+	if err := gf.WriteFile(); err != nil {
+		fmt.Fprintf(os.Stderr, "write error: %v\n", err)
+		os.Exit(1)
+	}
+
+	fmt.Printf("sealed interface %s with method %s\n", *iface, *method)
+}
+
+func runConvert(args []string) {
+	fs := flag.NewFlagSet("convert", flag.ExitOnError)
+	file := fs.String("file", "", "Go source file")
+	what := fs.String("what", "", "Conversion: const-to-var, const-to-func")
+	name := fs.String("name", "", "Name of the const")
+	retType := fs.String("return-type", "string", "Return type (for const-to-func)")
+	fs.Parse(args)
+
+	if *file == "" || *what == "" || *name == "" {
+		fs.Usage()
+		os.Exit(1)
+	}
+
+	gf, err := toolkit.ParseFile(*file)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "parse error: %v\n", err)
+		os.Exit(1)
+	}
+
+	switch *what {
+	case "const-to-var":
+		err = toolkit.ConstToVar(gf, *name)
+	case "const-to-func":
+		err = toolkit.ConstToFunc(gf, *name, *retType)
+	default:
+		fmt.Fprintf(os.Stderr, "unknown conversion: %s\n", *what)
+		os.Exit(1)
+	}
+
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "convert error: %v\n", err)
+		os.Exit(1)
+	}
+
+	if err := gf.WriteFile(); err != nil {
+		fmt.Fprintf(os.Stderr, "write error: %v\n", err)
+		os.Exit(1)
+	}
+
+	fmt.Printf("converted %s %s\n", *what, *name)
+}
+
+func outputJSON(v any) {
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	enc.Encode(v)
+}
