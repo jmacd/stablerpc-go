@@ -31,6 +31,7 @@ Collector patterns.
 7. [Technique Reference](#7-technique-reference)
 8. [Decision Tree](#8-decision-tree)
 9. [v0.x Modules](#9-v0x-modules)
+10. [The v2 Escape Hatch](#10-the-v2-escape-hatch)
 
 ---
 
@@ -703,6 +704,12 @@ grpc-go, follow this tree:
 12. None of the above?
     └─ Consult the oracle. Record the novel situation and the
        decision. Add a new entry to this playbook.
+
+13. Has cumulative API debt exceeded the thresholds in §10.4?
+    └─ YES → Execute the v2 escape hatch (§10). Release the
+             coordinated pair: v2.0.0 (real impl) + v1.LAST
+             (alias shim). v1 callers never break.
+    └─ NO  → Continue absorbing changes with v1.x techniques.
 ```
 
 ---
@@ -808,6 +815,138 @@ persist. These stay in the stable root with compat fixes:
 The decision tree: **Is the symbol marked Experimental or eventually
 removed?** → relocate to x-package. **Does the symbol persist with
 a changed signature?** → keep in root, apply hindsight fix.
+
+---
+
+## 10. The v2 Escape Hatch
+
+Every technique in this playbook is designed to avoid a major version
+bump. But the playbook must be honest about limits: if enough
+accumulated API debt makes the v1.x shim layer untenable — too many
+wrappers, too much indirection, performance cost — then a v2.0.0 is
+the right move.
+
+The key insight is that **a v2 need not be a catastrophe.** Go's
+type alias mechanism (added in Go 1.9 specifically for this purpose)
+enables the same coordinated upgrade that Rust's
+[semver trick](https://github.com/dtolnay/semver-trick) provides.
+The technique is a direct application of §7.11 Type-Alias Forwarding,
+extended across a major version boundary.
+
+### 10.1 The Coordinated Release
+
+A v2 migration is a **release pair**, not a flag day:
+
+1. Release `stablerpc.io/grpc/v2 v2.0.0` with the real (cleaned-up)
+   implementation.
+2. Simultaneously release `stablerpc.io/grpc v1.LAST.0` whose
+   `go.mod` declares:
+
+   ```
+   require stablerpc.io/grpc/v2 v2.0.0
+   ```
+
+   and whose exported surface is entirely type aliases and thin
+   forwarding functions:
+
+   ```go
+   // stablerpc.io/grpc v1.LAST.0
+   package stablerpc
+
+   import v2 "stablerpc.io/grpc/v2"
+
+   // Type aliases — v1 and v2 types are identical at compile time.
+   type ClientConn = v2.ClientConn
+   type Server = v2.Server
+   type DialOption = v2.DialOption
+   type ServerOption = v2.ServerOption
+   type CallOption = v2.CallOption
+   type UnaryServerInterceptor = v2.UnaryServerInterceptor
+   // ... every exported type
+
+   // Forwarding functions — v1 callers transparently use v2.
+   func Dial(target string, opts ...DialOption) (*ClientConn, error) {
+       return v2.Dial(target, opts...)
+   }
+
+   func NewServer(opts ...ServerOption) *Server {
+       return v2.NewServer(opts...)
+   }
+
+   // Constants and variables simply re-export.
+   func Version() string { return v2.Version() }
+   ```
+
+### 10.2 Why This Works: One Implementation, No Diamond
+
+Because `v1.ClientConn` is a **type alias** (not a new type), the
+compiler treats `v1.ClientConn` and `v2.ClientConn` as the same
+type. A function that accepts `*v2.ClientConn` will accept a
+`*v1.ClientConn` without conversion. Interface satisfaction, type
+assertions, and channel operations all work transparently.
+
+Go's Minimum Version Selection (MVS) ensures there is exactly one
+copy of the real implementation in any binary:
+
+- A consumer on `v1.79.0` (pre-alias) sees the standalone v1 impl.
+- A consumer on `v1.LAST.0` (alias release) transitively pulls in
+  v2. There is one implementation: v2.
+- A binary importing **both** `v1.LAST.0` and `v2.0.0` has one copy
+  of v2. The v1 module contributes zero code — only aliases.
+
+The ecosystem converges naturally: once any transitive dependency
+requires `v1.LAST.0` or higher, MVS selects the alias version for
+all consumers. No coordinated flag-day migration required.
+
+### 10.3 Precedent: The Protobuf Migration
+
+The Go protobuf ecosystem executed exactly this pattern:
+
+- `google.golang.org/protobuf` v1.20.0 = the real (APIv2)
+  implementation.
+- `github.com/golang/protobuf` v1.4.0 = the alias shim, re-exporting
+  APIv2 types. Its `go.mod` requires `google.golang.org/protobuf`.
+
+Programs that import both module paths compile and link correctly.
+There is one protobuf runtime. The old module path is a thin
+forwarding layer. This is the largest successful application of the
+Go semver trick to date.
+
+### 10.4 When to Pull the Trigger
+
+The decision tree (§8) handles every individual change with a v1.x
+technique. The escape hatch is for cumulative pressure:
+
+| Signal | Threshold |
+|--------|-----------|
+| Forwarding functions with lossy wrapping | >5 that lose information or panic |
+| Performance overhead from shim indirection | Measurable in benchmarks |
+| Consumer confusion from deprecated surface | >50% of public API is deprecated |
+| Upstream grpc-go v2 release | Automatic trigger — upstream types change identity |
+
+If any threshold is met, the playbook's answer is: release the pair,
+make v1.LAST the alias shim, and let MVS do the rest. The v1
+stability guarantee is preserved — `v1.LAST` is backward compatible
+with all prior v1.x releases. Callers never break. They just
+transparently start using v2 under the hood.
+
+### 10.5 What Cannot Be Aliased
+
+Type aliases cover types, but not all API surface elements:
+
+- **Functions**: must be forwarding wrappers (thin, but real code).
+- **Constants**: re-exported by value (`const X = v2.X`).
+- **Variables**: re-exported by assignment (`var ErrX = v2.ErrX`).
+  Note: if a consumer takes `&stablerpc.ErrX`, they get a different
+  pointer than `&v2.ErrX`. In practice this is not an issue — error
+  variables are compared by value (`errors.Is`), not pointer.
+- **Methods on aliases**: type aliases inherit the method set of
+  their target, so `v1.ClientConn` has all of `v2.ClientConn`'s
+  methods automatically. No forwarding needed.
+
+The v1.LAST module is therefore: type aliases + forwarding functions
++ re-exported constants/variables. It is small, auditable, and
+generated mechanically.
 
 ---
 
