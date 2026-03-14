@@ -349,8 +349,14 @@ else
   mkdir -p "$RESULTS"
 
   # Clear our module and bridge from isolated cache to prevent stale resolution.
+  # Must clean BOTH download cache AND extracted source directories.
+  # Go makes extracted modules read-only, so chmod first.
   rm -rf "$GOMODCACHE/cache/download/$MODULE_PATH" 2>/dev/null || true
   rm -rf "$GOMODCACHE/cache/download/google.golang.org/grpc" 2>/dev/null || true
+  chmod -R u+w "$GOMODCACHE/go.stablerpc.io/" 2>/dev/null || true
+  rm -rf "$GOMODCACHE/go.stablerpc.io/" 2>/dev/null || true
+  chmod -R u+w "$GOMODCACHE/google.golang.org/grpc@"* 2>/dev/null || true
+  rm -rf "$GOMODCACHE/google.golang.org/grpc@"* 2>/dev/null || true
 
   # Add grpc type-alias bridge to GOPROXY so gorelease can resolve
   # google.golang.org/grpc with our type aliases. gorelease strips
