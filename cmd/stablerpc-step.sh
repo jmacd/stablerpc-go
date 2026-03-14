@@ -146,15 +146,19 @@ if [ -d cmd/protoc-gen-go-grpc ]; then
   echo "  Renamed protoc-gen-go-grpc → protoc-gen-go-stablerpc"
 fi
 
-# Create grpc type-alias bridge module (from v1.32.0+, when all boundary types exist).
+# Create grpc type-alias bridge module (version-aware).
 # External proto stubs (envoy, cncf/xds) import google.golang.org/grpc and expect
 # grpc.CallOption, grpc.ClientConnInterface, etc. The bridge aliases these to our
-# stablerpc types so that *stablerpc.Server satisfies grpc.ServiceRegistrar, etc.
-if grep -q 'type ServiceRegistrar ' server.go 2>/dev/null; then
-  mkdir -p compat/grpcbridge/codes compat/grpcbridge/status
+# types so that e.g. *Server satisfies grpc.ServiceRegistrar.
+#
+# Types that exist in our module are aliased (=). Types that don't exist yet
+# (ClientConnInterface pre-v1.27.0, ServiceRegistrar pre-v1.32.0) are defined
+# as real interfaces whose method signatures use aliased parameter types, so
+# our concrete types (*ClientConn, *Server) satisfy them.
+mkdir -p compat/grpcbridge/codes compat/grpcbridge/status
 
-  # Bridge go.mod uses go 1.21+ for 'any' keyword regardless of root version.
-  cat > compat/grpcbridge/go.mod << BRIDGEMOD
+# Bridge go.mod uses go 1.21+ for 'any' keyword regardless of root version.
+cat > compat/grpcbridge/go.mod << BRIDGEMOD
 module google.golang.org/grpc
 
 go 1.21
@@ -162,43 +166,73 @@ go 1.21
 require $MODULE_PATH v0.0.0
 BRIDGEMOD
 
-  cat > compat/grpcbridge/grpc.go << BRIDGEGO
-// Package grpc is a type-alias bridge that allows external proto-generated
-// stubs (which import google.golang.org/grpc) to work with grpc types.
-// Every type here is an alias (=) to the corresponding $MODULE_PATH type,
-// making them identical at compile time.
-package grpc
+# Detect which boundary types exist in the current version.
+HAS_CCI=false
+HAS_SR=false
+grep -q 'type ClientConnInterface ' clientconn.go 2>/dev/null && HAS_CCI=true
+grep -q 'type ServiceRegistrar ' server.go 2>/dev/null && HAS_SR=true
 
-import stablegrpc "$MODULE_PATH"
+# Generate grpc.go with version-aware type set.
+{
+  echo '// Package grpc is a type-alias bridge that allows external proto-generated'
+  echo '// stubs (which import google.golang.org/grpc) to work with grpc types.'
+  echo '// Types are aliased (=) when available, or defined as interfaces whose'
+  echo '// methods use aliased parameter types so concrete types satisfy them.'
+  echo 'package grpc'
+  echo ''
+  echo 'import ('
+  if [ "$HAS_CCI" = false ] || [ "$HAS_SR" = false ]; then
+    echo '	"context"'
+  fi
+  echo "	stablegrpc \"$MODULE_PATH\""
+  echo ')'
+  echo ''
+  # Core types — available since v1.0.x
+  echo 'type CallOption = stablegrpc.CallOption'
+  echo 'type ClientStream = stablegrpc.ClientStream'
+  echo 'type ServerStream = stablegrpc.ServerStream'
+  echo 'type UnaryServerInterceptor = stablegrpc.UnaryServerInterceptor'
+  echo 'type UnaryServerInfo = stablegrpc.UnaryServerInfo'
+  echo 'type ServiceDesc = stablegrpc.ServiceDesc'
+  echo 'type MethodDesc = stablegrpc.MethodDesc'
+  echo 'type StreamDesc = stablegrpc.StreamDesc'
+  echo 'type Server = stablegrpc.Server'
+  echo 'type UnaryHandler = stablegrpc.UnaryHandler'
+  echo ''
+  # ClientConnInterface — alias if available (v1.27.0+), real interface otherwise.
+  # *ClientConn has Invoke and NewStream since v1.0.x; with aliased param types,
+  # it satisfies this interface even before the type was formally introduced.
+  if [ "$HAS_CCI" = true ]; then
+    echo 'type ClientConnInterface = stablegrpc.ClientConnInterface'
+  else
+    echo 'type ClientConnInterface interface {'
+    echo '	Invoke(ctx context.Context, method string, args, reply interface{}, opts ...CallOption) error'
+    echo '	NewStream(ctx context.Context, desc *StreamDesc, method string, opts ...CallOption) (ClientStream, error)'
+    echo '}'
+  fi
+  echo ''
+  # ServiceRegistrar — alias if available (v1.32.0+), real interface otherwise.
+  # *Server.RegisterService(sd *ServiceDesc, ss interface{}) exists since v1.0.x.
+  if [ "$HAS_SR" = true ]; then
+    echo 'type ServiceRegistrar = stablegrpc.ServiceRegistrar'
+  else
+    echo 'type ServiceRegistrar interface {'
+    echo '	RegisterService(desc *ServiceDesc, impl interface{})'
+    echo '}'
+  fi
+  echo ''
+  echo 'func NewServer(opt ...stablegrpc.ServerOption) *Server { return stablegrpc.NewServer(opt...) }'
+  echo ''
+  # Additive sentinel constants for proto stub version gates.
+  echo '// Additive sentinel constants for proto stub version gates.'
+  for v in 3 4 5 6 7 8 9; do
+    if grep -q "SupportPackageIsVersion${v}" rpc_util.go server.go 2>/dev/null; then
+      echo "const SupportPackageIsVersion${v} = stablegrpc.SupportPackageIsVersion${v}"
+    fi
+  done
+} > compat/grpcbridge/grpc.go
 
-type CallOption = stablegrpc.CallOption
-type ClientConnInterface = stablegrpc.ClientConnInterface
-type ClientStream = stablegrpc.ClientStream
-type ServerStream = stablegrpc.ServerStream
-type ServiceRegistrar = stablegrpc.ServiceRegistrar
-type UnaryServerInterceptor = stablegrpc.UnaryServerInterceptor
-type UnaryServerInfo = stablegrpc.UnaryServerInfo
-type ServiceDesc = stablegrpc.ServiceDesc
-type MethodDesc = stablegrpc.MethodDesc
-type StreamDesc = stablegrpc.StreamDesc
-type Server = stablegrpc.Server
-type UnaryHandler = stablegrpc.UnaryHandler
-
-func NewServer(opt ...stablegrpc.ServerOption) *Server { return stablegrpc.NewServer(opt...) }
-BRIDGEGO
-
-  # Add SupportPackageIsVersion constants (additive sentinels)
-  {
-    echo ""
-    echo "// Additive sentinel constants for proto stub version gates."
-    for v in 3 4 5 6 7 8 9; do
-      if grep -q "SupportPackageIsVersion${v}" rpc_util.go server.go 2>/dev/null; then
-        echo "const SupportPackageIsVersion${v} = stablegrpc.SupportPackageIsVersion${v}"
-      fi
-    done
-  } >> compat/grpcbridge/grpc.go
-
-  cat > compat/grpcbridge/codes/codes.go << CODESGO
+cat > compat/grpcbridge/codes/codes.go << CODESGO
 package codes
 
 import original "$MODULE_PATH/codes"
@@ -226,7 +260,7 @@ const (
 )
 CODESGO
 
-  cat > compat/grpcbridge/status/status.go << STATUSGO
+cat > compat/grpcbridge/status/status.go << STATUSGO
 package status
 
 import (
@@ -243,18 +277,19 @@ func Error(c codes.Code, msg string) error {
 }
 STATUSGO
 
-  # Add replace directives to root go.mod:
-  # 1. Bridge → our compat directory
-  # 2. Self-replace so bridge can import root module locally
+# Only add replace directives when external deps need the bridge.
+# go-control-plane/envoy/cncf deps import google.golang.org/grpc;
+# without the bridge replace, subpackage builds would get the real module.
+# For versions without these deps, the bridge files exist for the proxy
+# but don't need to be activated locally.
+if grep -q 'envoyproxy\|go-control-plane\|cncf/xds\|cncf/udpa' go.mod 2>/dev/null; then
   if ! grep -q 'replace google.golang.org/grpc =>' go.mod 2>/dev/null; then
     echo "" >> go.mod
-    echo "require google.golang.org/grpc v0.0.0" >> go.mod
     echo "replace google.golang.org/grpc => ./compat/grpcbridge" >> go.mod
-    echo "require $MODULE_PATH v0.0.0" >> go.mod
     echo "replace $MODULE_PATH => ./" >> go.mod
   fi
-  echo "  Created grpc type-alias bridge at compat/grpcbridge/"
 fi
+echo "  Created grpc type-alias bridge at compat/grpcbridge/ (CCI=$HAS_CCI SR=$HAS_SR)"
 
 # Step 3: Apply accumulated stability fixes
 echo "[3/6] Applying stability fixes..."
@@ -269,15 +304,15 @@ echo "[3/6] Applying stability fixes..."
 
 # Step 4: Build
 echo "[4/6] Building..."
-# For module-era versions, go.sum may have stale entries. Use -mod=mod to allow updates.
-# Skip go mod tidy for module-era (it tries to fetch all transitive deps).
-if grep -q '^go 1\.[0-9]\b\|^go 1\.1[0-4]\b' go.mod 2>/dev/null; then
-  # Pre-module or early module era: needs tidy
-  go mod tidy 2>&1 | tail -3
+# Run go mod tidy to ensure go.sum is complete. gorelease checks go.sum
+# for completeness and fails with "one or more sums are missing" otherwise.
+go mod tidy 2>&1 | tail -3
+# Remove go.sum entries for google.golang.org/grpc when the bridge replace
+# is active. Prevents checksum mismatch between local bridge and proxy
+# bridge across transitions (directory replace produces different checksums).
+if grep -q 'replace google.golang.org/grpc =>' go.mod 2>/dev/null; then
+  sed -i '/^google\.golang\.org\/grpc /d' go.sum 2>/dev/null || true
 fi
-# Remove stale go.sum entries for google.golang.org/grpc to prevent
-# checksum mismatch between bridge and real module across transitions.
-sed -i '/^google\.golang\.org\/grpc /d' go.sum 2>/dev/null || true
 export GOFLAGS=-mod=mod
 if ! go build . 2>&1; then
   echo "  Root build failed, trying with -tags=ignore_compat..."
@@ -312,35 +347,19 @@ else
   rm -rf "$GOMODCACHE/cache/download/google.golang.org/grpc" 2>/dev/null || true
 
   # Add grpc type-alias bridge to GOPROXY so gorelease can resolve
-  # google.golang.org/grpc with our stablerpc type aliases.
-  # gorelease deliberately strips replace directives from go.mod,
-  # so we serve the bridge from the file proxy instead.
+  # google.golang.org/grpc with our type aliases. gorelease strips
+  # replace directives, so we serve the bridge from the file proxy.
+  #
+  # The bridge content is the same at every version — it just aliases
+  # types back to our module. We serve it at ALL grpc-go versions so
+  # any MVS resolution finds our bridge, not the real module.
   if [ -d compat/grpcbridge ]; then
-    # Get the version of google.golang.org/grpc that transitive deps
-    # actually require. Our go.mod has 'require google.golang.org/grpc v0.0.0'
-    # with a replace, but external deps (envoy, cncf) require real versions.
-    # Strip our replace temporarily to let go mod tidy resolve the real version,
-    # or parse it from transitive dep go.mod files.
-    # Strategy: remove replace+require for grpc, run go list to get the
-    # minimum version selection result, then restore.
-    cp go.mod go.mod.bridge-backup
-    sed -i '/replace google.golang.org\/grpc/d' go.mod
-    sed -i '/require google.golang.org\/grpc/d' go.mod
-    GRPC_VER=$(GOFLAGS=-mod=mod go list -m -f '{{.Version}}' google.golang.org/grpc 2>/dev/null || true)
-    cp go.mod.bridge-backup go.mod
-    rm -f go.mod.bridge-backup
-    if [ -n "$GRPC_VER" ]; then
-      BRIDGE_PROXY=/tmp/stablerpc-replay/proxy/google.golang.org/grpc/@v
-      mkdir -p "$BRIDGE_PROXY"
+    BRIDGE_PROXY=/tmp/stablerpc-replay/proxy/google.golang.org/grpc/@v
+    mkdir -p "$BRIDGE_PROXY"
 
-      # Build the bridge for this step's release version. The bridge go.mod
-      # requires our module at PREV_TAG (the version already in the proxy).
-      # gorelease loads both base and release versions; the base version's
-      # bridge resolves our module from the proxy. The release version uses
-      # the local modRoot.
-      BRIDGE_TMP=$(mktemp -d)
-      cp -r compat/grpcbridge/* "$BRIDGE_TMP/"
-      cat > "$BRIDGE_TMP/go.mod" << BMOD
+    BRIDGE_TMP=$(mktemp -d)
+    cp -r compat/grpcbridge/* "$BRIDGE_TMP/"
+    cat > "$BRIDGE_TMP/go.mod" << BMOD
 module google.golang.org/grpc
 
 go 1.21
@@ -348,24 +367,40 @@ go 1.21
 require $MODULE_PATH $PREV_TAG
 BMOD
 
-      echo "{\"Version\":\"$GRPC_VER\",\"Time\":\"2020-01-01T00:00:00Z\"}" > "$BRIDGE_PROXY/$GRPC_VER.info"
-      cp "$BRIDGE_TMP/go.mod" "$BRIDGE_PROXY/$GRPC_VER.mod"
-      "$TOOLKIT_BIN" modzip -module "google.golang.org/grpc" -version "$GRPC_VER" -dir "$BRIDGE_TMP" -out "$BRIDGE_PROXY/$GRPC_VER.zip"
-      ls "$BRIDGE_PROXY"/*.info | sed 's|.*/||;s|\.info||' | sort -V > "$BRIDGE_PROXY/list"
-      rm -rf "$BRIDGE_TMP"
+    BRIDGE_COUNT=0
+    for tag in $(cd "$GRPC" && git tag | grep -E '^v1\.[0-9]+\.[0-9]+$' | sort -V); do
+      echo "{\"Version\":\"$tag\",\"Time\":\"2020-01-01T00:00:00Z\"}" > "$BRIDGE_PROXY/$tag.info"
+      cp "$BRIDGE_TMP/go.mod" "$BRIDGE_PROXY/$tag.mod"
+      "$TOOLKIT_BIN" modzip -module "google.golang.org/grpc" -version "$tag" -dir "$BRIDGE_TMP" -out "$BRIDGE_PROXY/$tag.zip"
+      BRIDGE_COUNT=$((BRIDGE_COUNT + 1))
+    done
+    ls "$BRIDGE_PROXY"/*.info | sed 's|.*/||;s|\.info||' | sort -V > "$BRIDGE_PROXY/list"
+    rm -rf "$BRIDGE_TMP"
 
-      echo "  Bridge proxy: google.golang.org/grpc@$GRPC_VER"
-    fi
+    echo "  Bridge proxy: google.golang.org/grpc ($BRIDGE_COUNT versions)"
   fi
 
+  GORELEASE_EXIT=0
   RESULT=$(GOPROXY="file:///tmp/stablerpc-replay/proxy,direct" \
-    gorelease -base="$PREV_TAG" -version="$NEXT_TAG" 2>&1 || true)
+    gorelease -base="$PREV_TAG" -version="$NEXT_TAG" 2>&1) || GORELEASE_EXIT=$?
 
   echo "$RESULT"
   echo "$RESULT" > "$RESULTS/stablerpc_${PREV_TAG}_${NEXT_TAG}.txt"
 
-  # Check for root package incompatible changes
+  # Validate gorelease produced real analysis output.
+  # A valid result contains either package headers ("# <module_path>") for
+  # analyzed packages, or a "# summary" section (meaning gorelease ran but
+  # found no changes). If neither exists, gorelease failed to run its analysis.
   ESCAPED_PATH=$(echo "$MODULE_PATH" | sed 's/[.\/]/\\&/g')
+  if ! echo "$RESULT" | grep -q "^# ${ESCAPED_PATH}\|^# summary"; then
+    echo ""
+    echo "❌ GORELEASE FAILED: no package analysis in output (exit=$GORELEASE_EXIT)"
+    echo "   This usually means a dependency resolution error."
+    echo "$RESULT" | grep -i 'error\|unknown\|cannot\|failed' | head -5
+    exit 1
+  fi
+
+  # Check for root package incompatible changes
   ROOT_INCOMPAT=$(echo "$RESULT" | sed -n "/^# ${ESCAPED_PATH}$/,/^# ${ESCAPED_PATH}\//{ /^## incompatible/,/^## compatible\|^$/p }" | grep -v '^##' | grep -v '^$' || true)
   if [ -n "$ROOT_INCOMPAT" ]; then
     echo ""

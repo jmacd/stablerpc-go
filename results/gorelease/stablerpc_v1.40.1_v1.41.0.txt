@@ -1,1 +1,54 @@
-gorelease: repo /home/jmacdonald/src/otel/go-play/output has uncommitted changes
+# go.stablerpc.io/grpc
+## compatible changes
+(*ClientConn).Connect: added
+
+# go.stablerpc.io/grpc/authz
+## compatible changes
+NewStatic: added
+StaticInterceptor: added
+
+# go.stablerpc.io/grpc/balancer
+## compatible changes
+ExitIdler: added
+
+# go.stablerpc.io/grpc/connectivity
+## compatible changes
+ServingMode: added
+ServingModeNotServing: added
+ServingModeServing: added
+ServingModeStarting: added
+
+# go.stablerpc.io/grpc/credentials/google
+## incompatible changes
+DefaultCredentialsOptions: removed
+NewDefaultCredentialsWithOptions: removed
+
+# go.stablerpc.io/grpc/interop
+## compatible changes
+DoSoakTest: added
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+Begin.IsTransparentRetryAttempt: added
+
+# go.stablerpc.io/grpc/test/bufconn
+## compatible changes
+(*Listener).DialContext: added
+
+# go.stablerpc.io/grpc/test/go_vet
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/xds
+## incompatible changes
+ServingMode: removed
+ServingModeChangeArgs.Mode: changed from go.stablerpc.io/grpc/xds/internal/server.ServingMode to go.stablerpc.io/grpc/connectivity.ServingMode
+ServingModeNotServing: removed
+ServingModeServing: removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.41.0 is not a valid semantic version for this release.
+There are incompatible changes.

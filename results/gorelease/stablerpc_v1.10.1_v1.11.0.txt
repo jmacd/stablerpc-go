@@ -105,9 +105,6 @@ StreamFromContext: removed
 ## compatible changes
 (*Stream).SendHeader: added
 
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
 # summary
 v1.11.0 is not a valid semantic version for this release.
 There are incompatible changes.

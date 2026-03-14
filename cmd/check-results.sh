@@ -1,0 +1,101 @@
+#!/bin/bash
+# check-results.sh — Summarize gorelease results from a replay run.
+#
+# Usage: bash cmd/check-results.sh [results_dir]
+#   results_dir defaults to results/gorelease/
+
+set -euo pipefail
+
+RESULTS_DIR="${1:-results/gorelease}"
+
+if [ ! -d "$RESULTS_DIR" ]; then
+    echo "No results directory: $RESULTS_DIR"
+    exit 1
+fi
+
+total=0
+root_incompat=0
+sub_incompat=0
+build_errors=0
+analysis_failures=0
+
+root_incompat_files=""
+build_error_files=""
+analysis_failure_files=""
+
+for f in "$RESULTS_DIR"/*.txt; do
+    [ -f "$f" ] || continue
+    total=$((total + 1))
+    base=$(basename "$f")
+
+    # Check for gorelease analysis failures (diagnostics only, no package analysis)
+    if grep -q "^# diagnostics" "$f" && ! grep -q "^# go.stablerpc.io" "$f"; then
+        analysis_failures=$((analysis_failures + 1))
+        analysis_failure_files="$analysis_failure_files  $base\n"
+        continue
+    fi
+
+    # Count build errors
+    if grep -q "build error" "$f"; then
+        build_errors=$((build_errors + 1))
+        build_error_files="$build_error_files  $base\n"
+    fi
+
+    # Count root-package incompatible changes
+    in_root=false
+    while IFS= read -r line; do
+        case "$line" in
+            "# go.stablerpc.io/grpc")
+                in_root=true
+                ;;
+            "# go.stablerpc.io/grpc/"*)
+                in_root=false
+                ;;
+            "# "*)
+                in_root=false
+                ;;
+            *"incompatible changes"*)
+                if $in_root; then
+                    root_incompat=$((root_incompat + 1))
+                    root_incompat_files="$root_incompat_files  $base\n"
+                    in_root=false
+                fi
+                # Count sub-package incompatible (per transition, not per package)
+                if ! $in_root; then
+                    sub_incompat=$((sub_incompat + 1))
+                fi
+                ;;
+        esac
+    done < "$f"
+done
+
+echo "=== Gorelease Results Summary ==="
+echo "Results:             $total"
+echo "Analysis failures:   $analysis_failures"
+echo "Build errors:        $build_errors"
+echo "Root incompatible:   $root_incompat"
+echo "Sub incompatible:    $sub_incompat"
+echo ""
+
+if [ $analysis_failures -gt 0 ]; then
+    echo "--- Analysis Failures ---"
+    printf "$analysis_failure_files"
+    echo ""
+fi
+
+if [ $build_error_files ]; then
+    echo "--- Build Errors ---"
+    printf "$build_error_files"
+    echo ""
+fi
+
+if [ -n "$root_incompat_files" ]; then
+    echo "--- Root Incompatible ---"
+    printf "$root_incompat_files"
+    echo ""
+fi
+
+# Exit non-zero if there are analysis failures or build errors
+if [ $analysis_failures -gt 0 ] || [ $build_errors -gt 0 ]; then
+    exit 1
+fi

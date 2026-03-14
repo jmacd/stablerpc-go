@@ -375,6 +375,27 @@ transitions.
 
 ---
 
+## Iteration 8: Version-Aware Bridge
+
+**Goal**: Eliminate the last build error by making the bridge activate at
+all versions, not just v1.32.0+.
+
+**Problem**: The bridge was gated on `type ServiceRegistrar` (v1.32.0+).
+At v1.20.0, `balancer/xds/` imports go-control-plane which imports
+`google.golang.org/grpc` expecting `ClientConnInterface` and `CallOption`.
+Without the bridge, these are incompatible types.
+
+**Fix**: Remove the ServiceRegistrar gate. Make the bridge version-aware:
+- Core types (CallOption, Server, StreamDesc, etc.) — always aliased
+- ClientConnInterface — aliased from v1.27.0+, defined as real interface
+  before (satisfied by `*ClientConn` via aliased parameter types)
+- ServiceRegistrar — aliased from v1.32.0+, defined as real interface
+  before (satisfied by `*Server.RegisterService`)
+
+**Status**: In progress.
+
+---
+
 ## Iteration Process (repeatable)
 
 Each iteration follows these steps:

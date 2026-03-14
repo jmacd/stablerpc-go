@@ -43,9 +43,6 @@ Code: added
 ## incompatible changes
 NewClientTransport: changed from func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions, time.Duration) (ClientTransport, error) to func(golang.org/x/net/context.Context, golang.org/x/net/context.Context, TargetInfo, ConnectOptions, func()) (ClientTransport, error)
 
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
 # summary
 v1.9.0 is not a valid semantic version for this release.
 There are incompatible changes.

@@ -1,1 +1,12 @@
-gorelease: repo /home/jmacdonald/src/otel/go-play/output has uncommitted changes
+# go.stablerpc.io/grpc/credentials/google
+## compatible changes
+DefaultCredentialsOptions: added
+NewDefaultCredentialsWithOptions: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.40.1 is not a valid semantic version for this release.
+There are compatible changes, but the minor version is not incremented
+over the base version (v1.40.0).

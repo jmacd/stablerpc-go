@@ -1,1 +1,29 @@
-gorelease: repo /home/jmacdonald/src/otel/go-play/output has uncommitted changes
+# go.stablerpc.io/grpc/balancer
+## compatible changes
+PickResult.Metatada: added
+
+# go.stablerpc.io/grpc/interop/xds_federation
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/resolver
+## incompatible changes
+Target.Endpoint: removed
+## compatible changes
+Target.Endpoint: added
+
+# go.stablerpc.io/grpc/xds
+## incompatible changes
+GRPCServer: old is comparable, new is not
+
+# go.stablerpc.io/grpc/xds/csds
+## incompatible changes
+ClientStatusDiscoveryServer: old is comparable, new is not
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+required module cloud.google.com/go/storage@v1.27.0 retracted by module author: due to https://github.com/googleapis/google-cloud-go/issues/6857
+
+# summary
+v1.53.0 is not a valid semantic version for this release.
+There are incompatible changes.

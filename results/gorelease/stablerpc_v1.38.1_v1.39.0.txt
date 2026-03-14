@@ -1,1 +1,14 @@
-gorelease: repo /home/jmacdonald/src/otel/go-play/output has uncommitted changes
+# go.stablerpc.io/grpc/xds
+## compatible changes
+(*GRPCServer).GetServiceInfo: added
+BootstrapContentsForTesting: added
+NewXDSResolverWithConfigForTesting: added
+
+# diagnostics
+go.mod: the following requirements are needed
+	github.com/google/go-cmp@v0.7.0
+	golang.org/x/sys@v0.35.0
+Run 'go mod tidy' to add missing requirements.
+
+# summary
+v1.39.0 is a valid semantic version for this release.

@@ -1,1 +1,6 @@
-gorelease: repo /home/jmacdonald/src/otel/go-play/output has uncommitted changes
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+required module cloud.google.com/go/storage@v1.27.0 retracted by module author: due to https://github.com/googleapis/google-cloud-go/issues/6857
+
+# summary
+v1.52.3 is a valid semantic version for this release.

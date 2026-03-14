@@ -89,17 +89,39 @@ cd "$STABLERPC"
 echo "Tags: $(git tag -l | wc -l)"
 echo "Commits: $(git --no-pager log --oneline | wc -l)"
 
+# Validate result file count matches expected transitions
+RESULT_COUNT=$(ls "$RESULTS"/stablerpc_*.txt 2>/dev/null | wc -l)
+if [ "$RESULT_COUNT" -ne "$TOTAL" ]; then
+  echo ""
+  echo "⚠️  RESULT COUNT MISMATCH: expected $TOTAL, got $RESULT_COUNT"
+  # Find missing transitions
+  for idx in $(seq 1 $((${#tags[@]} - 1))); do
+    PREV="${tags[$idx-1]}"
+    NEXT="${tags[$idx]}"
+    if [ ! -f "$RESULTS/stablerpc_${PREV}_${NEXT}.txt" ]; then
+      echo "   MISSING: ${PREV} → ${NEXT}"
+    fi
+  done
+fi
+
 # Count root-package incompatible changes
 if ls "$RESULTS"/stablerpc_*.txt >/dev/null 2>&1; then
   INCOMPAT=0
   SUBPKG_ERR_COUNT=0
   SUBPKG_INCOMPAT_COUNT=0
+  GORELEASE_INVALID=0
   ESCAPED_PATH=$(echo "$MODULE_PATH" | sed 's/[.\/]/\\&/g')
   for f in "$RESULTS"/stablerpc_*.txt; do
+    # Validate gorelease produced real analysis (contains module path headers or summary)
+    if ! grep -q "^# ${ESCAPED_PATH}\|^# summary" "$f"; then
+      GORELEASE_INVALID=$((GORELEASE_INVALID + 1))
+      echo "  ❌ NO ANALYSIS: $(basename "$f" .txt)"
+      continue
+    fi
     ROOT=$(sed -n "/^# ${ESCAPED_PATH}$/,/^# ${ESCAPED_PATH}\//{ /^## incompatible/,/^## compatible\|^$/p }" "$f" | grep -v '^##' | grep -v '^$' || true)
     if [ -n "$ROOT" ]; then
       INCOMPAT=$((INCOMPAT + 1))
-      echo "  ⚠️  ROOT INCOMPAT: $(basename $f .txt)"
+      echo "  ⚠️  ROOT INCOMPAT: $(basename "$f" .txt)"
     fi
     SERR=$(grep "^## errors" "$f" || true)
     if [ -n "$SERR" ]; then
@@ -108,11 +130,21 @@ if ls "$RESULTS"/stablerpc_*.txt >/dev/null 2>&1; then
     SINC=$(sed -n "/^# ${ESCAPED_PATH}\//,/^# /{ /^## incompatible/,/^## compatible\|^# \|^$/p }" "$f" | grep -v '^##' | grep -v '^$' | grep -v '^#' || true)
     if [ -n "$SINC" ]; then
       SUBPKG_INCOMPAT_COUNT=$((SUBPKG_INCOMPAT_COUNT + 1))
-      echo "  ⚠️  SUBPKG INCOMPAT: $(basename $f .txt)"
+      echo "  ⚠️  SUBPKG INCOMPAT: $(basename "$f" .txt)"
     fi
   done
   echo ""
   echo "Root-package incompatible transitions: $INCOMPAT / $TOTAL"
   echo "Subpackage build error transitions: $SUBPKG_ERR_COUNT / $TOTAL"
   echo "Subpackage incompatible transitions: $SUBPKG_INCOMPAT_COUNT / $TOTAL"
+  if [ "$GORELEASE_INVALID" -gt 0 ]; then
+    echo "Gorelease analysis failures: $GORELEASE_INVALID / $TOTAL"
+  fi
+fi
+
+# Exit with error if anything went wrong
+if [ "$FAIL_COUNT" -gt 0 ] || [ "${GORELEASE_INVALID:-0}" -gt 0 ] || [ "$RESULT_COUNT" -ne "$TOTAL" ]; then
+  echo ""
+  echo "❌ REPLAY HAD ISSUES — review above for details"
+  exit 1
 fi

@@ -1,1 +1,0 @@
-gorelease: repo /home/jmacdonald/src/otel/go-play/output has uncommitted changes

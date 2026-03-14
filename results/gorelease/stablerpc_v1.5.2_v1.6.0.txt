@@ -164,9 +164,6 @@ Trace: added
 ClientTransport.Write: changed from func(*Stream, []byte, *Options) error to func(*Stream, []byte, []byte, *Options) error
 ServerTransport.Write: changed from func(*Stream, []byte, *Options) error to func(*Stream, []byte, []byte, *Options) error
 
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
 # summary
 v1.6.0 is not a valid semantic version for this release.
 There are incompatible changes.

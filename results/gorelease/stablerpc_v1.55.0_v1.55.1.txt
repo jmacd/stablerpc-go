@@ -1,1 +1,5 @@
-gorelease: repo /home/jmacdonald/src/otel/go-play/output has uncommitted changes
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.55.1 is a valid semantic version for this release.

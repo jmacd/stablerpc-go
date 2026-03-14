@@ -1,1 +1,47 @@
-gorelease: repo /home/jmacdonald/src/otel/go-play/output has uncommitted changes
+# go.stablerpc.io/grpc
+## compatible changes
+NewSharedBufferPool: added
+RecvBufferPool: added
+SharedBufferPool: added
+WithRecvBufferPool: added
+
+# go.stablerpc.io/grpc/attributes
+## compatible changes
+(*Attributes).MarshalJSON: added
+
+# go.stablerpc.io/grpc/balancer/weightedroundrobin
+## incompatible changes
+Name: value changed from "weighted_round_robin_experimental" to "weighted_round_robin"
+
+# go.stablerpc.io/grpc/benchmark
+## compatible changes
+DoStreamingRoundTripPreloaded: added
+PreloadMsgSizeHeader: added
+UnconstrainedStreamingDelayHeader: added
+
+# go.stablerpc.io/grpc/benchmark/stats
+## incompatible changes
+MaxFeatureIndex: value changed from 16 to 18
+## compatible changes
+Features.Connections: added
+Features.RecvBufferPool: added
+Features.SleepBetweenRPCs: added
+RecvBufferPool: added
+SleepBetweenRPCs: added
+
+# go.stablerpc.io/grpc/reflection
+## compatible changes
+NewServerV1: added
+RegisterV1: added
+
+# go.stablerpc.io/grpc/resolver
+## incompatible changes
+Target.Authority: removed
+Target.Scheme: removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.57.0 is not a valid semantic version for this release.
+There are incompatible changes.

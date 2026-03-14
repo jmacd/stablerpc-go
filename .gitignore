@@ -1,1 +1,6 @@
-.NOTE.swp
+output/
+opentelemetry-go-contrib/
+opentelemetry-go/
+opentelemetry-collector/
+opentelemetry-collector-contrib/
+grpc-go/
