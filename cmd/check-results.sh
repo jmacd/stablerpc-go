@@ -28,10 +28,21 @@ for f in "$RESULTS_DIR"/*.txt; do
     total=$((total + 1))
     base=$(basename "$f")
 
-    # Check for gorelease analysis failures (diagnostics only, no package analysis)
-    # A file with "# diagnostics" but no "# go.stablerpc.io" AND no "# summary" is a real failure.
-    # Files with "# summary" are valid — gorelease ran successfully, just no changes to report.
+    # Check for gorelease analysis failures:
+    # 1. Files with "# diagnostics" but no "# go.stablerpc.io" AND no "# summary"
+    # 2. Files starting with "gorelease:" error messages (raw failures)
+    # 3. Files with "cannot find module" or "invalid version" errors
     if grep -q "^# diagnostics" "$f" && ! grep -q "^# go.stablerpc.io" "$f" && ! grep -q "^# summary" "$f"; then
+        analysis_failures=$((analysis_failures + 1))
+        analysis_failure_files="$analysis_failure_files  $base\n"
+        continue
+    fi
+    if head -1 "$f" | grep -q "^gorelease:"; then
+        analysis_failures=$((analysis_failures + 1))
+        analysis_failure_files="$analysis_failure_files  $base\n"
+        continue
+    fi
+    if grep -q "cannot find module providing package\|invalid version:" "$f" && ! grep -q "^# go.stablerpc.io" "$f"; then
         analysis_failures=$((analysis_failures + 1))
         analysis_failure_files="$analysis_failure_files  $base\n"
         continue

@@ -12,8 +12,9 @@ type ServiceConfig interface {
 	// The key is "/service/method" for exact matches or "/service/" for defaults.
 	Methods() map[string]MethodConfig
 
-	// LBPolicy returns the load balancer recommended by the service provider.
-	LBPolicy() Balancer
+	// LBPolicy returns the load balancer policy name recommended by the
+	// service provider, or nil if not specified.
+	LBPolicy() *string
 }
 
 func (sc *serviceConfigImpl) privateServiceConfig() {}
@@ -25,11 +26,10 @@ func (sc *serviceConfigImpl) Methods() map[string]MethodConfig {
 	return sc.methods
 }
 
-func (sc *serviceConfigImpl) LBPolicy() Balancer {
-	if sc == nil {
-		return nil
-	}
-	return sc.lbPolicy
+// LBPolicy returns nil at early versions where the underlying LB field
+// is a Balancer type. This uses the stable *string signature from the start.
+func (sc *serviceConfigImpl) LBPolicy() *string {
+	return nil
 }
 
 // NewServiceConfig creates a ServiceConfig with the given method configurations.

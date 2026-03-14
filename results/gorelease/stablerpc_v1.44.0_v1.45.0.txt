@@ -1,33 +1,3 @@
-# go.stablerpc.io/grpc/balancer/rls
-## compatible changes
-Name: added
-
-# go.stablerpc.io/grpc/credentials/insecure
-## compatible changes
-NewBundle: added
-
-# go.stablerpc.io/grpc/reflection
-## compatible changes
-ExtensionResolver: added
-NewServer: added
-ServerOptions: added
-ServiceInfoProvider: added
-
-# go.stablerpc.io/grpc/reflection/grpc_testing_not_regenerate
-## compatible changes
-package added
-
-# go.stablerpc.io/grpc/reflection/grpc_testingv3
-## incompatible changes
-package removed
-
-# go.stablerpc.io/grpc/xds/bootstrap
-## compatible changes
-package added
-
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
-# summary
-v1.45.0 is not a valid semantic version for this release.
-There are incompatible changes.
+gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.44.0: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
+go: gorelease-load-module imports
+	go.stablerpc.io/grpc/naming: cannot find module providing package go.stablerpc.io/grpc/naming

@@ -1,33 +1,3 @@
-# go.stablerpc.io/grpc
-## compatible changes
-ForceServerCodec: added
-
-# go.stablerpc.io/grpc/credentials/tls/certprovider/meshca
-## incompatible changes
-package removed
-
-# go.stablerpc.io/grpc/reflection
-## incompatible changes
-Register: changed from func(*go.stablerpc.io/grpc.Server) to func(GRPCServer)
-## compatible changes
-GRPCServer: added
-
-# go.stablerpc.io/grpc/resolver
-## incompatible changes
-ClientConn.UpdateState: changed from func(State) to func(State) error
-
-# go.stablerpc.io/grpc/xds
-## compatible changes
-ServingMode: added
-ServingModeCallback: added
-ServingModeCallbackFunc: added
-ServingModeChangeArgs: added
-ServingModeNotServing: added
-ServingModeServing: added
-
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
-# summary
-v1.38.0 is not a valid semantic version for this release.
-There are incompatible changes.
+gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.37.1: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
+go: gorelease-load-module imports
+	go.stablerpc.io/grpc/naming: cannot find module providing package go.stablerpc.io/grpc/naming

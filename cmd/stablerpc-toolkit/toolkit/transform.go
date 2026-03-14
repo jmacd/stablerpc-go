@@ -3,6 +3,7 @@ package toolkit
 import (
 	"fmt"
 	"go/ast"
+	"go/token"
 	"strings"
 
 	"golang.org/x/tools/go/ast/astutil"
@@ -206,6 +207,64 @@ func addNoOpMethod(gf *GoFile, typeName, methodName string) {
 		Body: &ast.BlockStmt{},
 	}
 	gf.AST.Decls = append(gf.AST.Decls, fd)
+}
+
+// RemoveFunc removes a top-level function declaration by name.
+// Returns nil if removed or if not found (idempotent).
+func RemoveFunc(gf *GoFile, name string) error {
+	for i, decl := range gf.AST.Decls {
+		fd, ok := decl.(*ast.FuncDecl)
+		if !ok || fd.Recv != nil || fd.Name.Name != name {
+			continue
+		}
+		gf.AST.Decls = append(gf.AST.Decls[:i], gf.AST.Decls[i+1:]...)
+		gf.MarkDirty()
+		return nil
+	}
+	return nil
+}
+
+// RemoveMethod removes a method declaration by receiver type and method name.
+// Returns nil if removed or if not found (idempotent).
+func RemoveMethod(gf *GoFile, receiverType, methodName string) error {
+	for i, decl := range gf.AST.Decls {
+		fd, ok := decl.(*ast.FuncDecl)
+		if !ok || fd.Recv == nil {
+			continue
+		}
+		if fd.Name.Name == methodName && recvTypeName(fd) == receiverType {
+			gf.AST.Decls = append(gf.AST.Decls[:i], gf.AST.Decls[i+1:]...)
+			gf.MarkDirty()
+			return nil
+		}
+	}
+	return nil
+}
+
+// RemoveTypeDecl removes a type declaration by name.
+// If in a group, removes just that spec; if standalone, removes the whole decl.
+// Returns nil if removed or if not found (idempotent).
+func RemoveTypeDecl(gf *GoFile, name string) error {
+	for i, decl := range gf.AST.Decls {
+		gd, ok := decl.(*ast.GenDecl)
+		if !ok || gd.Tok != token.TYPE {
+			continue
+		}
+		for j, spec := range gd.Specs {
+			ts := spec.(*ast.TypeSpec)
+			if ts.Name.Name != name {
+				continue
+			}
+			if len(gd.Specs) == 1 {
+				gf.AST.Decls = append(gf.AST.Decls[:i], gf.AST.Decls[i+1:]...)
+			} else {
+				gd.Specs = append(gd.Specs[:j], gd.Specs[j+1:]...)
+			}
+			gf.MarkDirty()
+			return nil
+		}
+	}
+	return nil
 }
 
 func isUpper(b byte) bool { return b >= 'A' && b <= 'Z' }

@@ -58,6 +58,13 @@ type Step struct {
 	FieldType string `yaml:"field_type"`
 	Import    string `yaml:"import"`
 
+	// struct-to-alias
+	TargetDir   string `yaml:"target_dir"`
+	TargetFile  string `yaml:"target_file"`
+	TargetPkg   string `yaml:"target_pkg"`
+	ImportPath  string `yaml:"import_path"`
+	ImportAlias string `yaml:"import_alias"`
+
 	// rewrite-value-to-call
 	PkgName string `yaml:"pkg_name"` // Go package name (e.g., "grpc")
 

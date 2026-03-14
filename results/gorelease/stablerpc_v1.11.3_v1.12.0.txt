@@ -2,7 +2,6 @@
 ## compatible changes
 (*ClientConn).ChannelzMetric: added
 (*Server).ChannelzMetric: added
-RegisterChannelz: added
 ServerTransportStreamFromContext: added
 WithChannelzParentID: added
 WithDisableServiceConfig: added

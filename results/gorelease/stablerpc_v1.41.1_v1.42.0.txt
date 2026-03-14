@@ -1,31 +1,3 @@
-# go.stablerpc.io/grpc/attributes
-## incompatible changes
-(*Attributes).WithValues: removed
-New: changed from func(...interface{}) *Attributes to func(interface{}, interface{}) *Attributes
-## compatible changes
-(*Attributes).Equal: added
-(*Attributes).WithValue: added
-
-# go.stablerpc.io/grpc/authz
-## compatible changes
-FileWatcherInterceptor: added
-NewFileWatcher: added
-
-# go.stablerpc.io/grpc/balancer/weightedroundrobin
-## compatible changes
-AddrInfo.Equal: added
-
-# go.stablerpc.io/grpc/resolver
-## compatible changes
-(*Address).Equal: added
-Address.BalancerAttributes: added
-AddressMap: added
-NewAddressMap: added
-Target.URL: added
-
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
-# summary
-v1.42.0 is not a valid semantic version for this release.
-There are incompatible changes.
+gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.41.1: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
+go: gorelease-load-module imports
+	go.stablerpc.io/grpc/naming: cannot find module providing package go.stablerpc.io/grpc/naming

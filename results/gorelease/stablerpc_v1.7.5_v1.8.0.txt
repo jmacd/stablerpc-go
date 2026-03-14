@@ -1,6 +1,4 @@
 # go.stablerpc.io/grpc
-## incompatible changes
-ServiceConfig.LBPolicy: changed from func() Balancer to func() *string
 ## compatible changes
 (*ClientConn).Invoke: added
 (*ClientConn).NewStream: added

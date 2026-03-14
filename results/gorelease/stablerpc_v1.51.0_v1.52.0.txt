@@ -1,41 +1,4 @@
-# go.stablerpc.io/grpc/balancer/grpclb/grpclbstate
-## compatible changes
-package added
-
-# go.stablerpc.io/grpc/balancer/grpclb/state
-## incompatible changes
-package removed
-
-# go.stablerpc.io/grpc/benchmark/stats
-## incompatible changes
-MaxFeatureIndex: value changed from 12 to 16
-## compatible changes
-ClientReadBufferSize: added
-ClientWriteBufferSize: added
-Features.ClientReadBufferSize: added
-Features.ClientWriteBufferSize: added
-Features.ServerReadBufferSize: added
-Features.ServerWriteBufferSize: added
-ServerReadBufferSize: added
-ServerWriteBufferSize: added
-
-# go.stablerpc.io/grpc/reflection/grpc_reflection_v1
-## compatible changes
-package added
-
-# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
-## incompatible changes
-File_reflection_grpc_reflection_v1alpha_reflection_proto: removed
-## compatible changes
-File_grpc_reflection_v1alpha_reflection_proto: added
-
-# go.stablerpc.io/grpc/reflection/grpc_testing
-## incompatible changes
-(*ToBeExtended).ExtensionRangeArray: removed
-
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
-# summary
-v1.52.0 is not a valid semantic version for this release.
-There are incompatible changes.
+gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.51.0: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
+go: downloading google.golang.org/grpc v1.36.0
+go: gorelease-load-module imports
+	go.stablerpc.io/grpc/naming: cannot find module providing package go.stablerpc.io/grpc/naming

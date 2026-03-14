@@ -1,36 +1,3 @@
-# go.stablerpc.io/grpc/interop
-## incompatible changes
-DoSoakTest: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, []go.stablerpc.io/grpc.DialOption, bool, int, int, time.Duration, time.Time) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, []go.stablerpc.io/grpc.DialOption, bool, int, int, time.Duration, time.Duration, time.Time)
-
-# go.stablerpc.io/grpc/interop/grpc_testing
-## compatible changes
-(*ScenarioResultSummary).GetEndTime: added
-(*ScenarioResultSummary).GetStartTime: added
-(*SimpleRequest).GetOrcaOobReport: added
-(*SimpleRequest).GetOrcaPerQueryReport: added
-(*StreamingOutputCallRequest).GetOrcaOobReport: added
-ScenarioResultSummary.EndTime: added
-ScenarioResultSummary.StartTime: added
-SimpleRequest.OrcaOobReport: added
-SimpleRequest.OrcaPerQueryReport: added
-StreamingOutputCallRequest.OrcaOobReport: added
-TestOrcaReport: added
-
-# go.stablerpc.io/grpc/resolver
-## compatible changes
-(*AddressMap).Values: added
-
-# go.stablerpc.io/grpc/test/xds
-## compatible changes
-package added
-
-# go.stablerpc.io/grpc/xds
-## incompatible changes
-NewXDSResolverWithConfigForTesting: removed
-
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
-# summary
-v1.48.0 is not a valid semantic version for this release.
-There are incompatible changes.
+gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.47.0: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
+go: gorelease-load-module imports
+	go.stablerpc.io/grpc/naming: cannot find module providing package go.stablerpc.io/grpc/naming

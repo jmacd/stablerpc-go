@@ -1,26 +1,4 @@
-# go.stablerpc.io/grpc
-## compatible changes
-WaitForHandlers: added
-
-# go.stablerpc.io/grpc/credentials/tls/certprovider/pemfile
-## compatible changes
-PluginName: added
-
-# go.stablerpc.io/grpc/metadata
-## incompatible changes
-FromOutgoingContextRaw: removed
-
-# go.stablerpc.io/grpc/resolver
-## compatible changes
-AuthorityOverrider: added
-
-# go.stablerpc.io/grpc/xds/bootstrap
-## incompatible changes
-Credentials.Build: changed from func(encoding/json.RawMessage) (go.stablerpc.io/grpc/credentials.Bundle, error) to func(encoding/json.RawMessage) (go.stablerpc.io/grpc/credentials.Bundle, func(), error)
-
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
-# summary
-v1.61.0 is not a valid semantic version for this release.
-There are incompatible changes.
+gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.60.1: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
+go: downloading google.golang.org/grpc v1.57.0
+go: gorelease-load-module imports
+	go.stablerpc.io/grpc/naming: cannot find module providing package go.stablerpc.io/grpc/naming

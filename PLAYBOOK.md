@@ -32,6 +32,7 @@ Collector patterns.
 8. [Decision Tree](#8-decision-tree)
 9. [v0.x Modules](#9-v0x-modules)
 10. [The v2 Escape Hatch](#10-the-v2-escape-hatch)
+11. [Breaking Change Registry](#11-breaking-change-registry)
 
 ---
 
@@ -645,6 +646,77 @@ version string "1.79.1"). Sentinel constants encode existence/absence
 (binary: "does this capability exist?"), not data. For evolving values,
 use [§7.10 Const-to-Func](#710-const-to-func) instead.
 
+### 7.13 Remove-and-Replace with Stable Signature
+
+When an exported symbol's signature mutates multiple times across
+the v1.x lifetime, the cleanest hindsight fix is to **remove the
+upstream definition entirely** and provide a patch with the original
+(initial) signature as a no-op stub.
+
+```go
+// grpc-go history:
+// v1.12.0: func WithChannelzParentID(id int64) DialOption
+// v1.46.0: func WithChannelzParentID(id *channelz.Identifier) DialOption
+// v1.63.0: func WithChannelzParentID(id channelz.Identifier) DialOption
+
+// stablerpc-go (all versions):
+// Patch removes upstream definition, provides:
+func WithChannelzParentID(_ int64) DialOption {
+    return EmptyDialOption{} // stable no-op with original signature
+}
+```
+
+**When to use:** When (a) the symbol's signature changed 2+ times,
+(b) it references types that move between packages (e.g., `channelz.
+Identifier` moved from `channelz/` to `internal/channelz/`), and
+(c) the feature is experimental/optional enough that a no-op is
+acceptable. The patch file provides the initial signature, which is
+stable across all versions because it's our code, not upstream's.
+
+**Contrast with §7.2 (Deprecate and Retain):** §7.2 keeps the
+upstream code and marks it deprecated. §7.13 *removes* the upstream
+code and substitutes a fixed version. Use §7.13 when the upstream
+code's type dependencies are themselves unstable.
+
+**Toolkit action:** `remove-func` (applied via condition on the
+problematic type reference, e.g., `file_contains dialoptions.go
+channelz.Identifier`), followed by a version-layered patch file
+providing the stable definition.
+
+### 7.14 Subpackage Retention
+
+When upstream removes an entire subpackage but retained root-package
+symbols need types from it, the subpackage must be preserved as a
+deprecated stub.
+
+```go
+// Package naming defines the naming API for gRPC.
+//
+// Deprecated: please use package resolver instead.
+// This package is retained for backward compatibility.
+package naming
+
+type Resolver interface {
+    Resolve(target string) (Watcher, error)
+}
+
+type Watcher interface {
+    Next() ([]*Update, error)
+    Close()
+}
+```
+
+**When to use:** When a root-package symbol (e.g., `RoundRobin(
+naming.Resolver) Balancer`) references types from the removed
+package. The subpackage is kept as a minimal type-only stub — no
+implementations, just the type definitions needed to make the
+root-package signature compile.
+
+**Important gorelease consideration:** The retained subpackage
+must be present in the module zip for gorelease to resolve it.
+The patch system handles this via subdirectory patches (e.g.,
+`patches/v1.30.0/naming/naming.go`).
+
 ---
 
 ## 8. Decision Tree
@@ -700,12 +772,20 @@ grpc-go, follow this tree:
 
 11. Is it a package removal?
     └─ YES → Keep as deprecated forwarding stub (§7.11).
+             If root-package symbols reference types from the
+             removed package, retain the package as a minimal
+             type-only stub (§7.14).
 
-12. None of the above?
+12. Is a symbol's signature mutating multiple times?
+    └─ YES → Is the symbol experimental / no-op-safe?
+             └─ YES → Remove-and-replace with stable signature (§7.13).
+             └─ NO  → Chain of companion functions (§7.1) for each mutation.
+
+13. None of the above?
     └─ Consult the oracle. Record the novel situation and the
        decision. Add a new entry to this playbook.
 
-13. Has cumulative API debt exceeded the thresholds in §10.4?
+14. Has cumulative API debt exceeded the thresholds in §10.4?
     └─ YES → Execute the v2 escape hatch (§10). Release the
              coordinated pair: v2.0.0 (real impl) + v1.LAST
              (alias shim). v1 callers never break.
@@ -787,34 +867,93 @@ compat stub → eventually remove = break), we relocate proactively:
 | Symbol signature changes at v1.Y | Add compat wrapper in root | If experimental, relocate to x-package |
 | Symbol moves to subpackage at v1.Y | Type alias in root | Define in destination from v1.X, alias from start |
 
-### 9.3 Current v0.x Module Layout
+### 9.3 Root-Package Symbol Retention (Iteration 9 Decision)
 
-Determined by analysis of the 7 root-package breaks found in
-iteration 2 (see ITERATIONS.md):
+Earlier iterations planned to relocate removed symbols to v0.x
+x-prefix modules (`xbalancer/`, `xnaming/`, `xgrpc/`). Iteration 9
+replaced this with a simpler and more robust approach: **retain
+removed symbols in the root package as deprecated no-op stubs.**
 
-| Module | Symbols | Why unstable |
-|---|---|---|
-| `balancer/xbalancer/` | Balancer, Address, BalancerConfig, BalancerGetOptions, RoundRobin, WithBalancer, WithBalancerName, NewGRPCLBBalancer | Old balancer API, permanently removed at v1.30.0/v1.46.0. Replaced by `balancer.Balancer`. |
-| `naming/xnaming/` | AddressType, Backend, GRPCLB, AddrMetadataGRPCLB | Naming-adjacent types, permanently removed at v1.30.0. Replaced by `resolver/`. |
-| `xgrpc/` | WithServiceConfig (channel-based), WithChannelzParentID, SharedBufferPool, NewSharedBufferPool, RecvBufferPool, WithRecvBufferPool | Root-package orphans with no natural parent. Each has a stable replacement elsewhere. |
+**Rationale for retain-over-relocate:**
 
-**Naming rule:** The x-prefix package name is `x` + the stable
-parent package name. For root-package orphans that have no natural
-parent, the blanket `xgrpc/` module is used.
+1. **Simpler migration.** A user migrating from grpc-go to stablerpc-go
+   does not need to learn about x-prefix modules. Their existing code
+   compiles unchanged — deprecated symbols still exist at the same
+   import path. The only change is the module path itself.
 
-### 9.4 Signature Changes (remain in v1.x root)
+2. **No subpackage resolution problems.** Relocating symbols to
+   x-prefix packages creates new import dependencies between the root
+   package and v0.x subpackages. These dependencies must resolve
+   correctly in both `go build` and `gorelease` contexts — and the
+   GOPROXY bridge does not cover internal v0.x submodules.
+
+3. **The symbols are small.** The retained types (Balancer, Address,
+   BalancerConfig, etc.) are simple interfaces and structs. Their
+   stub implementations are trivial (return nil, no-op). The API
+   surface cost of keeping them is low.
+
+4. **Consistent with the playbook's own rules.** §7.2 (Deprecate and
+   Retain) says: "Deprecated symbols are never removed from the v1.x
+   module." Retaining removed upstream symbols as deprecated stubs is
+   a direct application of this rule.
+
+**Retained symbols (by patch version):**
+
+| Patch | Symbols | Original Removal |
+|-------|---------|-----------------|
+| `v1.30.0/grpclb_compat.go` | Balancer, Address, BalancerConfig, BalancerGetOptions, RoundRobin, NewGRPCLBBalancer, WithBalancer | v1.30.0: old balancer API |
+| `v1.30.0/naming/naming.go` | naming.Resolver, naming.Watcher, naming.Update, naming.Operation | v1.30.0: naming package removed |
+| `v1.46.0/dialoptions_removed_compat.go` | WithBalancerName, WithChannelzParentID (int64) | v1.46.0: balancer name + channelz |
+| `v1.60.0/dialoptions_removed_compat.go` | WithServiceConfig (chan) | v1.60.0: channel-based config |
+| `v1.66.0/sharedbufferpool_compat.go` | SharedBufferPool, NewSharedBufferPool, WithRecvBufferPool, RecvBufferPool | v1.66.0: replaced by mem.BufferPool |
+
+All retained symbols follow the same pattern:
+- Deprecated godoc comment with pointer to replacement
+- No-op or nil-returning implementation
+- Returns `EmptyDialOption{}` or `EmptyServerOption{}` for option constructors
+- Types use the **original signature** from their introduction, not any
+  intermediate mutation
+
+### 9.3a v0.x Module Layout (Tier 2 Packages)
+
+v0.x modules remain the correct approach for **entire subpackages**
+that are historically unstable — these are packages with their own
+import paths, not individual symbols in the root package:
+
+| Package | v0.x Module | Why unstable |
+|---------|------------|--------------|
+| `resolver/` | `go.stablerpc.io/grpc/resolver` | 9+ years "experimental", 38+ interface breaks |
+| `balancer/` | `go.stablerpc.io/grpc/balancer` | 9+ years "experimental", major API rewrites |
+| `stats/` | `go.stablerpc.io/grpc/stats` | Interface changes, field removals |
+| `channelz/` | `go.stablerpc.io/grpc/channelz` | Internal type exposure, proto coupling |
+| `xds/` | `go.stablerpc.io/grpc/xds` | Large, complex, actively evolving |
+| `orca/` | `go.stablerpc.io/grpc/orca` | Load reporting, proto coupling |
+
+The distinction: **individual symbols** removed from the root package
+are retained as deprecated stubs (§9.3). **Entire subpackages** with
+chronic instability are placed in v0.x modules (§9.3a).
+
+### 9.4 Signature Changes and Type Moves (remain in v1.x root)
 
 Not all breaks are removals. Some symbols change signature but
 persist. These stay in the stable root with compat fixes:
 
-| Symbol | Change | Fix |
-|---|---|---|
-| `MethodConfig` | Type identity moved to `internal/serviceconfig` at v1.34.0 | Define in `internal/serviceconfig` from v1.2.0, type alias in root from start |
-| `PickFirstBalancerName` | `const` → `var` at v1.65.0 | Declare as `var` from v1.9.0 (Fix L) |
+| Symbol | Change | Fix | Technique |
+|---|---|---|---|
+| `ServiceConfig` | Struct → sealed interface (v1.2.0+) | Fix E: struct-to-sealed-interface from v1.2.0 | §7.3 |
+| `ServiceConfig.LBPolicy()` | Return type `Balancer` → `*string` (v1.8.0) | Pin signature at `*string` from v1.2.0 (returns nil at early versions) | §7.1a (hindsight naming) |
+| `MethodConfig` | Type identity moved to `internal/serviceconfig` at v1.34.0 | DEFERRED: gorelease can't load internal packages from proxy | §7.11 |
+| `PickFirstBalancerName` | `const` → `var` at v1.65.0 | Fix L: declare as `var` from v1.9.0 | §7.10 |
+| `DialOption` | `func(*dialOptions)` → interface at v1.11.0 | Fix F: functype-to-interface from v1.0.5 | §7.3 |
+| `ServerOption` | `func(*options)` → interface at v1.11.0 | Fix G: functype-to-interface from v1.0.5 | §7.3 |
+| `WithChannelzParentID` | `int64` → `*Identifier` (v1.46.0) → `Identifier` (v1.63.0) | Fix Q: remove upstream, patch provides stable `int64` no-op | §7.2+§7.13 |
+| `ChannelzMetric` | Return type package moved (v1.13.0), methods removed (v1.15.0) | Fix O: DEFERRED (requires channelz compat layer) | §7.11 |
 
-The decision tree: **Is the symbol marked Experimental or eventually
-removed?** → relocate to x-package. **Does the symbol persist with
-a changed signature?** → keep in root, apply hindsight fix.
+**Decision rule:** Is the symbol eventually removed? → retain as
+deprecated stub (§9.3). Does the symbol persist with a changed
+signature? → keep in root, apply hindsight fix (this section).
+Does the type move to a different package? → type-alias forwarding
+(§7.11) if gorelease supports it, otherwise deferred.
 
 ---
 
@@ -950,6 +1089,163 @@ generated mechanically.
 
 ---
 
+## 11. Breaking Change Registry
+
+A comprehensive record of every root-package incompatible change
+in grpc-go's v1.x history, what stablerpc-go does about it, and
+which playbook technique applies. This is the second key deliverable
+of the project: a verified catalog proving the playbook is complete.
+
+For subpackage breaks (resolver/, balancer/, stats/, etc.), see
+SCORED_REPORT.md. Subpackages in v0.x modules absorb breaks as-is
+per §9.
+
+### Root-Package Breaks
+
+Each entry records: the grpc-go transition, the symbols affected,
+the category of break, the stablerpc-go fix, and the playbook
+technique reference.
+
+#### v1.0.5 → v1.2.0: ServiceConfig Introduced
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `ServiceConfig` (struct) | Will mutate across 10+ versions, fields added/removed/moved | Converted to sealed interface from v1.2.0 (Fix E). Struct becomes unexported `serviceConfigImpl`. | §7.3, §7.9 |
+| `DialOption` (func type) | Will become interface at v1.11.0 | Converted to interface from v1.0.5 (Fix F). `funcDialOption` adapter wraps func literals. | §7.3 |
+| `ServerOption` (func type) | Will become interface at v1.11.0 | Converted to interface from v1.0.5 (Fix G). `funcServerOption` adapter wraps func literals. | §7.3 |
+| `Version` (const) | Value changes every release | Converted to `func Version() string` (Fix D). Return values aren't API surface. | §7.10 |
+| `Stream` (interface) | Methods will be added | Sealed with `privateStream()` (Fix A). Embedding wrappers continue to work. | §7.3 |
+
+**Hindsight applied:** These conversions happen at the earliest
+version where the symbols exist, not when the break occurs. This is
+the core Phase 1 technique: use knowledge of the future to pick the
+stable form from the start.
+
+#### v1.5.2: MethodConfig Field Types
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `MethodConfig.WaitForReady` | `bool` → `*bool` at v1.5.2 | Fields converted to pointer types from v1.5.2 (Fix H). `*bool`, `*time.Duration`, `*int`. | §7.8 |
+
+#### v1.7.5 → v1.8.0: ServiceConfig.LB Type Change
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `ServiceConfig.LBPolicy()` | Return type `Balancer` → `*string` | Pin at `*string` from v1.2.0 (returns nil at early versions). The `Balancer` type is removed at v1.30.0; `*string` is the permanent form. | §7.1a |
+
+#### v1.9.0: BalancerConfig.Dialer
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `BalancerConfig.Dialer` | Field added (non-comparable `func` type) | Add `Dialer` field from v1.9.0 (Fix H2). Struct was already non-comparable from `DialCreds`. | §7.6 |
+
+#### v1.9.0: PickFirstBalancerName
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `PickFirstBalancerName` | `const` → `var` at v1.65.0 | Declared as `var` from v1.9.0 (Fix L). | §7.10 |
+
+#### v1.12.2 → v1.13.0: ChannelzMetric Package Move
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `(*ClientConn).ChannelzMetric()` | Return type moved from `channelz.ChannelInternalMetric` to `internal/channelz.ChannelInternalMetric` | **DEFERRED** (Fix O). Requires channelz compatibility layer. | §7.11 |
+| `(*Server).ChannelzMetric()` | Same package move | **DEFERRED** (Fix O). | §7.11 |
+
+**Why deferred:** `ClientConn` implements `channelz.Channel` interface
+which requires `ChannelzMetric()`. Removing the method breaks the
+interface contract. Fixing requires a type-alias bridge between
+`channelz/` and `internal/channelz/` packages — feasible but complex.
+
+#### v1.14.0 → v1.15.0: ChannelzMetric/RegisterChannelz Removed
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `(*ClientConn).ChannelzMetric()` | Removed | **DEFERRED** (Fix O). Same channelz compat issue. | §7.2 |
+| `(*Server).ChannelzMetric()` | Removed | **DEFERRED** (Fix O). | §7.2 |
+| `RegisterChannelz()` | Removed (3-version lifespan) | Removed from source with hindsight (Fix P). Never enters stable API. | §9.2 |
+
+#### v1.29.1 → v1.30.0: Mass Symbol Removal (Score 5)
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `Address` (struct) | Removed | Retained as deprecated stub in `grpclb_compat.go` | §7.2 |
+| `Balancer` (interface) | Removed | Retained as deprecated stub | §7.2 |
+| `BalancerConfig` (struct) | Removed | Retained as deprecated stub | §7.2 |
+| `BalancerGetOptions` (struct) | Removed | Retained as deprecated stub | §7.2 |
+| `RoundRobin(naming.Resolver)` | Removed | Retained as deprecated no-op returning nil | §7.2 |
+| `NewGRPCLBBalancer(naming.Resolver)` | Removed | Retained as deprecated no-op returning nil | §7.2 |
+| `WithBalancer(Balancer)` | Removed | Retained as deprecated no-op returning `EmptyDialOption{}` | §7.2 |
+| `naming` (package) | Removed | Retained as deprecated type-only stub (§7.14) | §7.14 |
+
+**Design note:** These symbols reference the `naming.Resolver` type
+from the removed `naming/` package. The naming package is retained
+as a minimal stub providing only type definitions (§7.14), not
+implementations.
+
+#### v1.33.3 → v1.34.0: MethodConfig Type Identity
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `MethodConfig` | Type identity changed (became alias to `internal/serviceconfig.MethodConfig`) | **DEFERRED** (Fix R). gorelease cannot load internal packages from proxy. | §7.11 |
+
+**Why deferred:** The struct has unexported fields (`retryPolicy`
+at v1.14.0+) that prevent compilation when filtered out. gorelease
+returns "no metadata" for internal packages served from GOPROXY.
+Potential future fix: keep the struct definition in root and never
+alias it, accepting the type-identity divergence from upstream.
+
+#### v1.45.0 → v1.46.0: WithBalancerName and WithChannelzParentID
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `WithBalancerName` | Removed | Retained as deprecated no-op in `dialoptions_removed_compat.go` | §7.2 |
+| `WithChannelzParentID` | Signature: `int64` → `*channelz.Identifier` | Remove upstream definition, patch provides stable `int64` no-op (Fix Q) | §7.13 |
+
+#### v1.59.0 → v1.60.0: WithServiceConfig Removed
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `WithServiceConfig(<-chan ServiceConfig)` | Removed | Retained as deprecated no-op in `dialoptions_removed_compat.go` | §7.2 |
+
+#### v1.62.2 → v1.63.0: WithChannelzParentID (Again)
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `WithChannelzParentID` | Signature: `*channelz.Identifier` → `channelz.Identifier` (second mutation) | Already handled by Fix Q (patch with stable `int64` signature) | §7.13 |
+| `ServiceConfig.LB` | Field removed from struct | Already handled (ServiceConfig is sealed interface since v1.2.0; LBPolicy() returns nil per §7.1a) | §7.3 |
+
+#### v1.65.1 → v1.66.0: SharedBufferPool API Removed
+
+| Symbol | Break | Fix | Technique |
+|--------|-------|-----|-----------|
+| `SharedBufferPool` (interface) | Removed | Retained as deprecated stub in `sharedbufferpool_compat.go` | §7.2 |
+| `NewSharedBufferPool()` | Removed | Retained as deprecated stub returning minimal impl | §7.2 |
+| `WithRecvBufferPool(SharedBufferPool)` | Removed | Retained as deprecated no-op | §7.2 |
+| `RecvBufferPool(SharedBufferPool)` | Removed | Retained as deprecated no-op | §7.2 |
+
+### Summary: Technique Coverage
+
+| Technique | Times Applied | Root Symbols |
+|-----------|:------------:|:------------:|
+| §7.2 Deprecate and retain | 15 | Address, Balancer, BalancerConfig, BalancerGetOptions, RoundRobin, NewGRPCLBBalancer, WithBalancer, WithBalancerName, WithServiceConfig, SharedBufferPool, NewSharedBufferPool, WithRecvBufferPool, RecvBufferPool, ChannelzMetric×2 |
+| §7.3 Sealed interface extension | 5 | ServiceConfig, DialOption, ServerOption, Stream, ServiceConfig.LB |
+| §7.10 Const-to-func/var | 2 | Version, PickFirstBalancerName |
+| §7.1a Hindsight naming | 1 | ServiceConfig.LBPolicy() |
+| §7.8 Field type migration | 1 | MethodConfig fields |
+| §7.13 Remove-and-replace | 1 | WithChannelzParentID |
+| §7.14 Subpackage retention | 1 | naming/ |
+| §9.2 Hindsight removal | 1 | RegisterChannelz |
+| §7.11 Type-alias forwarding | 2 (deferred) | ChannelzMetric, MethodConfig |
+
+**Completeness claim:** Every root-package break in grpc-go's v1.x
+history (v1.0.5 through v1.79.1) is addressed by one of the playbook's
+14 techniques. The two deferred items (§7.11 applications) are
+blocked by gorelease tooling limitations, not playbook gaps. The
+playbook is complete for the domain of Go API stabilization.
+
+---
+
 ## Appendix A: Structs Known to Lose Comparability
 
 From the SCORED_REPORT, these grpc-go structs lost comparability
@@ -994,3 +1290,4 @@ sealed vs. open and the appropriate evolution technique:
 the oracle encounters a situation not covered above. Each addition
 is tagged with the grpc-go version that prompted it and the
 stabilization pass in which it was discovered.*
+

@@ -1,24 +1,3 @@
-# go.stablerpc.io/grpc/authz
-## compatible changes
-package added
-
-# go.stablerpc.io/grpc/metadata
-## compatible changes
-MD.Delete: added
-
-# go.stablerpc.io/grpc/resolver/manual
-## compatible changes
-(*Resolver).ReportError: added
-Resolver.BuildCallback: added
-Resolver.CloseCallback: added
-
-# go.stablerpc.io/grpc/stats
-## compatible changes
-Begin.IsClientStream: added
-Begin.IsServerStream: added
-
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
-# summary
-v1.40.0 is a valid semantic version for this release.
+gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.39.1: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
+go: gorelease-load-module imports
+	go.stablerpc.io/grpc/naming: cannot find module providing package go.stablerpc.io/grpc/naming

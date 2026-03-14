@@ -1,5 +1,3 @@
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
-# summary
-v1.61.2 is a valid semantic version for this release.
+gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.61.1: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
+go: gorelease-load-module imports
+	go.stablerpc.io/grpc/naming: cannot find module providing package go.stablerpc.io/grpc/naming

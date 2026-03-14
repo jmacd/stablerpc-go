@@ -210,7 +210,7 @@ steps:
         replace: ".(*serviceConfigImpl)"
         files: [service_config.go, rpc_util.go]
       - pattern: '((?:cc\.)?sc)\.LB\b'
-        replace: "${1}.LBPolicy()"
+        replace: "${1}.(*serviceConfigImpl).lbPolicy"
         files: [clientconn.go]
         regex: true
       - pattern: '((?:cc\.)?sc)\.Methods\['
@@ -299,8 +299,59 @@ steps:
       symbol: pickFirstName
     skip_if_missing: true
 
+  # ── Fix O: ChannelzMetric type stabilization ─────────────────────
+  # DEFERRED: ChannelzMetric methods on ClientConn/Server have return
+  # types that change package path (channelz → internal/channelz at
+  # v1.13.0) and are then removed at v1.15.0. Fixing requires a
+  # channelz compatibility layer with type aliases from public to
+  # internal package. Accepted as 3 root incompatible changes for now:
+  #   v1.12.2→v1.13.0: return type package change (1 incompat)
+  #   v1.14.0→v1.15.0: methods + RegisterChannelz removed (3 incompat)
+  # Cannot simply remove methods: ClientConn implements channelz.Channel
+  # interface which requires ChannelzMetric() at v1.12.0-v1.12.2.
+
+  # ── Fix P: Remove RegisterChannelz (EXPERIMENTAL) ───────────────
+  # Top-level function introduced at v1.12.0, removed at v1.15.0.
+  # With hindsight, should never have been public.
+  - action: remove-func
+    description: >
+      Remove RegisterChannelz — experimental function with 3-version
+      lifetime. Present v1.12.0-v1.14.0.
+    condition: "file_contains clientconn.go RegisterChannelz"
+    target:
+      file: clientconn.go
+      symbol: RegisterChannelz
+    skip_if_missing: true
+
+  # ── Fix Q: Stabilize WithChannelzParentID signature ─────────────
+  # Signature changed at v1.46.0 (int64 → *Identifier) and v1.63.0
+  # (*Identifier → Identifier). We remove the upstream definition and
+  # let the patch file provide a stable int64 no-op wrapper.
+  - action: remove-func
+    description: >
+      Remove WithChannelzParentID from source so the patch file can
+      provide the stable int64 signature.
+    condition: "file_contains dialoptions.go channelz.Identifier"
+    target:
+      files: [dialoptions.go]
+      symbol: WithChannelzParentID
+    skip_if_missing: true
+
+  # ── Fix R: MethodConfig type identity ─────────────────────────────
+  # DEFERRED: At v1.34.0, MethodConfig becomes a type alias to
+  # internal/serviceconfig.MethodConfig, changing its type identity.
+  # The struct-to-alias approach (relocating from v1.2.0) fails because:
+  #   1. gorelease can't load internal packages from proxy ("no metadata")
+  #   2. Unexported fields (retryPolicy at v1.14.0+) break compilation
+  #      when filtered out of the relocated struct
+  # Accepted as 1 root incompatible change at v1.33.3→v1.34.0 for now.
+  # Future fix: channelz-style compat layer or gorelease workaround.
+
 previous_iteration_notes: |
-  Iteration 2 showed 7 root-package incompatible transitions. Fixes A-L
-  (above) address the "signature change" breaks. The "removal" breaks
-  (Balancer, Address, etc.) are handled by v0.x module relocation, not
-  yet implemented.
+  Iteration 9 addresses root-package incompatible changes:
+  - Fix O: ChannelzMetric — DEFERRED (requires channelz compat layer)
+  - Fix P: Remove RegisterChannelz (standalone function, safe)
+  - Fix Q: Stabilize WithChannelzParentID int64 signature
+  - Fix R: MethodConfig type identity — DEFERRED (proxy + unexported field issues)
+  - Patches: Retain removed symbols (balancer, WithBalancerName,
+    WithServiceConfig, SharedBufferPool, naming package)

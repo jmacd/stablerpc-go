@@ -307,10 +307,11 @@ echo "[4/6] Building..."
 # Run go mod tidy to ensure go.sum is complete. gorelease checks go.sum
 # for completeness and fails with "one or more sums are missing" otherwise.
 go mod tidy 2>&1 | tail -3
-# Remove go.sum entries for google.golang.org/grpc when the bridge replace
-# is active. Prevents checksum mismatch between local bridge and proxy
-# bridge across transitions (directory replace produces different checksums).
+# When the bridge replace is active, go mod tidy may add a v0.0.0 require
+# for google.golang.org/grpc (the replace target). This breaks gorelease
+# because the proxy doesn't have v0.0.0. Remove it from both go.mod and go.sum.
 if grep -q 'replace google.golang.org/grpc =>' go.mod 2>/dev/null; then
+  sed -i '/^[[:space:]]*google\.golang\.org\/grpc v0\.0\.0/d' go.mod 2>/dev/null || true
   sed -i '/^google\.golang\.org\/grpc /d' go.sum 2>/dev/null || true
 fi
 export GOFLAGS=-mod=mod

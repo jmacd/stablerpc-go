@@ -76,6 +76,14 @@ func (r *Runner) runStep(step *Step) error {
 		return r.doRenamePackageQualifier(step)
 	case "private-field-assertions":
 		return r.doPrivateFieldAssertions(step)
+	case "remove-func":
+		return r.doRemoveFunc(step)
+	case "remove-method":
+		return r.doRemoveMethod(step)
+	case "remove-type":
+		return r.doRemoveType(step)
+	case "struct-to-alias":
+		return r.doStructToAlias(step)
 	default:
 		return fmt.Errorf("unknown action: %s", step.Action)
 	}
@@ -651,6 +659,164 @@ func (r *Runner) doRenamePackageQualifier(step *Step) error {
 	}
 	r.log("  renamed %d package qualifiers %s→%s (import %s)", n, oldPkg, newPkg, importPath)
 	return nil
+}
+
+func (r *Runner) doRemoveFunc(step *Step) error {
+	files := r.resolveFiles(step)
+	symbol := step.Target.Symbol
+	if symbol == "" {
+		return fmt.Errorf("remove-func requires target.symbol")
+	}
+	for _, fname := range files {
+		path := filepath.Join(r.Dir, fname)
+		gf, err := toolkit.ParseFile(path)
+		if err != nil {
+			if step.SkipIfMissing {
+				continue
+			}
+			return err
+		}
+		if toolkit.FindFuncDecl(gf, symbol) == nil {
+			continue
+		}
+		if err := toolkit.RemoveFunc(gf, symbol); err != nil {
+			return err
+		}
+		if err := gf.WriteFile(); err != nil {
+			return err
+		}
+		r.log("  removed func %s from %s", symbol, fname)
+		return nil
+	}
+	if step.SkipIfMissing {
+		r.log("  func %q not found, skipping", symbol)
+		return nil
+	}
+	return fmt.Errorf("func %q not found in any of %v", symbol, files)
+}
+
+func (r *Runner) doRemoveMethod(step *Step) error {
+	files := r.resolveFiles(step)
+	symbol := step.Target.Symbol
+	receiverType := step.Target.Struct
+	if symbol == "" || receiverType == "" {
+		return fmt.Errorf("remove-method requires target.symbol and target.struct")
+	}
+	for _, fname := range files {
+		path := filepath.Join(r.Dir, fname)
+		gf, err := toolkit.ParseFile(path)
+		if err != nil {
+			if step.SkipIfMissing {
+				continue
+			}
+			return err
+		}
+		if toolkit.FindMethodDecl(gf, receiverType, symbol) == nil {
+			continue
+		}
+		if err := toolkit.RemoveMethod(gf, receiverType, symbol); err != nil {
+			return err
+		}
+		if err := gf.WriteFile(); err != nil {
+			return err
+		}
+		r.log("  removed method %s.%s from %s", receiverType, symbol, fname)
+		return nil
+	}
+	if step.SkipIfMissing {
+		r.log("  method %s.%s not found, skipping", receiverType, symbol)
+		return nil
+	}
+	return fmt.Errorf("method %s.%s not found in any of %v", receiverType, symbol, files)
+}
+
+func (r *Runner) doRemoveType(step *Step) error {
+	files := r.resolveFiles(step)
+	symbol := step.Target.Symbol
+	if symbol == "" {
+		symbol = step.Target.Type
+	}
+	if symbol == "" {
+		return fmt.Errorf("remove-type requires target.symbol or target.type")
+	}
+	for _, fname := range files {
+		path := filepath.Join(r.Dir, fname)
+		gf, err := toolkit.ParseFile(path)
+		if err != nil {
+			if step.SkipIfMissing {
+				continue
+			}
+			return err
+		}
+		if toolkit.FindTypeDecl(gf, symbol) == nil {
+			continue
+		}
+		if err := toolkit.RemoveTypeDecl(gf, symbol); err != nil {
+			return err
+		}
+		if err := gf.WriteFile(); err != nil {
+			return err
+		}
+		r.log("  removed type %s from %s", symbol, fname)
+		return nil
+	}
+	if step.SkipIfMissing {
+		r.log("  type %q not found, skipping", symbol)
+		return nil
+	}
+	return fmt.Errorf("type %q not found in any of %v", symbol, files)
+}
+
+func (r *Runner) doStructToAlias(step *Step) error {
+	files := r.resolveFiles(step)
+	structName := step.Target.Struct
+	if structName == "" {
+		structName = step.Target.Type
+	}
+	if structName == "" {
+		return fmt.Errorf("struct-to-alias requires target.struct or target.type")
+	}
+	targetDir := filepath.Join(r.Dir, step.TargetDir)
+	if step.TargetFile == "" || step.TargetPkg == "" || step.ImportPath == "" || step.ImportAlias == "" {
+		return fmt.Errorf("struct-to-alias requires target_dir, target_file, target_pkg, import_path, import_alias")
+	}
+
+	for _, fname := range files {
+		path := filepath.Join(r.Dir, fname)
+		gf, err := toolkit.ParseFile(path)
+		if err != nil {
+			if step.SkipIfMissing {
+				continue
+			}
+			return err
+		}
+		ts := toolkit.FindTypeDecl(gf, structName)
+		if ts == nil {
+			continue
+		}
+		// Skip if already a type alias.
+		if ts.Assign.IsValid() {
+			r.log("  %s is already a type alias in %s, skipping", structName, fname)
+			return nil
+		}
+		if err := toolkit.StructToAlias(
+			gf, structName,
+			targetDir, step.TargetFile,
+			step.TargetPkg, step.ImportPath, step.ImportAlias,
+		); err != nil {
+			return err
+		}
+		if err := gf.WriteFile(); err != nil {
+			return err
+		}
+		r.log("  relocated %s to %s/%s, aliased in %s", structName, step.TargetDir, step.TargetFile, fname)
+		return nil
+	}
+	if step.SkipIfMissing {
+		r.log("  struct %q not found, skipping", structName)
+		return nil
+	}
+	return fmt.Errorf("struct %q not found in any of %v", structName, files)
 }
 
 // resolveFiles returns the list of target files from a step.

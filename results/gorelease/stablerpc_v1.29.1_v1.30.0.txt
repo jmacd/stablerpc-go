@@ -1,16 +1,9 @@
 # go.stablerpc.io/grpc
 ## incompatible changes
 AddrMetadataGRPCLB: removed
-Address: removed
 AddressType: removed
 Backend: removed
-Balancer: removed
-BalancerConfig: removed
-BalancerGetOptions: removed
 GRPCLB: removed
-NewGRPCLBBalancer: removed
-RoundRobin: removed
-WithBalancer: removed
 ## compatible changes
 NumStreamWorkers: added
 WithReturnConnectionError: added
@@ -259,7 +252,12 @@ Server.UnimplementedHealthServer: added
 
 # go.stablerpc.io/grpc/naming
 ## incompatible changes
-package removed
+AddrMetadataGRPCLB: removed
+AddressType: removed
+Backend: removed
+GRPCLB: removed
+NewDNSResolver: removed
+NewDNSResolverWithFreq: removed
 
 # go.stablerpc.io/grpc/xds
 ## compatible changes

@@ -2,7 +2,6 @@
 ## incompatible changes
 (*ClientConn).ChannelzMetric: removed
 (*Server).ChannelzMetric: removed
-RegisterChannelz: removed
 ## compatible changes
 (*ClientConn).ResetConnectBackoff: added
 

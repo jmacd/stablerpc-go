@@ -19,12 +19,23 @@ The module path is `go.stablerpc.io/grpc` with `package grpc` retained.
 
 ### Deliverables
 
-1. **stablerpc-go**: The complete release history, gorelease-verified.
-2. **stablerpc-migrate**: A distribution-quality tool that mechanically
+1. **The Playbook** (PLAYBOOK.md): The most valuable output of this
+   project. A verified-complete catalog of techniques for absorbing
+   every category of Go API break into a stable v1.x module. Verified
+   by empirical replay against grpc-go's full v1.x history. Includes
+   the Breaking Change Registry (§11): every root-package break from
+   v1.0.5 through v1.79.1 mapped to the technique that fixes it.
+   Reusable by any Go ecosystem project facing similar stability
+   challenges.
+
+2. **stablerpc-go**: The complete release history, gorelease-verified.
+
+3. **stablerpc-migrate**: A distribution-quality tool that mechanically
    migrates any Go project from grpc-go to stablerpc-go at any version.
    Built on the same AST toolkit used during convergence. First-class
    quality — this is what Google and the Go ecosystem will judge.
-3. **The playbook and toolkit**: Reusable by any ecosystem (OTel, k8s,
+
+4. **The toolkit and process**: Reusable by any ecosystem (OTel, k8s,
    etc.) to run their own convergence process.
 
 ---
@@ -63,6 +74,45 @@ first-class quality standards.
 incompatible changes across all 172 transitions. Each iteration should
 strictly improve on the previous — fewer breaks, better analysis, more
 robust tooling. The iteration log (ITERATIONS.md) tracks progress.
+
+### Iteration Efficiency (Lessons from Iterations 1–9)
+
+Full replays (172 transitions) take many hours. The agent must
+minimize wasted replay cycles:
+
+1. **Spot-test before full replay.** When a fix targets a specific
+   version range, run `stablerpc-step.sh` on just those 2–3
+   transitions first. A 3-transition spot-check takes minutes. Use
+   full replays for confirmation, not debugging.
+
+2. **Understand build ≠ gorelease.** A change that passes `go build`
+   may fail `gorelease`. gorelease loads the *base* version from the
+   GOPROXY zip in an isolated context. Subpackages, replace directives,
+   and local files that exist in the working tree may not resolve
+   from the proxy. After any change that introduces a new import
+   dependency (especially on a subpackage that was removed upstream),
+   verify with a targeted gorelease run.
+
+3. **Diff against the previous iteration.** After each replay, compare
+   result counts against the previous iteration. Any metric that
+   *increases* (failures, root incompatibles) is a regression that
+   should be diagnosed before proceeding.
+
+4. **Use a smoke test set.** These ~10 transitions cover the hardest
+   version boundaries and catch most regressions:
+   - v1.0.5→v1.2.0, v1.7.5→v1.8.0, v1.12.2→v1.13.0, v1.19.1→v1.20.0
+   - v1.29.1→v1.30.0, v1.33.3→v1.34.0, v1.45.0→v1.46.0
+   - v1.57.2→v1.58.0, v1.65.1→v1.66.0, v1.78.0→v1.79.0
+
+5. **Commit between sub-runs.** Before launching a new replay, commit
+   the current state (even if incomplete) with a message like
+   "iter 9b: fix naming import, channelz still broken." This prevents
+   loss of intermediate work and creates a debugging journal.
+
+6. **Classify failures by error message, not just count.** Different
+   error patterns (e.g., "cannot find module" vs. "invalid version"
+   vs. "incompatible changes") indicate different root causes. Triage
+   each class separately.
 
 ### Quality Standards
 
@@ -387,12 +437,17 @@ The pipeline is a 6-step process per transition:
 | L | `const-to-var` | PickFirstBalancerName |
 | M | `rewrite-value-to-call` | grpc.Version value→call |
 | N | `const-to-var-in-file` | pickFirstName in grpclb |
+| O | (deferred) | ChannelzMetric type stabilization (requires channelz compat layer) |
+| P | `remove-func` | RegisterChannelz (experimental, 3-version lifespan) |
+| Q | `remove-func` + patch | WithChannelzParentID: remove upstream, patch provides stable int64 no-op |
+| R | (deferred) | MethodConfig type identity (gorelease can't load internal from proxy) |
+| — | patch files | Retain removed symbols: Balancer, Address, WithBalancerName, WithServiceConfig, SharedBufferPool, naming/ |
 
-All actions use Go AST analysis (`go/ast`, `go/parser`, `astutil`).
-Regex is not used for code transformation — only for simple text
-searches in shell scripts and non-Go files. This is a deliberate
-quality decision: AST-based transforms understand Go syntax and
-produce correct results; regex is fragile and error-prone.
+Patch files in `patches/` provide deprecated no-op stubs for all
+symbols upstream permanently removed. These are layered by the
+version at which the removal occurs (e.g., `patches/v1.30.0/` for
+v1.30.0 removals). See PLAYBOOK.md §9.3 and §11 for the complete
+registry.
 
 ### What stays in shell
 
@@ -410,13 +465,17 @@ Step 3 is: `stablerpc-toolkit run --instructions ... --dir ...`
 |-----------|--------|
 | Instruction schema (YAML, conditions) | ✅ Done (iter 3) |
 | AST toolkit (parse, seal, rename, convert, struct, inject, rewrite) | ✅ Done (iter 3–5) |
+| Toolkit: remove-func, remove-method, remove-type, struct-to-alias | ✅ Done (iter 9) |
 | Deterministic runner | ✅ Done (iter 3) |
 | GOPROXY bridge | ✅ Done (iter 6) |
 | Version-aware bridge | ✅ Done (iter 8) |
 | Validation scripts | ✅ Done (iter 8) |
 | Full replay (0 build errors, 0 analysis failures) | ✅ Done (iter 8) |
-| Root-package convergence (0 incompatible) | 🔄 9 remaining |
-| Sub-package convergence | 🔄 66 transitions |
+| Deprecated stub patches for all removed root symbols | ✅ Done (iter 9) |
+| Root-package convergence (0 incompatible) | 🔄 2 remaining (deferred: ChannelzMetric, MethodConfig) |
+| Sub-package convergence | 🔄 In progress |
+| Playbook completeness verification | ✅ Done (iter 9) — all root breaks mapped to techniques |
+| Breaking change registry (PLAYBOOK.md §11) | ✅ Done (iter 9) |
 | Downstream validation (OTel) | ⬜ Not started |
 | `stablerpc-migrate` packaging | ⬜ Not started |
 

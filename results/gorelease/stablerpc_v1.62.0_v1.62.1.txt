@@ -1,11 +1,4 @@
-# go.stablerpc.io/grpc/resolver
-## compatible changes
-BuildOptions.Authority: added
-
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
-# summary
-v1.62.1 is not a valid semantic version for this release.
-There are compatible changes, but the minor version is not incremented
-over the base version (v1.62.0).
+gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.62.0: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
+go: downloading cloud.google.com/go v0.112.0
+go: gorelease-load-module imports
+	go.stablerpc.io/grpc/naming: cannot find module providing package go.stablerpc.io/grpc/naming
