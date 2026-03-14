@@ -4,34 +4,89 @@
 
 ---
 
-## Problem
+## Vision
 
-`stablerpc-step.sh` was 862 lines of bash/sed/Python regex encoding what are
-fundamentally **AST-level Go transformations**: renaming structs, converting
-types to interfaces, changing field types, sealing interfaces, wrapping
-function literals, relocating symbols between packages. This was replaced
-in iteration 3 with a proper Go AST toolkit (`cmd/stablerpc-toolkit/`) and
-a YAML instruction file, reducing the script to 206 lines.
+stablerpc-go is a stability-guaranteed fork of grpc-go. Every grpc-go
+release from v1.0.5 through v1.79.1 (172 transitions, 173 tags) is
+replayed through an automated pipeline that applies stability fixes,
+builds, and verifies with `gorelease` that no public API incompatibilities
+exist. The process is iterative: each pass reveals issues, those issues
+are fixed with new patches or toolkit improvements, and the replay is
+re-run until convergence — a **fixed point** where the full history
+replays cleanly.
 
-But encoding all this as a rigid Go tool with 12 transform types and a
-hard-coded version matrix has its own problem: the transformations are
-**context-dependent, version-variant, and still evolving**. A tool that
-encodes Fix A–L as Go code just moves the complexity — it doesn't reduce it.
+The module path is `go.stablerpc.io/grpc` with `package grpc` retained.
 
-## Key Insight
+### Deliverables
 
-The real workflow is:
+1. **stablerpc-go**: The complete release history, gorelease-verified.
+2. **stablerpc-migrate**: A distribution-quality tool that mechanically
+   migrates any Go project from grpc-go to stablerpc-go at any version.
+   Built on the same AST toolkit used during convergence. First-class
+   quality — this is what Google and the Go ecosystem will judge.
+3. **The playbook and toolkit**: Reusable by any ecosystem (OTel, k8s,
+   etc.) to run their own convergence process.
 
-1. A **human** (with hindsight) knows what needs to happen at each version
-2. A **machine** (Go AST tools) can reliably execute syntactic rewrites
-3. **Previous iteration results** (gorelease output, build errors) tell you
-   whether it worked
-4. The same transformations must also be applied to **downstream consumers**
-   (OTel Go repos) to validate the stablerpc-go API surface
+---
 
-This is an **agent loop**, not a compiler pass.
+## The Iterative Convergence Process
 
-## Proposed Architecture: Instruction Files + AST Toolkit + Agent Loop
+The core workflow is an agent-driven loop:
+
+```
+  ┌──────────────────────────────────────────────┐
+  │  1. Clean slate: bash cmd/clean-replay.sh    │
+  │  2. Replay: bash cmd/replay-all.sh           │
+  │  3. Check: bash cmd/check-results.sh         │
+  │  4. Detail: bash cmd/detail-results.sh       │
+  │  5. Analyze breaks, design fixes             │
+  │  6. Implement (patches, YAML, toolkit)       │
+  │  7. Go to 1                                  │
+  └──────────────────────────────────────────────┘
+```
+
+**The agent's role**: Drive this process toward continuous improvement.
+The agent:
+- Runs replays and interprets results
+- Categorizes breaks (removal, type change, package move)
+- Designs fixes using PLAYBOOK.md techniques
+- Implements fixes as patches, YAML instructions, or toolkit code
+- Validates that fixes work without introducing regressions
+- Updates documentation (ITERATIONS.md, AGENT_DESIGN.md)
+- Commits each iteration as a checkpoint
+
+**The human's role**: Supervise and direct. Review design decisions,
+resolve ambiguities, set priorities, and ensure the work meets
+first-class quality standards.
+
+**Convergence**: The process terminates when a full replay produces zero
+incompatible changes across all 172 transitions. Each iteration should
+strictly improve on the previous — fewer breaks, better analysis, more
+robust tooling. The iteration log (ITERATIONS.md) tracks progress.
+
+### Quality Standards
+
+- **Language-aware analysis over syntactic matching**: Prefer Go AST
+  tools (`go/ast`, `go/parser`, `go/types`, `astutil`) over regex, sed,
+  or grep for any code transformation or analysis. Regex is fragile;
+  AST tools understand Go syntax and produce correct results. The only
+  acceptable use of regex is for simple text searches in non-Go files
+  or shell scripts.
+
+- **Reproducibility**: Running the replay from a clean state should
+  produce the same results every time. Non-determinism is a bug.
+
+- **Validation**: Every replay must be checked with `check-results.sh`
+  and `detail-results.sh`. Silent failures (analysis gaps, build errors
+  swallowed by `|| true`) are unacceptable.
+
+- **Distribution quality**: The toolkit code, scripts, and documentation
+  must be clean enough to distribute publicly. This is not internal
+  scaffolding — it becomes `stablerpc-migrate`.
+
+---
+
+## Architecture: Instruction Files + AST Toolkit + Agent Loop
 
 ### Three Layers
 
@@ -182,10 +237,10 @@ grpc_version_equivalent: v1.30.0
 steps:
   - action: rewrite-imports
     description: >
-      Replace google.golang.org/grpc with stablerpc.io/grpc
+      Replace google.golang.org/grpc with go.stablerpc.io/grpc
       in all .go files.
     from: google.golang.org/grpc
-    to: stablerpc.io/grpc
+    to: go.stablerpc.io/grpc
 
   - action: adapt-removed-symbol
     description: >
@@ -194,7 +249,7 @@ steps:
       qualifier.
     symbol: WithBalancer
     old_package: grpc
-    new_package: stablerpc.io/grpc/balancer/xbalancer
+    new_package: go.stablerpc.io/grpc/balancer/xbalancer
     files_affected:
       - xds/internal/test/e2e/*.go
 
@@ -298,63 +353,72 @@ actual build/gorelease results, human reviews and commits.
 
 ---
 
-## How This Replaces the Current System
+## Current System Architecture
 
-### Before (stablerpc-step.sh)
-
-```
-grpc-go tag → sed/Python regex soup → hope it compiles → gorelease
-```
-
-### After
+### Pipeline (`stablerpc-step.sh`)
 
 ```
-grpc-go tag → instruction file → toolkit primitives → verify → gorelease
+grpc-go tag → patches + AST toolkit → build + verify → gorelease
      ↑                                                    │
-     └──── agent reads gorelease output, updates file ────┘
+     └──── agent reads gorelease output, designs fixes ───┘
 ```
 
-### Mapping current Fixes to instruction actions
+The pipeline is a 6-step process per transition:
 
-| Fix | Current (shell) | New (instruction action) |
-|-----|----------------|--------------------------|
-| A | 25 lines sed/Python | `seal-interface` |
-| B | 20 lines Python | `add-method` |
-| C | 5 lines sed | `retain-const` |
-| D | 15 lines sed | `const-to-func` |
-| E | **200+ lines Python** | `struct-to-sealed-interface` |
-| F | **100+ lines Python** | `functype-to-interface` |
-| G | 60 lines Python | `functype-to-interface` (reuse) |
-| H | 30 lines sed/Python | `change-field-type` |
-| H2 | 8 lines sed | `add-field` |
-| I | 70 lines sed/Python | `unexport-symbol` |
-| K | 2 lines (patch copy) | `inject-file` |
-| L | 20 lines Python | `const-to-var` |
+1. **Proxy**: Add previous version to file GOPROXY
+2. **Extract**: `git archive` grpc-go at target tag, apply patches, create bridge
+3. **Fixes**: Run AST toolkit via YAML instructions (`stability-fixes.yaml`)
+4. **Build**: `go mod tidy` + `go build` (with `-mod=mod`)
+5. **Commit**: Git commit the transformed source
+6. **Verify**: Run gorelease, save results
+
+### Stability Fixes (instruction actions)
+
+| Fix | Action | Description |
+|-----|--------|-------------|
+| A | `seal-interface` | Seal Stream with unexported method |
+| C | `retain-const` | Keep SupportPackageIsVersion3 |
+| D | `const-to-func` | Version const → func |
+| E | `struct-to-sealed-interface` | ServiceConfig struct → interface |
+| F | `functype-to-interface` | DialOption func → interface |
+| G | `functype-to-interface` | ServerOption func → interface |
+| H | `text-fixups` | MethodConfig pointer fields |
+| H2 | `add-field` | BalancerConfig.Dialer |
+| L | `const-to-var` | PickFirstBalancerName |
+| M | `rewrite-value-to-call` | grpc.Version value→call |
+| N | `const-to-var-in-file` | pickFirstName in grpclb |
+
+All actions use Go AST analysis (`go/ast`, `go/parser`, `astutil`).
+Regex is not used for code transformation — only for simple text
+searches in shell scripts and non-Go files. This is a deliberate
+quality decision: AST-based transforms understand Go syntax and
+produce correct results; regex is fragile and error-prone.
 
 ### What stays in shell
 
-- Proxy setup (step 1) — pure shell, fine as-is
-- Git archive extraction (step 2) — fine
-- Git commit/tag (step 5) — fine
-- Gorelease invocation (step 6) — fine
+- GOPROXY bridge creation and proxy management (step 1, 2)
+- Git operations (step 5)
+- gorelease invocation and result validation (step 6)
 
-Step 3 becomes: `stablerpc-run --instructions ... --dir ...`
+Step 3 is: `stablerpc-toolkit run --instructions ... --dir ...`
 
 ---
 
-## Implementation Roadmap
+## Implementation Status
 
-1. **Design the instruction schema** — YAML structure, action types,
-   condition syntax
-2. **Build AST toolkit** — parse.go, query.go, then one file per
-   rewrite primitive
-3. **Build deterministic runner** — YAML parser → toolkit caller
-4. **Write instruction files** — Start with v1.0.5→v1.2.0 through
-   v1.14.0→v1.15.0 (the range where most fixes activate)
-5. **Integration test** — run replay with new system, compare gorelease
-   output to known-good results
-6. **Write downstream instruction templates** — for OTel repos
-7. **Agent integration** — the AI-assisted mode for new version onboarding
+| Milestone | Status |
+|-----------|--------|
+| Instruction schema (YAML, conditions) | ✅ Done (iter 3) |
+| AST toolkit (parse, seal, rename, convert, struct, inject, rewrite) | ✅ Done (iter 3–5) |
+| Deterministic runner | ✅ Done (iter 3) |
+| GOPROXY bridge | ✅ Done (iter 6) |
+| Version-aware bridge | ✅ Done (iter 8) |
+| Validation scripts | ✅ Done (iter 8) |
+| Full replay (0 build errors, 0 analysis failures) | ✅ Done (iter 8) |
+| Root-package convergence (0 incompatible) | 🔄 9 remaining |
+| Sub-package convergence | 🔄 66 transitions |
+| Downstream validation (OTel) | ⬜ Not started |
+| `stablerpc-migrate` packaging | ⬜ Not started |
 
 ---
 
@@ -443,14 +507,14 @@ When stablerpc-go is announced, the migration story for any Go project
 is:
 
 ```
-go install stablerpc.io/cmd/stablerpc-migrate@latest
+go install go.stablerpc.io/cmd/stablerpc-migrate@latest
 stablerpc-migrate ./...
 ```
 
 This tool inspects the project's source, identifies grpc-go API usage,
 and rewrites it to use the stablerpc-go equivalents:
 
-- Rewrite import paths (`google.golang.org/grpc` → `stablerpc.io/grpc`)
+- Rewrite import paths (`google.golang.org/grpc` → `go.stablerpc.io/grpc`)
 - Relocate symbols that moved to v0.x modules (add appropriate imports)
 - Replace struct literal construction with constructor calls where
   types became interfaces
@@ -570,12 +634,12 @@ External proto-generated stubs — from `github.com/envoyproxy/go-control-plane`
 `github.com/cncf/xds/go`, and any other module that re-exports gRPC service
 stubs — are compiled against `google.golang.org/grpc`. Their function
 signatures use `grpc.CallOption`, `grpc.ClientConnInterface`,
-`grpc.ServiceRegistrar`, etc. Our module is `github.com/jmacd/stablerpc-go`
-with types named `stablerpc.CallOption`, `stablerpc.ClientConnInterface`, etc.
-Go's nominal type system treats these as incompatible: you cannot pass a
-`stablerpc.CallOption` where `grpc.CallOption` is expected, even if the types
-are structurally identical. This causes 96 of 172 transitions to fail with
-subpackage build errors.
+`grpc.ServiceRegistrar`, etc. Our module is `go.stablerpc.io/grpc`
+with types named `grpc.CallOption`, `grpc.ClientConnInterface`, etc.
+Despite sharing the package name `grpc`, Go's nominal type system treats
+types from different module paths as incompatible: you cannot pass a
+`go.stablerpc.io/grpc.CallOption` where `google.golang.org/grpc.CallOption`
+is expected, even if the types are structurally identical.
 
 ### Why `replace` Doesn't Work
 
@@ -615,78 +679,97 @@ its Go source contains only type aliases and forwarding functions:
 ```go
 package grpc
 
-import stablerpc "github.com/jmacd/stablerpc-go"
+import original "go.stablerpc.io/grpc"
 
-type CallOption = stablerpc.CallOption           // alias: same type
-type ClientConnInterface = stablerpc.ClientConnInterface
-type ServiceRegistrar = stablerpc.ServiceRegistrar
-type Server = stablerpc.Server
+type CallOption = original.CallOption           // alias: same type
+type ClientConnInterface = original.ClientConnInterface
+type ServiceRegistrar = original.ServiceRegistrar
+type Server = original.Server
 // ... plus ClientStream, ServerStream, UnaryServerInterceptor, etc.
 ```
 
 Go type aliases (`type X = Y`) make the two names refer to the **same
 underlying type**. When an envoy proto stub declares a function parameter
-of type `grpc.CallOption`, the compiler resolves it to `stablerpc.CallOption`
-— they are identical. `*stablerpc.Server` satisfies `grpc.ServiceRegistrar`.
+of type `grpc.CallOption`, the compiler resolves it to
+`go.stablerpc.io/grpc.CallOption` — they are identical.
+
+#### Version-Aware Bridge
+
+The bridge is version-aware. Not all boundary types exist at every
+grpc-go version:
+
+- **Core types** (CallOption, Server, StreamDesc, etc.): always aliased,
+  present from v1.0.5 onward.
+- **ClientConnInterface** (v1.27.0+): aliased when present. Before v1.27.0,
+  defined as a real interface `{ Invoke(...); NewStream(...) }` satisfied
+  by `*ClientConn` (whose methods use aliased parameter types).
+- **ServiceRegistrar** (v1.32.0+): aliased when present. Before v1.32.0,
+  defined as a real interface `{ RegisterService(*ServiceDesc, interface{}) }`
+  satisfied by `*Server`.
+- The bridge conditionally imports `"context"` only when real interfaces
+  are defined (Go forbids unused imports).
 
 The bridge also includes subpackages `codes/` and `status/` for the small
 number of proto stubs that import those.
 
 #### The Proxy Layout
 
-For each transition, we build the bridge and install it at:
+The bridge is served at ALL 177 grpc-go v1.x versions simultaneously
+(same content, different version labels):
 
 ```
-/tmp/gorelease-proxy/google.golang.org/grpc/@v/
-  v1.64.0.info    # {"Version":"v1.64.0","Time":"2020-01-01T00:00:00Z"}
-  v1.64.0.mod     # module google.golang.org/grpc; require stablerpc-go PREV_TAG
-  v1.64.0.zip     # module zip containing the bridge source
-  list            # one version per line
+/tmp/stablerpc-replay/proxy/google.golang.org/grpc/@v/
+  v1.0.5.info    # {"Version":"v1.0.5","Time":"2020-01-01T00:00:00Z"}
+  v1.0.5.mod     # module google.golang.org/grpc; require go.stablerpc.io/grpc PREV_TAG
+  v1.0.5.zip     # module zip containing the bridge source
+  v1.79.1.info   # same content structure, different version
+  v1.79.1.mod
+  v1.79.1.zip
+  ...            # all 177 versions
+  list           # one version per line
 ```
 
-The version (e.g., `v1.64.0`) matches whatever version the root go.mod
-resolves `google.golang.org/grpc` to. This is discovered dynamically:
-
-```bash
-GRPC_VER=$(go list -m -f '{{.Version}}' google.golang.org/grpc)
-```
-
-The `list` file is built by scanning all `.info` files in the directory,
-so bridge versions accumulate across transitions (each grpc-go version may
-resolve a different google.golang.org/grpc version).
+Serving all versions ensures that any MVS resolution — regardless of
+which grpc-go version a transitive dependency requests — finds our
+bridge instead of the real grpc-go. This eliminates the need for
+per-transition version detection (`go list -m`), which was fragile
+at early versions where go-control-plane predated proper go.mod.
 
 #### Version Resolution: Why PREV_TAG
 
-The bridge's `go.mod` requires `github.com/jmacd/stablerpc-go` at
-**PREV_TAG** (the base version), not NEXT_TAG (the release being tested).
-This is because gorelease loads the base version first from the proxy, which
+The bridge's `go.mod` requires `go.stablerpc.io/grpc` at **PREV_TAG**
+(the base version), not NEXT_TAG (the release being tested). This is
+because gorelease loads the base version first from the proxy, which
 triggers bridge resolution. The bridge must find our module in the proxy —
 and only PREV_TAG has already been published there by the previous step.
 
 The release version uses gorelease's local `modRoot` directly, so it doesn't
 need proxy resolution.
 
-#### Activation and Cache Clearing
+#### Activation and Isolation
 
-The bridge activates only when `type ServiceRegistrar` exists in `server.go`
-(v1.32.0+). Before that, not all boundary types exist and external proto
-stubs don't appear in subpackages.
+The bridge activates at ALL grpc-go versions (version-aware, see above).
+The `replace` directive in go.mod is only added when external dependencies
+need it (envoy/control-plane/cncf deps detected via grep). For early
+versions without these deps, the bridge files exist in the proxy but don't
+need to be activated locally.
 
-Before each gorelease run, we clear the Go module cache entries for both
-`google.golang.org/grpc` and our own module to prevent stale resolution:
+All replay state is isolated under `/tmp/stablerpc-replay/` (GOMODCACHE,
+proxy, GOPATH). The module cache is cleaned before each gorelease run to
+prevent stale resolution:
 
 ```bash
-rm -rf "$GOPATH/pkg/mod/cache/download/google.golang.org/grpc"
-rm -rf "$GOPATH/pkg/mod/google.golang.org/grpc@$GRPC_VER"
+rm -rf "$GOMODCACHE/cache/download/google.golang.org/grpc"
+rm -rf "$GOMODCACHE/cache/download/go.stablerpc.io/grpc"
 ```
 
 gorelease is then invoked with:
 
 ```bash
-GOPROXY="file:///tmp/gorelease-proxy,direct" gorelease -base=PREV -version=NEXT
+GOPROXY="file://$PROXY_DIR,direct" gorelease -base=PREV -version=NEXT
 ```
 
-The `file:///` proxy is checked first. If the module is found there, it's
+The `file://` proxy is checked first. If the module is found there, it's
 used. The `,direct` fallback allows all other modules (protobuf, envoy,
 cncf, etc.) to resolve normally from the network.
 
