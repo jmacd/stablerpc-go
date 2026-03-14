@@ -1,3 +1,7 @@
-gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.20.0: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
-go: go.stablerpc.io/grpc@v1.20.0 requires
-	google.golang.org/grpc@v0.0.0-00010101000000-000000000000: invalid version: unknown revision 000000000000
+# go.stablerpc.io/grpc/balancer/xds/edsbalancer
+## incompatible changes
+(*EDSBalancer).HandleEDSResponse: changed from func(*github.com/envoyproxy/go-control-plane/envoy/api/v2.ClusterLoadAssignment) to func(*go.stablerpc.io/grpc/balancer/xds/internal/proto/envoy/api/v2/eds.ClusterLoadAssignment)
+
+# summary
+v1.20.1 is not a valid semantic version for this release.
+There are incompatible changes.

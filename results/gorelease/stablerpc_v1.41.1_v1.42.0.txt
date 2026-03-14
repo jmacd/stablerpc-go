@@ -1,3 +1,0 @@
-gorelease: preparing to load packages for go.stablerpc.io/grpc@v1.41.1: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
-go: gorelease-load-module imports
-	go.stablerpc.io/grpc/naming: cannot find module providing package go.stablerpc.io/grpc/naming
