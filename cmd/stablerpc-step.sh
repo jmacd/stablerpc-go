@@ -33,7 +33,7 @@ GRPC="$BASE/grpc-go"
 GOMOD_SYNTH="$BASE/gomod-synth"
 PROXY_DIR=/tmp/stablerpc-replay/proxy/go.stablerpc.io/grpc/@v
 MODULE_PATH="go.stablerpc.io/grpc"
-RESULTS="$BASE/results/gorelease"
+RESULTS="$BASE/results/gorelease/latest"
 
 # Isolated module cache — never touches ~/go/pkg/mod.
 export GOMODCACHE=/tmp/stablerpc-replay/modcache
@@ -316,10 +316,9 @@ if grep -q 'replace google.golang.org/grpc =>' go.mod 2>/dev/null; then
 fi
 # Replace unavailable dependencies with their modern equivalents.
 # github.com/lyft/protoc-gen-validate was moved to github.com/envoyproxy/protoc-gen-validate.
-if grep -q 'github.com/lyft/protoc-gen-validate' go.mod 2>/dev/null; then
-  sed -i '/github\.com\/lyft\/protoc-gen-validate/d' go.mod 2>/dev/null || true
-  sed -i '/github\.com\/lyft\/protoc-gen-validate/d' go.sum 2>/dev/null || true
-fi
+# The old repo is inaccessible. This affects v1.20.0 only (envoyproxy/go-control-plane v0.6.9
+# transitively depends on lyft/). Accepted as 2 analysis failures (v1.19.1→v1.20.0, v1.20.0→v1.20.1).
+# A replace directive doesn't help because gorelease ignores replaces when loading from proxy.
 export GOFLAGS=-mod=mod
 if ! go build . 2>&1; then
   echo "  Root build failed, trying with -tags=ignore_compat..."

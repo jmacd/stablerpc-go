@@ -68,7 +68,30 @@ The agent:
 
 **The human's role**: Supervise and direct. Review design decisions,
 resolve ambiguities, set priorities, and ensure the work meets
-first-class quality standards.
+first-class quality standards. The human may interact with the agent
+at any time during long-running operations.
+
+### Running Replays as Background Tasks
+
+Full replays take hours. **Always launch replays as detached background
+processes** so the human can interact with the agent while work proceeds:
+
+```bash
+# Launch replay in background — agent stays responsive
+bash cmd/clean-replay.sh && bash cmd/replay-all.sh > /tmp/replay-iter10.log 2>&1 &
+echo "Replay PID: $!"
+```
+
+While a replay runs, the agent should:
+- Discuss in-progress results, strategy, and next steps with the human
+- Monitor progress: `tail -20 /tmp/replay-iter10.log`
+- Check partial results: `ls results/gorelease/latest/ | wc -l`
+- Analyze failures as they appear — don't wait for completion
+- Work on patches, documentation, or toolkit improvements in parallel
+
+**Never block the session waiting for a replay to finish.** The human
+expects to be able to talk to the agent throughout the process — reviewing
+results, asking questions, and making decisions while the replay runs.
 
 **Convergence**: The process terminates when a full replay produces zero
 incompatible changes across all 172 transitions. Each iteration should
@@ -108,6 +131,14 @@ minimize wasted replay cycles:
    the current state (even if incomplete) with a message like
    "iter 9b: fix naming import, channelz still broken." This prevents
    loss of intermediate work and creates a debugging journal.
+
+   **IMPORTANT: Only commit `results/gorelease/` after a replay completes.**
+   Mid-replay commits capture partial results and delete files from
+   the previous iteration that haven't been regenerated yet. The
+   replay-all.sh script writes a `.in-progress` marker to
+   `results/gorelease/` that is removed on completion. If this marker
+   exists, exclude `results/gorelease/` from commits. Commit patches,
+   instructions, and toolkit changes at any time — just not results.
 
 6. **Classify failures by error message, not just count.** Different
    error patterns (e.g., "cannot find module" vs. "invalid version"

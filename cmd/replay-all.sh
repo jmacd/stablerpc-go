@@ -13,8 +13,21 @@ BASE=/home/jmacdonald/src/otel/go-play
 STABLERPC="$BASE/output"
 GRPC="$BASE/grpc-go"
 STEP="$BASE/cmd/stablerpc-step.sh"
-RESULTS="$BASE/results/gorelease"
+RESULTS_BASE="$BASE/results/gorelease"
 MODULE_PATH="go.stablerpc.io/grpc"
+
+# Determine iteration number from existing directories
+ITER_NUM=1
+for d in "$RESULTS_BASE"/iter-*; do
+  if [ -d "$d" ]; then
+    n="${d##*iter-}"
+    if [ "$n" -ge "$ITER_NUM" ]; then
+      ITER_NUM=$((n + 1))
+    fi
+  fi
+done
+
+RESULTS="$RESULTS_BASE/iter-${ITER_NUM}"
 
 export PATH=~/go/bin:~/sdk/go1.25.7/bin:$PATH
 
@@ -46,8 +59,17 @@ git init --quiet
 git commit --allow-empty -m "initial (empty)" --quiet
 echo "Initialized fresh repo: $STABLERPC"
 
-# Ensure results dir
+# Create per-iteration results directory (previous iterations are preserved)
 mkdir -p "$RESULTS"
+
+# Update 'latest' symlink so stablerpc-step.sh and check scripts find it
+ln -sfn "iter-${ITER_NUM}" "$RESULTS_BASE/latest"
+
+echo "Results: $RESULTS (iteration $ITER_NUM)"
+
+# Mark replay as in-progress so mid-replay saves are visible
+echo "Replay started: $(date -Iseconds)" > "$RESULTS/.in-progress"
+echo "Range: ${tags[0]} → ${tags[-1]}"  >> "$RESULTS/.in-progress"
 
 # Bootstrap first version (no proxy or gorelease needed)
 FIRST="${tags[0]}"
@@ -84,6 +106,9 @@ echo "Versions: ${#tags[@]} (${tags[0]} → ${tags[-1]})"
 echo "Transitions: $TOTAL"
 echo "Failures: $FAIL_COUNT"
 echo ""
+
+# Remove in-progress marker — results are now a complete set safe to commit
+rm -f "$RESULTS/.in-progress"
 
 cd "$STABLERPC"
 echo "Tags: $(git tag -l | wc -l)"
