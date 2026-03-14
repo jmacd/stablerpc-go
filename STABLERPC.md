@@ -26,7 +26,7 @@ analyzed) as containing incompatible changes. 60% of those (84/139)
 are false positives caused solely by the `Version` constant changing
 value — a `gorelease` artifact that is trivially fixable (see §4).
 Even after filtering that noise, 40% of releases (55/139) contain
-real, substantive API-breaking changes (see [FINDINGS.md](./FINDINGS.md)
+real, substantive API-breaking changes (see [docs/evidence/ANALYSIS.md](./docs/evidence/ANALYSIS.md)
 for the exhaustive `gorelease` analysis).
 
 The "EXPERIMENTAL" label in godoc comments is invisible to Go tooling.
@@ -906,7 +906,7 @@ Orchestrate a full stabilization pass:
 
 ### Tools
 
-- [`gorelease`](https://pkg.go.dev/golang.org/x/exp/cmd/gorelease) — Go API compatibility checker. Used throughout the quantitative analysis in FINDINGS.md.
+- [`gorelease`](https://pkg.go.dev/golang.org/x/exp/cmd/gorelease) — Go API compatibility checker. Used throughout the quantitative analysis in [docs/evidence/ANALYSIS.md](./docs/evidence/ANALYSIS.md).
 - [`apidiff`](https://pkg.go.dev/golang.org/x/exp/apidiff) — Underlying API diff engine used by `gorelease`.
 - [gorelease issue tracker](https://golang.org/issues/26420) — Upstream tracking issue.
 - [Go module tag removal issue](https://github.com/golang/go/issues/34189) — Why published module versions are permanent.
@@ -995,17 +995,15 @@ Orchestrate a full stabilization pass:
 - [gRPC: The Ugly Parts](https://kmcd.dev/posts/grpc-the-ugly-parts/) — Blog post on grpc-go pain points.
 - [HN: Curl 8.0.1 thread](https://news.ycombinator.com/item?id=35244488) — sethammons citing grpc-go as semver anti-example.
 - [HN: gRPC Ugly Parts thread](https://news.ycombinator.com/item?id=41431679) — Groxx on grpc-go stability.
-- [HN: Connect thread](https://news.ycombinator.com/item?id=31584555) — 308 points. Community reaction to Connect's launch; see [CONNECT.md](./CONNECT.md) for detailed analysis.
-- [Connect: A better gRPC](https://buf.build/blog/connect-a-better-grpc) — Buf's Connect framework. Full comparison in [CONNECT.md](./CONNECT.md).
+- [HN: Connect thread](https://news.ycombinator.com/item?id=31584555) — 308 points. Community reaction to Connect's launch; see [docs/evidence/ANALYSIS.md](./docs/evidence/ANALYSIS.md) Part III for detailed analysis.
+- [Connect: A better gRPC](https://buf.build/blog/connect-a-better-grpc) — Buf's Connect framework. Full comparison in [docs/evidence/ANALYSIS.md](./docs/evidence/ANALYSIS.md) Part III.
 
 ### Local Analysis Documents
 
 | Document | Purpose |
 |---|---|
-| [FINDINGS.md](FINDINGS.md) | Quantitative `gorelease` analysis — 139 transitions, 100% flagged, 84 Version-only, 55 real breaks |
-| [SCORED_REPORT.md](SCORED_REPORT.md) | Severity-scored per-release analysis (0–5 scale) with linked GitHub issues |
-| [EVIDENCE.md](EVIDENCE.md) | 17 qualitative case studies — GitHub issues, community voices, maintainer quotes |
-| [SITUATION.md](SITUATION.md) | Executive summary framing OTel vs. grpc-go approaches to compatibility |
+| [docs/evidence/ANALYSIS.md](docs/evidence/ANALYSIS.md) | Quantitative `gorelease` analysis, OTel vs. grpc-go compatibility approaches, and why Connect isn't the answer |
+| [docs/evidence/CASE_STUDIES.md](docs/evidence/CASE_STUDIES.md) | 17 qualitative case studies, severity-scored per-release analysis, and cross-ecosystem resources |
 
 ---
 

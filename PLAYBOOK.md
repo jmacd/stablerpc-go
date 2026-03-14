@@ -1097,7 +1097,7 @@ which playbook technique applies. This is the second key deliverable
 of the project: a verified catalog proving the playbook is complete.
 
 For subpackage breaks (resolver/, balancer/, stats/, etc.), see
-SCORED_REPORT.md. Subpackages in v0.x modules absorb breaks as-is
+CASE_STUDIES.md. Subpackages in v0.x modules absorb breaks as-is
 per §9.
 
 ### Root-Package Breaks

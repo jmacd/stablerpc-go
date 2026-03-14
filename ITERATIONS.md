@@ -545,7 +545,7 @@ API breaks not yet addressed by our stability fixes):
 
 **Sub-runs**: 9a (146 build failures — `ChannelzMetric` removal broke `channelz.Channel` interface), 9b (naming cascade — 68 analysis failures), 9c (naming+`v0.0.0` — 70 failures), 9d (partial, script edit during run), 9e (final — clean results).
 
-**Lesson learned**: Per `ASSESSMENT.md` recommendations, spot-test critical transitions before full replay. Commit between sub-runs. Don't edit scripts during running replays.
+**Lesson learned**: Per `docs/ASSESSMENT.md` recommendations, spot-test critical transitions before full replay. Commit between sub-runs. Don't edit scripts during running replays.
 
 ---
 

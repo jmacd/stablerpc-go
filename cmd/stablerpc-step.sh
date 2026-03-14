@@ -358,6 +358,12 @@ else
   chmod -R u+w "$GOMODCACHE/google.golang.org/grpc@"* 2>/dev/null || true
   rm -rf "$GOMODCACHE/google.golang.org/grpc@"* 2>/dev/null || true
 
+  # Also clean the Go build cache. The build cache stores compiled packages
+  # keyed by content hash. When module ZIP contents change between replay
+  # iterations (e.g., patches add new files), stale build cache entries cause
+  # gorelease to see missing symbols in the base version.
+  go clean -cache 2>/dev/null || true
+
   # Add grpc type-alias bridge to GOPROXY so gorelease can resolve
   # google.golang.org/grpc with our type aliases. gorelease strips
   # replace directives, so we serve the bridge from the file proxy.
