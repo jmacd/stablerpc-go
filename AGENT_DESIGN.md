@@ -45,15 +45,15 @@ The module path is `go.stablerpc.io/grpc` with `package grpc` retained.
 The core workflow is an agent-driven loop:
 
 ```
-  ┌──────────────────────────────────────────────┐
-  │  1. Clean slate: bash cmd/clean-replay.sh    │
-  │  2. Replay: bash cmd/replay-all.sh           │
-  │  3. Check: bash cmd/check-results.sh         │
-  │  4. Detail: bash cmd/detail-results.sh       │
-  │  5. Analyze breaks, design fixes             │
-  │  6. Implement (patches, YAML, toolkit)       │
-  │  7. Go to 1                                  │
-  └──────────────────────────────────────────────┘
+  ┌──────────────────────────────────────────────────────┐
+  │  1. Replay: bash cmd/run-replay.sh [start] [end]    │
+  │  2. Monitor: tail -f /tmp/replay-latest.log         │
+  │  3. Check: bash cmd/check-results.sh                │
+  │  4. Detail: bash cmd/detail-results.sh              │
+  │  5. Analyze breaks, design fixes                    │
+  │  6. Implement (patches, YAML, toolkit)              │
+  │  7. Go to 1                                         │
+  └──────────────────────────────────────────────────────┘
 ```
 
 **The agent's role**: Drive this process toward continuous improvement.
@@ -74,17 +74,33 @@ at any time during long-running operations.
 ### Running Replays as Background Tasks
 
 Full replays take hours. **Always launch replays as detached background
-processes** so the human can interact with the agent while work proceeds:
+processes** so the human can interact with the agent while work proceeds.
+
+Use the `run-replay.sh` wrapper — it handles cleanup, logging, and
+backgrounding:
 
 ```bash
-# Launch replay in background — agent stays responsive
-bash cmd/clean-replay.sh && bash cmd/replay-all.sh > /tmp/replay-iter10.log 2>&1 &
-echo "Replay PID: $!"
+# Full replay (background, logged)
+bash cmd/run-replay.sh
+
+# Spot replay for a specific range
+bash cmd/run-replay.sh v1.0.5 v1.34.0
+
+# Monitor progress
+tail -f /tmp/replay-latest.log
+
+# Check partial results as they arrive
+bash cmd/check-results.sh results/gorelease/latest
 ```
+
+**Do NOT** compose ad-hoc command lines for replays. Do NOT run replays
+in the foreground. Do NOT pipe replay output to `| tail` or other
+filters that discard the full log. The wrapper script exists so that
+every replay is launched the same way, with the same logging, every time.
 
 While a replay runs, the agent should:
 - Discuss in-progress results, strategy, and next steps with the human
-- Monitor progress: `tail -20 /tmp/replay-iter10.log`
+- Monitor progress: `tail -20 /tmp/replay-latest.log`
 - Check partial results: `ls results/gorelease/latest/ | wc -l`
 - Analyze failures as they appear — don't wait for completion
 - Work on patches, documentation, or toolkit improvements in parallel

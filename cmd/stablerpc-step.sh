@@ -27,7 +27,7 @@ else
   NEXT_TAG="${2:?Usage: stablerpc-step.sh <prev_tag> <next_tag>}"
 fi
 
-BASE=/home/jmacdonald/src/otel/go-play
+BASE="$(cd "$(dirname "$0")/.." && pwd)"
 STABLERPC="$BASE/output"
 GRPC="$BASE/grpc-go"
 GOMOD_SYNTH="$BASE/gomod-synth"

@@ -6,12 +6,7 @@
 
 set -euo pipefail
 
-RESULTS_DIR="${1:-results/gorelease}"
-
-# Follow the 'latest' symlink if results are organized in iterations.
-if [ -L "$RESULTS_DIR/latest" ]; then
-    RESULTS_DIR="$RESULTS_DIR/latest"
-fi
+RESULTS_DIR="${1:-results/gorelease/latest}"
 
 if [ ! -d "$RESULTS_DIR" ]; then
     echo "No results directory: $RESULTS_DIR"

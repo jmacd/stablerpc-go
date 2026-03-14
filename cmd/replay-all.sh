@@ -9,7 +9,7 @@
 
 set -euo pipefail
 
-BASE=/home/jmacdonald/src/otel/go-play
+BASE="$(cd "$(dirname "$0")/.." && pwd)"
 STABLERPC="$BASE/output"
 GRPC="$BASE/grpc-go"
 STEP="$BASE/cmd/stablerpc-step.sh"

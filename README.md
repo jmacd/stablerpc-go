@@ -67,16 +67,20 @@ See [AGENT_DESIGN.md](AGENT_DESIGN.md) for the full architecture.
 
 ```bash
 # Prerequisites: Go 1.25+, gorelease
-# Clone with submodules (grpc-go source)
-git clone --recurse-submodules <repo-url>
+git clone <repo-url>
+cd go-play
+
+# Clone grpc-go source (required)
+git clone https://github.com/grpc/grpc-go.git
 
 # Spot-test a single transition (~5 min)
-bash cmd/clean-replay.sh
-bash cmd/stablerpc-step.sh v1.65.0 v1.65.1
+bash cmd/run-replay.sh v1.65.0 v1.65.1
 
 # Full replay (~4 hours, 172 transitions)
-bash cmd/clean-replay.sh
-bash cmd/replay-all.sh > /tmp/replay.log 2>&1 &
+bash cmd/run-replay.sh
+
+# Monitor progress
+tail -f /tmp/replay-latest.log
 
 # Check results
 bash cmd/check-results.sh

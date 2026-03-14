@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-BASE=/home/jmacdonald/src/otel/go-play
+BASE="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo "Cleaning replay state..."
 

@@ -9,7 +9,7 @@
 
 set -euo pipefail
 
-RESULTS_DIR="${1:-results/gorelease}"
+RESULTS_DIR="${1:-results/gorelease/latest}"
 VERBOSE="${2:-}"
 
 if [ ! -d "$RESULTS_DIR" ]; then
