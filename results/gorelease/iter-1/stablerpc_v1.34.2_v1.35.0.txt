@@ -1,0 +1,245 @@
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
+## compatible changes
+LoadBalancer_ServiceDesc: added
+
+# go.stablerpc.io/grpc/benchmark
+## incompatible changes
+DoByteBufStreamingRoundTrip: changed from func(go.stablerpc.io/grpc/benchmark/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error to func(go.stablerpc.io/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error
+DoStreamingRoundTrip: changed from func(go.stablerpc.io/grpc/benchmark/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error to func(go.stablerpc.io/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error
+DoUnaryCall: changed from func(go.stablerpc.io/grpc/benchmark/grpc_testing.BenchmarkServiceClient, int, int) error to func(go.stablerpc.io/grpc/interop/grpc_testing.BenchmarkServiceClient, int, int) error
+NewPayload: changed from func(go.stablerpc.io/grpc/benchmark/grpc_testing.PayloadType, int) *go.stablerpc.io/grpc/benchmark/grpc_testing.Payload to func(go.stablerpc.io/grpc/interop/grpc_testing.PayloadType, int) *go.stablerpc.io/grpc/interop/grpc_testing.Payload
+## compatible changes
+UnconstrainedStreamingHeader: added
+
+# go.stablerpc.io/grpc/benchmark/grpc_testing
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/channelz/grpc_channelz_v1
+## compatible changes
+Channelz_ServiceDesc: added
+
+# go.stablerpc.io/grpc/credentials/tls/certprovider/pemfile
+## incompatible changes
+Options.CertRefreshDuration: removed
+Options.RootRefreshDuration: removed
+## compatible changes
+Options.RefreshDuration: added
+
+# go.stablerpc.io/grpc/credentials/xds
+## incompatible changes
+HandshakeInfo: removed
+NewHandshakeInfo: removed
+SetHandshakeInfo: removed
+## compatible changes
+NewServerCredentials: added
+ServerOptions: added
+
+# go.stablerpc.io/grpc/health/grpc_health_v1
+## compatible changes
+Health_ServiceDesc: added
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## incompatible changes
+File_interop_grpc_testing_test_proto: removed
+LoadBalancerStatsServiceClient.GetClientAccumulatedStats: added
+PayloadType_RANDOM: removed
+PayloadType_UNCOMPRESSABLE: removed
+TestServiceClient.CacheableUnaryCall: added
+TestServiceClient.UnimplementedCall: added
+## compatible changes
+(*ResponseParameters).GetCompressed: added
+(*SimpleRequest).GetExpectCompressed: added
+(*SimpleRequest).GetResponseCompressed: added
+(*StreamingInputCallRequest).GetExpectCompressed: added
+BenchmarkServiceClient: added
+BenchmarkServiceServer: added
+BenchmarkService_ServiceDesc: added
+BenchmarkService_StreamingBothWaysClient: added
+BenchmarkService_StreamingBothWaysServer: added
+BenchmarkService_StreamingCallClient: added
+BenchmarkService_StreamingCallServer: added
+BenchmarkService_StreamingFromClientClient: added
+BenchmarkService_StreamingFromClientServer: added
+BenchmarkService_StreamingFromServerClient: added
+BenchmarkService_StreamingFromServerServer: added
+BoolValue: added
+ByteBufferParams: added
+ChannelArg: added
+ChannelArg_IntValue: added
+ChannelArg_StrValue: added
+ClientArgs: added
+ClientArgs_Mark: added
+ClientArgs_Setup: added
+ClientConfig: added
+ClientConfigureRequest: added
+ClientConfigureRequest_EMPTY_CALL: added
+ClientConfigureRequest_Metadata: added
+ClientConfigureRequest_RpcType: added
+ClientConfigureRequest_RpcType_name: added
+ClientConfigureRequest_RpcType_value: added
+ClientConfigureRequest_UNARY_CALL: added
+ClientConfigureResponse: added
+ClientStats: added
+ClientStatus: added
+ClientType: added
+ClientType_ASYNC_CLIENT: added
+ClientType_CALLBACK_CLIENT: added
+ClientType_OTHER_CLIENT: added
+ClientType_SYNC_CLIENT: added
+ClientType_name: added
+ClientType_value: added
+ClosedLoopParams: added
+ComplexProtoParams: added
+CoreRequest: added
+CoreResponse: added
+File_grpc_testing_benchmark_service_proto: added
+File_grpc_testing_control_proto: added
+File_grpc_testing_empty_proto: added
+File_grpc_testing_messages_proto: added
+File_grpc_testing_payloads_proto: added
+File_grpc_testing_report_qps_scenario_service_proto: added
+File_grpc_testing_stats_proto: added
+File_grpc_testing_test_proto: added
+File_grpc_testing_worker_service_proto: added
+HistogramData: added
+HistogramParams: added
+LoadBalancerAccumulatedStatsRequest: added
+LoadBalancerAccumulatedStatsResponse: added
+LoadBalancerStatsServiceServer.GetClientAccumulatedStats: added
+LoadBalancerStatsService_ServiceDesc: added
+LoadParams: added
+LoadParams_ClosedLoop: added
+LoadParams_Poisson: added
+Mark: added
+NewBenchmarkServiceClient: added
+NewReconnectServiceClient: added
+NewReportQpsScenarioServiceClient: added
+NewWorkerServiceClient: added
+NewXdsUpdateClientConfigureServiceClient: added
+NewXdsUpdateHealthServiceClient: added
+PayloadConfig: added
+PayloadConfig_BytebufParams: added
+PayloadConfig_ComplexParams: added
+PayloadConfig_SimpleParams: added
+PoissonParams: added
+ReconnectInfo: added
+ReconnectParams: added
+ReconnectServiceClient: added
+ReconnectServiceServer: added
+ReconnectService_ServiceDesc: added
+RegisterBenchmarkServiceServer: added
+RegisterReconnectServiceServer: added
+RegisterReportQpsScenarioServiceServer: added
+RegisterWorkerServiceServer: added
+RegisterXdsUpdateClientConfigureServiceServer: added
+RegisterXdsUpdateHealthServiceServer: added
+ReportQpsScenarioServiceClient: added
+ReportQpsScenarioServiceServer: added
+ReportQpsScenarioService_ServiceDesc: added
+RequestResultCount: added
+ResponseParameters.Compressed: added
+RpcType: added
+RpcType_STREAMING: added
+RpcType_STREAMING_BOTH_WAYS: added
+RpcType_STREAMING_FROM_CLIENT: added
+RpcType_STREAMING_FROM_SERVER: added
+RpcType_UNARY: added
+RpcType_name: added
+RpcType_value: added
+Scenario: added
+ScenarioResult: added
+ScenarioResultSummary: added
+Scenarios: added
+SecurityParams: added
+ServerArgs: added
+ServerArgs_Mark: added
+ServerArgs_Setup: added
+ServerConfig: added
+ServerStats: added
+ServerStatus: added
+ServerType: added
+ServerType_ASYNC_GENERIC_SERVER: added
+ServerType_ASYNC_SERVER: added
+ServerType_CALLBACK_SERVER: added
+ServerType_OTHER_SERVER: added
+ServerType_SYNC_SERVER: added
+ServerType_name: added
+ServerType_value: added
+SimpleProtoParams: added
+SimpleRequest.ExpectCompressed: added
+SimpleRequest.ResponseCompressed: added
+StreamingInputCallRequest.ExpectCompressed: added
+TestServiceServer.CacheableUnaryCall: added
+TestServiceServer.UnimplementedCall: added
+TestService_ServiceDesc: added
+UnimplementedBenchmarkServiceServer: added
+UnimplementedLoadBalancerStatsServiceServer.GetClientAccumulatedStats: added
+UnimplementedReconnectServiceServer: added
+UnimplementedReportQpsScenarioServiceServer: added
+UnimplementedService_ServiceDesc: added
+UnimplementedTestServiceServer.CacheableUnaryCall: added
+UnimplementedTestServiceServer.UnimplementedCall: added
+UnimplementedWorkerServiceServer: added
+UnimplementedXdsUpdateClientConfigureServiceServer: added
+UnimplementedXdsUpdateHealthServiceServer: added
+UnsafeBenchmarkServiceServer: added
+UnsafeReconnectServiceServer: added
+UnsafeReportQpsScenarioServiceServer: added
+UnsafeWorkerServiceServer: added
+UnsafeXdsUpdateClientConfigureServiceServer: added
+UnsafeXdsUpdateHealthServiceServer: added
+Void: added
+WorkerServiceClient: added
+WorkerServiceServer: added
+WorkerService_RunClientClient: added
+WorkerService_RunClientServer: added
+WorkerService_RunServerClient: added
+WorkerService_RunServerServer: added
+WorkerService_ServiceDesc: added
+XdsUpdateClientConfigureServiceClient: added
+XdsUpdateClientConfigureServiceServer: added
+XdsUpdateClientConfigureService_ServiceDesc: added
+XdsUpdateHealthServiceClient: added
+XdsUpdateHealthServiceServer: added
+XdsUpdateHealthService_ServiceDesc: added
+
+# go.stablerpc.io/grpc/interop/grpc_testing/core
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/profiling/proto
+## compatible changes
+Profiling_ServiceDesc: added
+
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
+## compatible changes
+ServerReflection_ServiceDesc: added
+
+# go.stablerpc.io/grpc/reflection/grpc_testing
+## compatible changes
+SearchService_ServiceDesc: added
+
+# go.stablerpc.io/grpc/stats/grpc_testing
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/stress/grpc_testing
+## compatible changes
+MetricsService_ServiceDesc: added
+
+# go.stablerpc.io/grpc/test/grpc_testing
+## compatible changes
+TestService_ServiceDesc: added
+
+# go.stablerpc.io/grpc/xds
+## incompatible changes
+(*GRPCServer).Serve: changed from func(ServeOptions) error to func(net.Listener) error
+ServeOptions: removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.35.0 is not a valid semantic version for this release.
+There are incompatible changes.

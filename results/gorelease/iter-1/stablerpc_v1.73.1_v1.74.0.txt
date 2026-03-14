@@ -1,0 +1,43 @@
+# go.stablerpc.io/grpc
+## compatible changes
+NewSharedBufferPool: added
+RecvBufferPool: added
+SharedBufferPool: added
+StaticConnWindowSize: added
+StaticStreamWindowSize: added
+WithRecvBufferPool: added
+WithServiceConfig: added
+WithStaticConnWindowSize: added
+WithStaticStreamWindowSize: added
+
+# go.stablerpc.io/grpc/balancer
+## incompatible changes
+Balancer.ExitIdle: added
+
+# go.stablerpc.io/grpc/balancer/endpointsharding
+## incompatible changes
+ChildState.Balancer: changed from go.stablerpc.io/grpc/balancer.ExitIdler to ExitIdler
+## compatible changes
+ExitIdler: added
+
+# go.stablerpc.io/grpc/balancer/grpclb
+## errors in base version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+## errors in release version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+# go.stablerpc.io/grpc/balancer/pickfirst/pickfirstleaf
+## incompatible changes
+IsManagedByPickfirst: removed
+
+# go.stablerpc.io/grpc/mem
+## incompatible changes
+Reader.Reset: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.74.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

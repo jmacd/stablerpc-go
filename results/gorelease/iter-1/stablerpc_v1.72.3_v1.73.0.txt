@@ -1,0 +1,41 @@
+# go.stablerpc.io/grpc
+## compatible changes
+AuthorityOverrideCallOption: added
+CallAuthority: added
+NewSharedBufferPool: added
+RecvBufferPool: added
+SharedBufferPool: added
+WithRecvBufferPool: added
+WithServiceConfig: added
+
+# go.stablerpc.io/grpc/balancer/grpclb
+## errors in base version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+## errors in release version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+# go.stablerpc.io/grpc/balancer/ringhash
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/credentials
+## compatible changes
+AuthorityValidator: added
+NewContextWithRequestInfo: added
+TLSInfo.ValidateAuthority: added
+
+# go.stablerpc.io/grpc/health
+## incompatible changes
+./grpc_health_v1.UnimplementedHealthServer.List, method set of Server: removed
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+RPCTagInfo.NameResolutionDelay: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.73.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

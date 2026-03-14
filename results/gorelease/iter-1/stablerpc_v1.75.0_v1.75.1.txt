@@ -1,0 +1,21 @@
+# go.stablerpc.io/grpc
+## compatible changes
+NewSharedBufferPool: added
+RecvBufferPool: added
+SharedBufferPool: added
+WithRecvBufferPool: added
+WithServiceConfig: added
+
+# go.stablerpc.io/grpc/balancer/grpclb
+## errors in base version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+## errors in release version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.75.1 is not a valid semantic version for this release.
+Errors were found in one or more packages.

@@ -1,0 +1,34 @@
+# go.stablerpc.io/grpc
+## compatible changes
+WithMaxCallAttempts: added
+WithServiceConfig: added
+
+# go.stablerpc.io/grpc/balancer/grpclb
+## errors in base version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+## errors in release version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+# go.stablerpc.io/grpc/balancer/pickfirst
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/interop/xds
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/interop/xds/client
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/interop/xds/server
+## incompatible changes
+package removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.65.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

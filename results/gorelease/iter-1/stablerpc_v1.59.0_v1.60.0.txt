@@ -1,0 +1,53 @@
+# go.stablerpc.io/grpc/balancer/grpclb
+## errors in base version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+## errors in release version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+# go.stablerpc.io/grpc/experimental
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/interop/stress/client
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/interop/stress/grpc_testing
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/interop/stress/metrics_client
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/peer
+## compatible changes
+Peer.LocalAddr: added
+
+# go.stablerpc.io/grpc/resolver
+## incompatible changes
+ClientConn.NewServiceConfig: removed
+## compatible changes
+EndpointMap: added
+NewEndpointMap: added
+Target.String: added
+
+# go.stablerpc.io/grpc/stress/client
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/stress/grpc_testing
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/stress/metrics_client
+## incompatible changes
+package removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.60.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

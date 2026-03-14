@@ -1,0 +1,49 @@
+# go.stablerpc.io/grpc
+## compatible changes
+StaticMethod: added
+StaticMethodCallOption: added
+SupportPackageIsVersion8: added
+WithServiceConfig: added
+
+# go.stablerpc.io/grpc/balancer/grpclb
+## errors in base version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+## errors in release version:
+balancer/grpclb/grpclb_remote_balancer.go:249:29: undefined: grpc.WithChannelzParentID
+
+# go.stablerpc.io/grpc/interop
+## incompatible changes
+DoCancelAfterBegin: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoCancelAfterFirstResponse: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoClientStreaming: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoComputeEngineChannelCredentials: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string)
+DoComputeEngineCreds: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, string) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, string)
+DoCustomMetadata: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoEmptyStream: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoEmptyUnaryCall: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoGoogleDefaultCredentials: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string)
+DoJWTTokenCreds: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string)
+DoLargeUnaryCall: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoORCAOOBTest: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient)
+DoORCAPerRPCTest: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient)
+DoOauth2TokenCreds: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, string) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, string)
+DoPerRPCCreds: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, string) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, string)
+DoPickFirstUnary: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient)
+DoPingPong: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoServerStreaming: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoServiceAccountCreds: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, string) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, string)
+DoSoakTest: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, []go.stablerpc.io/grpc.DialOption, bool, int, int, int, int, time.Duration, time.Duration, time.Time) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, []go.stablerpc.io/grpc.DialOption, bool, int, int, int, int, time.Duration, time.Duration)
+DoSpecialStatusMessage: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoStatusCodeAndMessage: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoTimeoutOnSleepingServer: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoUnimplementedMethod: changed from func(*go.stablerpc.io/grpc.ClientConn) to func(context.Context, *go.stablerpc.io/grpc.ClientConn)
+DoUnimplementedService: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.UnimplementedServiceClient) to func(context.Context, go.stablerpc.io/grpc/interop/grpc_testing.UnimplementedServiceClient)
+GetToken: changed from func(string, string) *golang.org/x/oauth2.Token to func(context.Context, string, string) *golang.org/x/oauth2.Token
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.62.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.
