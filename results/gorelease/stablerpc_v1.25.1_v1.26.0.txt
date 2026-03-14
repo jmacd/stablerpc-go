@@ -1,0 +1,78 @@
+# go.stablerpc.io/grpc/attributes
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/balancer
+## incompatible changes
+ClientConn.ResolveNow: changed from func(go.stablerpc.io/grpc/resolver.ResolveNowOption) to func(go.stablerpc.io/grpc/resolver.ResolveNowOptions)
+ClientConn.UpdateState: added
+## compatible changes
+PickInfo: added
+PickOptions.Ctx: added
+PickResult: added
+State: added
+SubConnState.ConnectionError: added
+TransientFailureError: added
+V2Picker: added
+
+# go.stablerpc.io/grpc/balancer/base
+## compatible changes
+NewBalancerBuilderV2: added
+NewErrPickerV2: added
+PickerBuildInfo: added
+SubConnInfo: added
+V2PickerBuilder: added
+
+# go.stablerpc.io/grpc/benchmark/stats
+## compatible changes
+BenchResults.GoVersion: added
+BenchResults.GrpcVersion: added
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## compatible changes
+(*SimpleRequest).GetFillGrpclbRouteType: added
+(*SimpleResponse).GetGrpclbRouteType: added
+GrpclbRouteType: added
+GrpclbRouteType_GRPCLB_ROUTE_TYPE_BACKEND: added
+GrpclbRouteType_GRPCLB_ROUTE_TYPE_FALLBACK: added
+GrpclbRouteType_GRPCLB_ROUTE_TYPE_UNKNOWN: added
+GrpclbRouteType_name: added
+GrpclbRouteType_value: added
+SimpleRequest.FillGrpclbRouteType: added
+SimpleResponse.GrpclbRouteType: added
+
+# go.stablerpc.io/grpc/interop/grpclb_fallback
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/resolver
+## compatible changes
+Address.Attributes: added
+BuildOptions: added
+ResolveNowOptions: added
+State.Attributes: added
+
+# go.stablerpc.io/grpc/resolver/manual
+## incompatible changes
+(*Resolver).Build: changed from func(go.stablerpc.io/grpc/resolver.Target, go.stablerpc.io/grpc/resolver.ClientConn, go.stablerpc.io/grpc/resolver.BuildOption) (go.stablerpc.io/grpc/resolver.Resolver, error) to func(go.stablerpc.io/grpc/resolver.Target, go.stablerpc.io/grpc/resolver.ClientConn, go.stablerpc.io/grpc/resolver.BuildOptions) (go.stablerpc.io/grpc/resolver.Resolver, error)
+(*Resolver).ResolveNow: changed from func(go.stablerpc.io/grpc/resolver.ResolveNowOption) to func(go.stablerpc.io/grpc/resolver.ResolveNowOptions)
+Resolver.ResolveNowCallback: changed from func(go.stablerpc.io/grpc/resolver.ResolveNowOption) to func(go.stablerpc.io/grpc/resolver.ResolveNowOptions)
+
+# go.stablerpc.io/grpc/stats
+## incompatible changes
+InHeader: old is comparable, new is not
+InTrailer: old is comparable, new is not
+OutHeader: old is comparable, new is not
+OutTrailer: old is comparable, new is not
+## compatible changes
+InHeader.Header: added
+InTrailer.Trailer: added
+OutHeader.Header: added
+OutTrailer.Trailer: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.26.0 is not a valid semantic version for this release.
+There are incompatible changes.

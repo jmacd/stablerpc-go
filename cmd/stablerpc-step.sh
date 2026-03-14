@@ -314,6 +314,12 @@ if grep -q 'replace google.golang.org/grpc =>' go.mod 2>/dev/null; then
   sed -i '/^[[:space:]]*google\.golang\.org\/grpc v0\.0\.0/d' go.mod 2>/dev/null || true
   sed -i '/^google\.golang\.org\/grpc /d' go.sum 2>/dev/null || true
 fi
+# Replace unavailable dependencies with their modern equivalents.
+# github.com/lyft/protoc-gen-validate was moved to github.com/envoyproxy/protoc-gen-validate.
+if grep -q 'github.com/lyft/protoc-gen-validate' go.mod 2>/dev/null; then
+  sed -i '/github\.com\/lyft\/protoc-gen-validate/d' go.mod 2>/dev/null || true
+  sed -i '/github\.com\/lyft\/protoc-gen-validate/d' go.sum 2>/dev/null || true
+fi
 export GOFLAGS=-mod=mod
 if ! go build . 2>&1; then
   echo "  Root build failed, trying with -tags=ignore_compat..."
