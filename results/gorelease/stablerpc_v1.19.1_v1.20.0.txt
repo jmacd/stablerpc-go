@@ -1,14 +1,2 @@
 gorelease: preparing to load packages for go.stablerpc.io/grpc: looking for missing dependencies: go: -d flag is deprecated. -d=true is a no-op
-go: downloading github.com/envoyproxy/go-control-plane v0.6.9
-go: downloading github.com/gogo/protobuf v1.2.0
-go: downloading github.com/lyft/protoc-gen-validate v0.0.13
-go: downloading github.com/gogo/googleapis v1.1.0
-go: downloading google.golang.org/grpc v1.79.1
-go: gorelease-load-module imports
-	go.stablerpc.io/grpc/balancer/xds imports
-	github.com/envoyproxy/go-control-plane/envoy/api/v2 imports
-	github.com/lyft/protoc-gen-validate/validate: reading github.com/lyft/protoc-gen-validate/go.mod at revision v0.0.13: git ls-remote -q --end-of-options https://github.com/lyft/protoc-gen-validate in /tmp/stablerpc-replay/modcache/cache/vcs/9fd09b25f1dfaa9e76964723b760e6eeccd6d24908ca51a76a83ac87d36a2c20: exit status 128:
-	fatal: could not read Username for 'https://github.com': terminal prompts disabled
-Confirm the import path was entered correctly.
-If this is a private repository, see https://golang.org/doc/faq#git_https for additional information.
-go: module github.com/golang/protobuf is deprecated: Use the "google.golang.org/protobuf" module instead.
+go: google.golang.org/grpc@v0.0.0-00010101000000-000000000000: invalid version: unknown revision 000000000000
