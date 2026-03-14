@@ -17,7 +17,8 @@ root package. The goal is convergence: zero root-package breaks.
 | 5 | 0 | 96 | 0 | — | Subpackage expansion |
 | 6 | 4 | 2 | 28 | — | GOPROXY bridge |
 | 7 | 4 | 1 | 27 | — | Module rename |
-| 8 | **9** | **0** | **60** | **0** | Version-aware bridge |
+| 8 | 9 | 0 | 60 | 0 | Version-aware bridge |
+| 9 | **4** | **0** | **67** | **1** | Root incompatible fixes |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 
@@ -499,6 +500,52 @@ API breaks not yet addressed by our stability fixes):
 - `cmd/clean-replay.sh`: new — cleanup script for replay state
 - `gomod-synth/v*/go.mod`: 36 files regenerated with era-correct deps
 - `ITERATIONS.md`: comprehensive update
+
+---
+
+## Iteration 9: Root Incompatible Fixes
+
+**Goal**: Address the 9 root-package incompatible changes identified in iteration 8.
+
+**Approach**: Applied stability fixes (AST-based toolkit actions, static patches, YAML-driven instructions) targeting specific API breakages. Created new toolkit actions (`remove-func`, `remove-method`, `remove-type`, `struct-to-alias`). Fixed infrastructure issues (naming proxy resolution, `v0.0.0` bridge require, analysis failure detection).
+
+**Results** (replay 9e, 172/172 transitions):
+
+| Metric | Iter 8 | Iter 9 | Change |
+|--------|--------|--------|--------|
+| Root incompatible | 9 | 4 | -56% |
+| Build errors | 0 | 0 | — |
+| Analysis failures | 0 | 1 | +1 (environmental) |
+| Sub incompatible | 60 | 67 | +7 |
+| Sub build errors | n/a | 81 | new metric |
+
+**Fixes applied**:
+- Fix H: `ServiceConfig.LBPolicy()` returns `*string` from v1.2.0 (was `Balancer`, fixing type mismatch at v1.8.0)
+- Fix P: `RegisterChannelz` removal via `remove-func` (experimental, 3-version lifespan v1.12.0-v1.14.0)
+- Fix Q: `WithChannelzParentID` stabilized to `int64` no-op via patch + `remove-func` (signature changed twice upstream)
+- Balancer retention: 11 symbols (`Address`, `BalancerConfig`, `BalancerGetOptions`, `Balancer` interface, `RoundRobin`, `NewGRPCLBBalancer`, `WithBalancer`) retained at v1.30.0+ via `grpclb_compat.go`
+- `WithBalancerName`, `WithServiceConfig`, `SharedBufferPool`: existing patches verified working
+
+**Deferred root incompatibles** (4 remaining, all with known fix strategies):
+1. v1.12.2→v1.13.0: `ChannelzMetric` return type changes package path (`channelz`→`internal/channelz`). Requires channelz compat layer with type aliases.
+2. v1.14.0→v1.15.0: `ChannelzMetric`+`RegisterChannelz` removed. `ClientConn` implements `channelz.Channel` interface; can't simply remove methods.
+3. v1.29.1→v1.30.0: 4 balancer constants removed (`AddrMetadataGRPCLB`, `AddressType`, `Backend`, `GRPCLB`) + `RoundRobin`/`NewGRPCLBBalancer` signature changed (`naming.Resolver`→`interface{}`).
+4. v1.33.3→v1.34.0: `MethodConfig` type identity change (→`internal/serviceconfig.MethodConfig`). `struct-to-alias` approach failed due to gorelease proxy resolution limitations.
+
+**Infrastructure improvements**:
+- Fixed naming proxy resolution: gorelease can't resolve patched subpackages from proxy ZIP. Removed `naming/` patch, used `interface{}` parameters instead.
+- Fixed `v0.0.0` bridge require: `go mod tidy` with bridge replace adds `google.golang.org/grpc v0.0.0`; now removed before commit.
+- Improved `check-results.sh`: detects raw gorelease errors and module resolution failures (was masking 70 analysis failures).
+- New tooling: `cmd/grpc-search.sh` (search grpc-go at any tag), `cmd/smoke-test.sh` (10 critical transitions).
+- New toolkit actions: `remove-func`, `remove-method`, `remove-type`, `struct-to-alias` (deferred but implemented).
+
+**Key discovery**: Patched subpackages (files added by `patches/` that create new directories) cannot be resolved by gorelease's module proxy. The Go module resolver checks `@latest` to verify a package exists in a module, and packages removed in later versions fail resolution. This constrains all compat patch design: patches must not import subpackages that only exist due to patches.
+
+**Analysis failure**: 1 environmental — `github.com/lyft/protoc-gen-validate` (migrated to `envoyproxy/`, old repo inaccessible) at v1.20.0. Not fixable without local dep caching.
+
+**Sub-runs**: 9a (146 build failures — `ChannelzMetric` removal broke `channelz.Channel` interface), 9b (naming cascade — 68 analysis failures), 9c (naming+`v0.0.0` — 70 failures), 9d (partial, script edit during run), 9e (final — clean results).
+
+**Lesson learned**: Per `ASSESSMENT.md` recommendations, spot-test critical transitions before full replay. Commit between sub-runs. Don't edit scripts during running replays.
 
 ---
 
