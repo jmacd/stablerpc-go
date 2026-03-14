@@ -45,6 +45,7 @@ for f in "$RESULTS_DIR"/*.txt; do
 
     # Count root-package incompatible changes
     in_root=false
+    has_sub_incompat=false
     while IFS= read -r line; do
         case "$line" in
             "# go.stablerpc.io/grpc")
@@ -62,13 +63,16 @@ for f in "$RESULTS_DIR"/*.txt; do
                     root_incompat_files="$root_incompat_files  $base\n"
                     in_root=false
                 fi
-                # Count sub-package incompatible (per transition, not per package)
+                # Track sub-package incompatible per transition (not per package)
                 if ! $in_root; then
-                    sub_incompat=$((sub_incompat + 1))
+                    has_sub_incompat=true
                 fi
                 ;;
         esac
     done < "$f"
+    if $has_sub_incompat; then
+        sub_incompat=$((sub_incompat + 1))
+    fi
 done
 
 echo "=== Gorelease Results Summary ==="
@@ -85,7 +89,7 @@ if [ $analysis_failures -gt 0 ]; then
     echo ""
 fi
 
-if [ $build_error_files ]; then
+if [ -n "$build_error_files" ]; then
     echo "--- Build Errors ---"
     printf "$build_error_files"
     echo ""
