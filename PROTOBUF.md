@@ -520,28 +520,81 @@ Only 2 additional rules in `stablerpc-advance`:
 5. Add `protoc-gen-go-stablerpc` to the release verification
    pipeline (§8 of STABLERPC.md)
 
-## 13. Open Questions
+## 13. Open Questions (Resolved)
 
 1. **At which grpc-go version does the protoc-gen-go-grpc split
-   occur?** Determines when the rename rules first activate.
+   occur?** `cmd/protoc-gen-go-grpc` first appears at **v1.30.0**.
+   ✅ Resolved: Phase 1 research, iteration 6.
 
 2. **Does `replace` suffice for OTel proto-go stubs, or must we
-   regenerate?** Determines Phase 3 complexity. The
-   `SupportPackageIsVersion` constant check may require
-   regeneration.
+   regenerate?** Neither `replace` nor `vendor` works for
+   `gorelease` verification (it strips both). Instead we use a
+   **type-alias bridge served via file GOPROXY** — see
+   AGENT_DESIGN.md §"The GOPROXY Bridge". For OTel downstream
+   validation, `replace` directives will work since we control
+   the build environment directly.
+   ✅ Resolved: iteration 6.
 
-3. **How does the slim OTLP variant differ from full?** Does the
-   slim variant also contain `*_grpc.pb.go` files, or only message
-   types? If message-only, it simplifies our validation.
+3. **How does the slim OTLP variant differ from full?** OTel uses
+   **only the full variant** (`go.opentelemetry.io/proto/otlp`),
+   never `go.opentelemetry.io/proto/slim/otlp`. The full variant's
+   `collector/` subpackages contain `*_grpc.pb.go` service stubs
+   (`Register*Server`, `*_ServiceDesc`, `New*ServiceClient`) that
+   cross the grpc boundary. Non-collector packages (`trace/v1`,
+   `metrics/v1`, `logs/v1`, `resource/v1`, `common/v1`) are
+   message-only and don't reference grpc types.
+   ✅ Resolved: iteration 6.
 
 4. **Are there any grpc-go releases that changed the
-   `protoc-gen-go-grpc` output format in a breaking way?** E.g.,
-   the generic streams feature (`use_generic_streams_experimental`)
-   changed the generated client/server streaming types. Does this
-   affect stability?
+   `protoc-gen-go-grpc` output format in a breaking way?** The
+   `use_generic_streams_experimental` feature (default true) changes
+   streaming method signatures to generic types
+   (`grpc.ServerStreamingClient[T]`, etc.), but the core bridge
+   boundary types are **completely unaffected**: `CallOption`,
+   `ClientConnInterface`, `ServiceRegistrar`, `ServiceDesc` remain
+   identical. The generic stream types wrap `ClientStream`/
+   `ServerStream` internally, so our stream aliases also remain
+   correct. Other historical changes (`*grpc.Server` →
+   `grpc.ServiceRegistrar` in register funcs, exported
+   `Foo_ServiceDesc` vars) predate our bridge activation at v1.32.0.
+   ✅ Resolved: iteration 6.
 
-5. **What is the earliest OTel release that uses APIv2?** This
-   determines the start of the proto-aware validation window.
+5. **What is the earliest OTel release that uses APIv2?**
+   `opentelemetry-collector` root go.mod adopted
+   `google.golang.org/protobuf` on **2020-07-24** (v1.23.0).
+   `opentelemetry-go` root go.mod never directly requires it;
+   nested modules (OTLP exporters) first pick it up **2021-03-20**
+   (v1.25.0). Today APIv2 is deep and broad: 137 files in
+   collector, 284 in collector-contrib. For downstream validation,
+   the OTLP collector service stubs will have the same type-identity
+   problem — solvable via `replace` directives since we control the
+   build environment.
+   ✅ Resolved: iteration 6.
+
+## 14. The Type-Alias Bridge (Iteration 6)
+
+The 96 subpackage build errors from iteration 5 were caused by **type
+identity mismatch**: external proto stubs (envoy, cncf/xds) import
+`google.golang.org/grpc` and expect `grpc.CallOption`, etc., but our
+module provides `stablerpc.CallOption`. Go's nominal type system treats
+these as incompatible.
+
+### Solution
+
+A **type-alias bridge module** that declares `module google.golang.org/grpc`
+but whose source is entirely Go type aliases pointing to stablerpc types:
+
+```go
+package grpc
+import stablerpc "github.com/jmacd/stablerpc-go"
+type CallOption = stablerpc.CallOption  // alias = same type at compile time
+```
+
+This bridge is served via the local **file-based GOPROXY** at
+`/tmp/gorelease-proxy/`, which gorelease honors even though it strips
+`replace` directives. See AGENT_DESIGN.md §"The GOPROXY Bridge" for the
+complete technical design including proxy layout, version resolution
+strategy, cache clearing, and the full boundary type inventory.
 
 ## References
 

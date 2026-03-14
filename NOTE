@@ -1,0 +1,15 @@
+ the architects of google protobufs in golang hvae been very careful about this migration, the migration they did was complex and careful and still every go programmer in the world needed to understand their actions. this may require a lot of study from us since I do not know the complete gory detail
+
+
+Γ¥» while we wait, want to research the protobuf problem? as our next hurdle I believe we need to understand it in
+  depth. the architects of google protobufs in golang hvae been very careful about this migration, the migration they
+  did was complex and careful and still every go programmer in the world needed to understand their actions. this may
+  require a lot of study from us since I do not know the complete gory detail.
+  https://github.com/protocolbuffers/protobuf-go This project is the second major revision of the Go protocol buffer
+  API implemented by the google.golang.org/protobuf module. The first major version is
+  implehttps://pkg.go.dev/google.golang.org/protobuf/cmd/protoc-gen-gomented by the github.com/golang/protobuf module.
+   https://protobuf.dev/getting-started/gotutorial/  especially notice the historical document in
+  https://pkg.go.dev/google.golang.org/protobuf#section-readme explaining
+  [pending]
+
+

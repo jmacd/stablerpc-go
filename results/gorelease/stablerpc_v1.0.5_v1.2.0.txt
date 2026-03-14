@@ -1,54 +1,16 @@
 # github.com/jmacd/stablerpc-go
 ## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/server
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/stats
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/worker
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/codes
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/credentials
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/credentials/oauth
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/helloworld/greeter_client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/helloworld/greeter_server
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/helloworld/helloworld
-## compatible changes
-package added
+MethodConfig: added
+NewServiceConfig: added
+Peer: added
+ServiceConfig: added
+StatsHandler: added
+UnknownServiceHandler: added
+WithAuthority: added
+WithKeepaliveParams: added
+WithMaxMsgSize: added
+WithServiceConfig: added
+WithStatsHandler: added
 
 # github.com/jmacd/stablerpc-go/examples/helloworld/mock
 ## compatible changes
@@ -58,59 +20,23 @@ package added
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/route_guide/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/route_guide/routeguide
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/route_guide/server
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/grpclb
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/grpclog
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/grpclog/glogger
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/health
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/health/grpc_health_v1
-## compatible changes
-package added
-
 # github.com/jmacd/stablerpc-go/interop
+## incompatible changes
+DoCancelAfterBegin: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoCancelAfterFirstResponse: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoClientStreaming: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoCustomMetadata: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoEmptyStream: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoEmptyUnaryCall: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoLargeUnaryCall: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoPingPong: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoServerStreaming: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoStatusCodeAndMessage: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoTimeoutOnSleepingServer: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
 ## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/grpc_testing
-## compatible changes
-package added
+ClientNewPayload: added
 
 # github.com/jmacd/stablerpc-go/interop/http2
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/server
 ## compatible changes
 package added
 
@@ -118,73 +44,50 @@ package added
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/metadata
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/naming
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/peer
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/reflection
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
-## compatible changes
-package added
-
 # github.com/jmacd/stablerpc-go/reflection/grpc_testing
+## incompatible changes
+(*Extension).GetBaz: removed
+Extension.Baz: removed
+ToBeExtened: removed
 ## compatible changes
-package added
+(*Extension).GetWhatzit: added
+(*SearchRequest).GetQuery: added
+(*SearchResponse_Result).GetSnippets: added
+(*SearchResponse_Result).GetTitle: added
+(*SearchResponse_Result).GetUrl: added
+AnotherExtension: added
+E_Foo: added
+E_Frob: added
+E_Nitz: added
+Extension.Whatzit: added
+ToBeExtended: added
 
 # github.com/jmacd/stablerpc-go/stats
+## incompatible changes
+HandleConn: removed
+HandleRPC: removed
+On: removed
+RegisterConnHandler: removed
+RegisterConnTagger: removed
+RegisterRPCHandler: removed
+RegisterRPCTagger: removed
+Start: removed
+Stop: removed
+TagConn: removed
+TagRPC: removed
 ## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stats/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stress/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stress/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stress/metrics_client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/tap
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test/codec_perf
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test/grpc_testing
-## compatible changes
-package added
+Handler: added
 
 # github.com/jmacd/stablerpc-go/transport
 ## compatible changes
-package added
+ConnectOptions.Authority: added
+ConnectOptions.KeepaliveParams: added
+ConnectOptions.StatsHandler: added
+ServerConfig.StatsHandler: added
 
 # diagnostics
 go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
 v1.2.0 is not a valid semantic version for this release.
-version v1.2.0 already exists
+There are incompatible changes.

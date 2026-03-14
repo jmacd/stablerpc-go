@@ -20,7 +20,6 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 
@@ -265,46 +264,11 @@ func runModzip(args []string) {
 }
 
 func createModuleZip(modulePath, version, srcDir, outPath string) error {
-	prefix := fmt.Sprintf("%s@%s/", modulePath, version)
-
-	var files []modzip.File
-	err := filepath.Walk(srcDir, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-		if info.IsDir() {
-			return nil
-		}
-		rel, err := filepath.Rel(srcDir, path)
-		if err != nil {
-			return err
-		}
-		files = append(files, zipFileEntry{
-			path:    prefix + rel,
-			absPath: path,
-			size:    info.Size(),
-		})
-		return nil
-	})
-	if err != nil {
-		return err
-	}
-
 	f, err := os.Create(outPath)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
 
-	return modzip.Create(f, module.Version{Path: modulePath, Version: version}, files)
+	return modzip.CreateFromDir(f, module.Version{Path: modulePath, Version: version}, srcDir)
 }
-
-type zipFileEntry struct {
-	path    string
-	absPath string
-	size    int64
-}
-
-func (z zipFileEntry) Path() string                 { return z.path }
-func (z zipFileEntry) Lstat() (os.FileInfo, error)  { return os.Lstat(z.absPath) }
-func (z zipFileEntry) Open() (io.ReadCloser, error) { return os.Open(z.absPath) }

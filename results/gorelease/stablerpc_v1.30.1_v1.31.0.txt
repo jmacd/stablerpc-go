@@ -1,126 +1,16 @@
-# github.com/jmacd/stablerpc-go
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/attributes
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/backoff
-## compatible changes
-package added
-
 # github.com/jmacd/stablerpc-go/balancer
-## compatible changes
-package added
+## incompatible changes
+V2Balancer: removed
+V2Picker: removed
 
 # github.com/jmacd/stablerpc-go/balancer/base
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/balancer/grpclb
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/balancer/grpclb/grpc_lb_v1
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/balancer/grpclb/state
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/balancer/roundrobin
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/balancer/weightedroundrobin
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/benchmain
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/benchresult
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/flags
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/latency
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/primitives
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/server
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/stats
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/worker
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/binarylog/grpc_binarylog_v1
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/channelz/grpc_channelz_v1
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/channelz/service
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/codes
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/connectivity
-## compatible changes
-package added
+## incompatible changes
+NewBalancerBuilderV2: removed
+V2PickerBuilder: removed
 
 # github.com/jmacd/stablerpc-go/credentials
 ## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/credentials/alts
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/credentials/google
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/credentials/local
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/credentials/oauth
-## compatible changes
-package added
+TLSInfo.SPIFFEID: added
 
 # github.com/jmacd/stablerpc-go/credentials/sts
 ## compatible changes
@@ -130,194 +20,37 @@ package added
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/encoding
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/encoding/gzip
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/encoding/proto
-## compatible changes
-package added
-
 # github.com/jmacd/stablerpc-go/grpclog
+## incompatible changes
+LoggerV2.Error: added
+LoggerV2.Errorf: added
+LoggerV2.Errorln: added
+LoggerV2.Fatal: added
+LoggerV2.Fatalf: added
+LoggerV2.Fatalln: added
+LoggerV2.Info: added
+LoggerV2.Infof: added
+LoggerV2.Infoln: added
+LoggerV2.V: added
+LoggerV2.Warning: added
+LoggerV2.Warningf: added
+LoggerV2.Warningln: added
 ## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/grpclog/glogger
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/health
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/health/grpc_health_v1
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/alts/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/alts/server
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/fake_grpclb
-## compatible changes
-package added
+Component: added
 
 # github.com/jmacd/stablerpc-go/interop/grpc_testing
 ## compatible changes
-package added
+(*LoadBalancerStatsResponse).GetRpcsByMethod: added
+LoadBalancerStatsResponse.RpcsByMethod: added
+LoadBalancerStatsResponse_RpcsByPeer: added
 
-# github.com/jmacd/stablerpc-go/interop/grpclb_fallback
-## compatible changes
-package added
+# github.com/jmacd/stablerpc-go/xds/experimental
+## incompatible changes
+package removed
 
-# github.com/jmacd/stablerpc-go/interop/http2
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/server
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/xds/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/xds/server
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/keepalive
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/metadata
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/peer
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/profiling
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/profiling/cmd
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/profiling/proto
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/profiling/service
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/reflection
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/reflection/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/reflection/grpc_testingv3
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/resolver
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/resolver/dns
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/resolver/manual
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/resolver/passthrough
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/serviceconfig
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stats
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stats/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/status
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stress/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stress/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stress/metrics_client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/tap
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test/bufconn
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test/codec_perf
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test/go_vet
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/xds
-## compatible changes
-package added
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
 v1.31.0 is not a valid semantic version for this release.
-version v1.31.0 already exists
+There are incompatible changes.

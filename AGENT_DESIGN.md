@@ -562,6 +562,174 @@ code, not by unit tests against synthetic examples.
 
 ---
 
+## The GOPROXY Bridge: Solving Protobuf Type Identity
+
+### Problem
+
+External proto-generated stubs — from `github.com/envoyproxy/go-control-plane`,
+`github.com/cncf/xds/go`, and any other module that re-exports gRPC service
+stubs — are compiled against `google.golang.org/grpc`. Their function
+signatures use `grpc.CallOption`, `grpc.ClientConnInterface`,
+`grpc.ServiceRegistrar`, etc. Our module is `github.com/jmacd/stablerpc-go`
+with types named `stablerpc.CallOption`, `stablerpc.ClientConnInterface`, etc.
+Go's nominal type system treats these as incompatible: you cannot pass a
+`stablerpc.CallOption` where `grpc.CallOption` is expected, even if the types
+are structurally identical. This causes 96 of 172 transitions to fail with
+subpackage build errors.
+
+### Why `replace` Doesn't Work
+
+The obvious solution is a `replace` directive:
+
+```
+replace google.golang.org/grpc => ./compat/grpcbridge
+```
+
+This works for `go build`. But `gorelease` — our verification tool —
+**deliberately strips replace directives** when loading packages:
+
+> "We load packages from a temporary external module so that replace and
+> exclude directives are not applied"
+> — [gorelease source](https://pkg.go.dev/golang.org/x/exp/cmd/gorelease)
+
+The `vendor/` directory is likewise excluded by the Go module zip spec.
+Neither local workaround survives gorelease's isolation model.
+
+### Solution: Type-Alias Bridge via File GOPROXY
+
+Go's module proxy protocol (`go help goproxy`) supports `file:///` URLs:
+
+> "even a site serving from a fixed file system (including a file:/// URL)
+> can be a module proxy."
+
+We exploit this by placing a **type-alias bridge module** in the local file
+proxy under the module path `google.golang.org/grpc`. When gorelease resolves
+transitive dependencies, the file proxy intercepts the request and returns our
+bridge instead of the real grpc-go.
+
+#### The Bridge Module
+
+The bridge declares `module google.golang.org/grpc` and `package grpc`, but
+its Go source contains only type aliases and forwarding functions:
+
+```go
+package grpc
+
+import stablerpc "github.com/jmacd/stablerpc-go"
+
+type CallOption = stablerpc.CallOption           // alias: same type
+type ClientConnInterface = stablerpc.ClientConnInterface
+type ServiceRegistrar = stablerpc.ServiceRegistrar
+type Server = stablerpc.Server
+// ... plus ClientStream, ServerStream, UnaryServerInterceptor, etc.
+```
+
+Go type aliases (`type X = Y`) make the two names refer to the **same
+underlying type**. When an envoy proto stub declares a function parameter
+of type `grpc.CallOption`, the compiler resolves it to `stablerpc.CallOption`
+— they are identical. `*stablerpc.Server` satisfies `grpc.ServiceRegistrar`.
+
+The bridge also includes subpackages `codes/` and `status/` for the small
+number of proto stubs that import those.
+
+#### The Proxy Layout
+
+For each transition, we build the bridge and install it at:
+
+```
+/tmp/gorelease-proxy/google.golang.org/grpc/@v/
+  v1.64.0.info    # {"Version":"v1.64.0","Time":"2020-01-01T00:00:00Z"}
+  v1.64.0.mod     # module google.golang.org/grpc; require stablerpc-go PREV_TAG
+  v1.64.0.zip     # module zip containing the bridge source
+  list            # one version per line
+```
+
+The version (e.g., `v1.64.0`) matches whatever version the root go.mod
+resolves `google.golang.org/grpc` to. This is discovered dynamically:
+
+```bash
+GRPC_VER=$(go list -m -f '{{.Version}}' google.golang.org/grpc)
+```
+
+The `list` file is built by scanning all `.info` files in the directory,
+so bridge versions accumulate across transitions (each grpc-go version may
+resolve a different google.golang.org/grpc version).
+
+#### Version Resolution: Why PREV_TAG
+
+The bridge's `go.mod` requires `github.com/jmacd/stablerpc-go` at
+**PREV_TAG** (the base version), not NEXT_TAG (the release being tested).
+This is because gorelease loads the base version first from the proxy, which
+triggers bridge resolution. The bridge must find our module in the proxy —
+and only PREV_TAG has already been published there by the previous step.
+
+The release version uses gorelease's local `modRoot` directly, so it doesn't
+need proxy resolution.
+
+#### Activation and Cache Clearing
+
+The bridge activates only when `type ServiceRegistrar` exists in `server.go`
+(v1.32.0+). Before that, not all boundary types exist and external proto
+stubs don't appear in subpackages.
+
+Before each gorelease run, we clear the Go module cache entries for both
+`google.golang.org/grpc` and our own module to prevent stale resolution:
+
+```bash
+rm -rf "$GOPATH/pkg/mod/cache/download/google.golang.org/grpc"
+rm -rf "$GOPATH/pkg/mod/google.golang.org/grpc@$GRPC_VER"
+```
+
+gorelease is then invoked with:
+
+```bash
+GOPROXY="file:///tmp/gorelease-proxy,direct" gorelease -base=PREV -version=NEXT
+```
+
+The `file:///` proxy is checked first. If the module is found there, it's
+used. The `,direct` fallback allows all other modules (protobuf, envoy,
+cncf, etc.) to resolve normally from the network.
+
+#### Why This Works Where Nothing Else Does
+
+1. **replace directives** — stripped by gorelease. ❌
+2. **vendor/** — excluded by module zip spec. ❌
+3. **File GOPROXY** — gorelease uses GOPROXY like any Go tool. ✅
+
+The key insight is that gorelease's isolation is implemented by building
+a temporary external module, but it still honors the `GOPROXY` environment
+variable. The file proxy is not a hack or undocumented behavior — it is
+the canonical way to serve modules in air-gapped or controlled environments.
+
+#### Boundary Type Inventory
+
+The complete set of types that cross the stablerpc/grpc boundary (all
+derived from envoy and cncf proto stubs):
+
+| Type | Used By |
+|------|---------|
+| `CallOption` | All `*_grpc.pb.go` client methods |
+| `ClientConnInterface` | Generated client constructors |
+| `ClientStream` | Streaming client interfaces |
+| `ServerStream` | Streaming server interfaces |
+| `ServiceRegistrar` | Generated `Register*Server()` functions |
+| `ServiceDesc` | Generated `*_ServiceDesc` vars |
+| `MethodDesc` | Service descriptor method lists |
+| `StreamDesc` | Service descriptor stream lists |
+| `UnaryServerInterceptor` | Server option patterns |
+| `UnaryServerInfo` | Interceptor parameters |
+| `UnaryHandler` | Interceptor parameters |
+| `Server` | `NewServer()` forwarding |
+| `SupportPackageIsVersion{3-9}` | Proto stub version gate constants |
+| `codes.Code` | Status code parameters |
+| `status.Errorf` | Error construction |
+
+**None of these types are modified by our stability fixes.** They are
+stable across all grpc-go versions from their introduction onward. This
+is what makes the alias bridge safe — we are aliasing identical types.
+
+---
+
 ## Open Questions (Resolved)
 
 1. **Instruction format**: YAML. One master file

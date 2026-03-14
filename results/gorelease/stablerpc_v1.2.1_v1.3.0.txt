@@ -1,194 +1,97 @@
 # github.com/jmacd/stablerpc-go
 ## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/server
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/stats
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/benchmark/worker
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/codes
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/credentials
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/credentials/oauth
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/helloworld/greeter_client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/helloworld/greeter_server
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/helloworld/helloworld
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/helloworld/mock
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/helloworld/mock/mock_helloworld
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/route_guide/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/route_guide/routeguide
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/examples/route_guide/server
-## compatible changes
-package added
+AddrMetadataGRPCLB: added
+AddressType: added
+Backend: added
+GRPCLB: added
+KeepaliveEnforcementPolicy: added
+KeepaliveParams: added
+NewGRPCLBBalancer: added
 
 # github.com/jmacd/stablerpc-go/grpclb
-## compatible changes
-package added
+## incompatible changes
+AddressType: removed
+Backend: removed
+Balancer: removed
+GRPCLB: removed
+Metadata: removed
 
 # github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1
+## incompatible changes
+ClientStats.ClientRpcErrors: removed
+ClientStats.DroppedRequests: removed
+ClientStats.TotalRequests: removed
+LoadBalancerClient: removed
+LoadBalancerServer: removed
+LoadBalancer_BalanceLoadClient: removed
+LoadBalancer_BalanceLoadServer: removed
+NewLoadBalancerClient: removed
+RegisterLoadBalancerServer: removed
+Server.DropRequest: removed
 ## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/grpclog
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/grpclog/glogger
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/health
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/health/grpc_health_v1
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/http2
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/interop/server
-## compatible changes
-package added
+(*ClientStats).GetNumCallsFinished: added
+(*ClientStats).GetNumCallsFinishedKnownReceived: added
+(*ClientStats).GetNumCallsFinishedWithClientFailedToSend: added
+(*ClientStats).GetNumCallsFinishedWithDropForLoadBalancing: added
+(*ClientStats).GetNumCallsFinishedWithDropForRateLimiting: added
+(*ClientStats).GetNumCallsStarted: added
+(*ClientStats).GetTimestamp: added
+(*Duration).GetNanos: added
+(*Duration).GetSeconds: added
+(*InitialLoadBalanceRequest).GetName: added
+(*InitialLoadBalanceResponse).GetLoadBalancerDelegate: added
+(*Server).GetDropForLoadBalancing: added
+(*Server).GetDropForRateLimiting: added
+(*Server).GetIpAddress: added
+(*Server).GetLoadBalanceToken: added
+(*Server).GetPort: added
+ClientStats.NumCallsFinished: added
+ClientStats.NumCallsFinishedKnownReceived: added
+ClientStats.NumCallsFinishedWithClientFailedToSend: added
+ClientStats.NumCallsFinishedWithDropForLoadBalancing: added
+ClientStats.NumCallsFinishedWithDropForRateLimiting: added
+ClientStats.NumCallsStarted: added
+ClientStats.Timestamp: added
+Server.DropForLoadBalancing: added
+Server.DropForRateLimiting: added
+Timestamp: added
 
 # github.com/jmacd/stablerpc-go/keepalive
 ## compatible changes
-package added
+EnforcementPolicy: added
+ServerParameters: added
 
 # github.com/jmacd/stablerpc-go/metadata
 ## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/naming
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/peer
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/reflection
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/reflection/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stats
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stats/grpc_testing
-## compatible changes
-package added
+FromIncomingContext: added
+FromOutgoingContext: added
+NewIncomingContext: added
+NewOutgoingContext: added
 
 # github.com/jmacd/stablerpc-go/status
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/stress/client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stress/grpc_testing
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/stress/metrics_client
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/tap
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test/codec_perf
-## compatible changes
-package added
-
-# github.com/jmacd/stablerpc-go/test/grpc_testing
-## compatible changes
-package added
-
 # github.com/jmacd/stablerpc-go/transport
+## incompatible changes
+(*Stream).StatusCode: removed
+(*Stream).StatusDesc: removed
+ClientTransport.GetGoAwayReason: added
+ServerTransport.WriteStatus: changed from func(*Stream, github.com/jmacd/stablerpc-go/codes.Code, string) error to func(*Stream, *github.com/jmacd/stablerpc-go/status.Status) error
 ## compatible changes
-package added
+(*Stream).BytesReceived: added
+(*Stream).BytesSent: added
+(*Stream).Status: added
+GoAwayReason: added
+Invalid: added
+NoReason: added
+ServerConfig.KeepaliveParams: added
+ServerConfig.KeepalivePolicy: added
+TooManyPings: added
 
 # diagnostics
 go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
 v1.3.0 is not a valid semantic version for this release.
-version v1.3.0 already exists
+There are incompatible changes.

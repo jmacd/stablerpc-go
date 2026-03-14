@@ -233,6 +233,97 @@ v0.x (builds but no stability guarantee):
 
 ---
 
+## Iteration 6 — Protobuf Type-Identity Bridge ✅
+
+**Objective**: Eliminate the 96 subpackage build errors from iteration 5,
+all caused by protobuf type-identity mismatch between `stablerpc` types
+and external proto stubs that import `google.golang.org/grpc`.
+
+**Problem**: External proto-generated code (envoy control-plane, cncf/xds)
+uses `grpc.CallOption`, `grpc.ServiceRegistrar`, etc. Our module provides
+`stablerpc.CallOption`, `stablerpc.ServiceRegistrar`. Go's nominal type
+system treats these as incompatible, causing build failures in subpackages
+like `admin/test/`, `xds/`, `orca/` that import these stubs.
+
+**Solution**: Type-alias bridge module served via local file GOPROXY.
+
+1. **Type-alias bridge** (`compat/grpcbridge/`): A module declaring
+   `module google.golang.org/grpc` whose source is entirely Go type
+   aliases (`type CallOption = stablerpc.CallOption`). Includes
+   `codes/` and `status/` subpackages.
+
+2. **File GOPROXY**: The bridge is packaged as a module zip and served
+   from `/tmp/gorelease-proxy/google.golang.org/grpc/@v/`. gorelease
+   strips `replace` directives and ignores `vendor/`, but it honors
+   `GOPROXY`. Setting `GOPROXY=file:///tmp/gorelease-proxy,direct`
+   makes gorelease resolve `google.golang.org/grpc` to our bridge.
+
+3. **protoc-gen-go-stablerpc rename**: `cmd/protoc-gen-go-grpc/` is
+   renamed to `cmd/protoc-gen-go-stablerpc/` with hardcoded import
+   paths rewritten from `google.golang.org/grpc` to
+   `github.com/jmacd/stablerpc-go` (active from v1.30.0+).
+
+4. **modzip fix**: The toolkit's `createModuleZip` was using
+   `modzip.Create()` which produced empty 22-byte zips. Fixed to use
+   `modzip.CreateFromDir()`.
+
+**Bridge boundary types** (complete inventory):
+`CallOption`, `ClientConnInterface`, `ClientStream`, `ServerStream`,
+`ServiceRegistrar`, `UnaryServerInterceptor`, `UnaryServerInfo`,
+`UnaryHandler`, `ServiceDesc`, `MethodDesc`, `StreamDesc`, `Server`,
+`SupportPackageIsVersion{3-9}`, `codes.Code`, `status.Errorf`.
+None modified by our stability fixes.
+
+**Bridge activation**: v1.32.0+ (when `ServiceRegistrar` exists).
+
+**PROTOBUF.md open questions resolved**:
+- Q1: `cmd/protoc-gen-go-grpc` first appears at v1.30.0
+- Q2: `replace` doesn't work for gorelease; GOPROXY bridge solves it
+- Q3: OTel uses only full OTLP variant (not slim); collector/ stubs
+  have `Register*Server` / `*_ServiceDesc`
+- Q4: Generic streams feature doesn't affect bridge boundary types
+- Q5: Earliest OTel APIv2: collector root go.mod, July 2020
+
+**Results**: 172 transitions replayed.
+
+| Metric | Iteration 5 | Iteration 6 | Change |
+|--------|------------|------------|--------|
+| Root-pkg incompatible | 7 | 4 | -3 |
+| Subpkg build errors | 96 | 2 | **-94** |
+| Subpkg incompatible | — | 28 | — |
+
+The bridge eliminated **94 of 96** subpackage build errors. Remaining:
+- v1.19.1→v1.20.0, v1.20.0→v1.20.1: balancer/xds errors predating
+  ServiceRegistrar (bridge can't activate before v1.32.0).
+
+Root-package incompatible (all pre-existing):
+- v1.7.5→v1.8.0: ServiceConfig.LBPolicy method signature (Fix H gap)
+- v1.12.2→v1.13.0: ChannelzMetric moved to internal/channelz
+- v1.14.0→v1.15.0: ChannelzMetric/RegisterChannelz removed
+- v1.29.1→v1.30.0: AddrMetadataGRPCLB/Address/AddressType removed
+
+**Bugs fixed during iteration**:
+1. modzip: `zip.Create` → `zip.CreateFromDir` (empty 22-byte zips)
+2. Bridge version detection: `go list -m` returned `v0.0.0` from
+   replace directive; fixed by temporarily stripping replace/require
+   to get the real MVS-resolved version from transitive deps.
+3. go.sum checksum mismatch: bridge module checksums persisted in
+   go.sum across transitions, conflicting with real module checksums.
+   Fixed by stripping `google.golang.org/grpc` entries from go.sum
+   before build and cleaning module cache after gorelease.
+
+**Files changed**:
+- `cmd/stablerpc-step.sh`: protoc-gen-go-stablerpc rename, bridge
+  creation, GOPROXY integration
+- `cmd/stablerpc-toolkit/main.go`: modzip fix (Create → CreateFromDir)
+- `PROTOBUF.md`: open questions resolved, §14 bridge documentation
+- `AGENT_DESIGN.md`: §"The GOPROXY Bridge" (complete technical design)
+
+See AGENT_DESIGN.md §"The GOPROXY Bridge" for detailed technical
+documentation of the proxy approach.
+
+---
+
 ## Iteration Process (repeatable)
 
 Each iteration follows these steps:
