@@ -1,0 +1,23 @@
+# go.stablerpc.io/grpc
+## incompatible changes
+WithChannelzParentID: changed from func(*go.stablerpc.io/grpc/channelz.Identifier) DialOption to func(go.stablerpc.io/grpc/channelz.Identifier) DialOption
+## compatible changes
+(*ClientConn).CanonicalTarget: added
+NewClient: added
+
+# go.stablerpc.io/grpc/balancer
+## incompatible changes
+BuildOptions.ChannelzParentID: removed
+## compatible changes
+BuildOptions.ChannelzParent: added
+
+# go.stablerpc.io/grpc/resolver/dns
+## compatible changes
+SetResolvingTimeout: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.63.0 is not a valid semantic version for this release.
+There are incompatible changes.

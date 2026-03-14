@@ -1,0 +1,21 @@
+# go.stablerpc.io/grpc/balancer/weightedroundrobin
+## compatible changes
+SetBackendService: added
+
+# go.stablerpc.io/grpc/experimental
+## compatible changes
+AcceptCompressors: added
+
+# go.stablerpc.io/grpc/experimental/stats
+## compatible changes
+AsyncMetric: added
+AsyncMetricsRecorder: added
+Int64AsyncGaugeHandle: added
+MetricTypeIntAsyncGauge: added
+RegisterInt64AsyncGauge: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.78.0 is a valid semantic version for this release.

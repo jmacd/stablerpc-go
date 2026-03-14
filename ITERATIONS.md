@@ -375,24 +375,56 @@ transitions.
 
 ---
 
-## Iteration 8: Version-Aware Bridge
+## Iteration 8: Version-Aware Bridge & Era-Correct go.mod
 
 **Goal**: Eliminate the last build error by making the bridge activate at
-all versions, not just v1.32.0+.
+all versions, not just v1.32.0+. Fix synthetic go.mod files and validation.
 
 **Problem**: The bridge was gated on `type ServiceRegistrar` (v1.32.0+).
 At v1.20.0, `balancer/xds/` imports go-control-plane which imports
 `google.golang.org/grpc` expecting `ClientConnInterface` and `CallOption`.
 Without the bridge, these are incompatible types.
 
-**Fix**: Remove the ServiceRegistrar gate. Make the bridge version-aware:
-- Core types (CallOption, Server, StreamDesc, etc.) — always aliased
-- ClientConnInterface — aliased from v1.27.0+, defined as real interface
-  before (satisfied by `*ClientConn` via aliased parameter types)
-- ServiceRegistrar — aliased from v1.32.0+, defined as real interface
-  before (satisfied by `*Server.RegisterService`)
+**Fixes**:
+1. Remove the ServiceRegistrar gate. Make the bridge version-aware:
+   - Core types (CallOption, Server, StreamDesc, etc.) — always aliased
+   - ClientConnInterface — aliased from v1.27.0+, defined as real interface
+     before (satisfied by `*ClientConn` via aliased parameter types)
+   - ServiceRegistrar — aliased from v1.32.0+, defined as real interface
+     before (satisfied by `*Server.RegisterService`)
+2. Regenerated all 36 synthetic go.mod files (v1.0.0–v1.14.0) with
+   era-correct dependencies (protobuf v1.2.0, go 1.13, conditional genproto)
+3. Bridge proxy serves all 177 grpc-go versions (constant bridge content)
+4. Conditional bridge replace (only when envoy/control-plane deps exist)
+5. Run `go mod tidy` for all versions (ensures go.sum completeness)
+6. Validation hardening: check-results.sh, detail-results.sh scripts;
+   gorelease exit code capture; output validation in replay-all.sh
 
-**Status**: In progress.
+**Results** (replay 8f, commit TBD):
+
+| Metric | Iter 7 | Iter 8 | Delta |
+|--------|--------|--------|-------|
+| Build errors | 1 | **0** | -1 ✅ |
+| Root incompatible | 7 | **9** | +2 (newly visible) |
+| Analysis failures | unknown | **0** | fixed |
+| Sub incompatible transitions | 55 | **60** | +5 (newly visible) |
+
+Root-package incompatible changes (9):
+
+| Transition | Issue | Category |
+|---|---|---|
+| v1.7.5→v1.8.0 | ServiceConfig.LBPolicy return type | type change |
+| v1.12.2→v1.13.0 | ChannelzMetric → internal/channelz | package move |
+| v1.14.0→v1.15.0 | ChannelzMetric, RegisterChannelz removed | removal |
+| v1.29.1→v1.30.0 | Balancer, BalancerConfig, RoundRobin etc. (11 symbols) | removal |
+| v1.33.3→v1.34.0 | MethodConfig → internal/serviceconfig | package move |
+| v1.45.0→v1.46.0 | WithBalancerName removed, WithChannelzParentID changed | removal+change |
+| v1.59.0→v1.60.0 | WithServiceConfig removed | removal |
+| v1.62.2→v1.63.0 | WithChannelzParentID *Identifier→Identifier | type change |
+| v1.65.1→v1.66.0 | SharedBufferPool, RecvBufferPool etc. (4 symbols) | removal |
+
+Note: The +2 root incompatible vs iter 7 are newly visible because iteration 7
+had analysis failures (go.sum diagnostics) that masked these transitions.
 
 ---
 

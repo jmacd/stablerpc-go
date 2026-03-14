@@ -1,0 +1,47 @@
+# go.stablerpc.io/grpc/balancer/pickfirst
+## incompatible changes
+ShuffleAddressListForTesting: removed
+Shuffler: removed
+## compatible changes
+EnableHealthListener: added
+
+# go.stablerpc.io/grpc/balancer/pickfirst/pickfirstleaf
+## incompatible changes
+Name: changed from var to const
+
+# go.stablerpc.io/grpc/experimental/stats
+## incompatible changes
+MetricsRecorder.RecordInt64UpDownCount: added
+## compatible changes
+Int64UpDownCountHandle: added
+MetricTypeIntUpDownCount: added
+RegisterInt64UpDownCount: added
+
+# go.stablerpc.io/grpc/mem
+## incompatible changes
+BufferSlice.Reader: changed from func() Reader to func() *Reader
+Reader: changed from interface{Close() error; Remaining() int; Reset(s BufferSlice); io.Reader; io.ByteReader} to struct{data BufferSlice; len int; bufferIdx int}
+
+# go.stablerpc.io/grpc/orca
+## incompatible changes
+(*Service).StreamCoreMetrics: changed from func(*github.com/cncf/xds/go/xds/service/orca/v3.OrcaLoadReportRequest, github.com/cncf/xds/go/xds/service/orca/v3.OpenRcaService_StreamCoreMetricsServer) error to func(*github.com/cncf/xds/go/xds/service/orca/v3.OrcaLoadReportRequest, github.com/cncf/xds/go/xds/service/orca/v3.OpenRcaService_StreamCoreMetricsServer) error
+
+# go.stablerpc.io/grpc/xds/bootstrap
+## incompatible changes
+Credentials: removed
+GetCredentials: removed
+RegisterCredentials: removed
+## compatible changes
+CallCredentials: added
+ChannelCredentials: added
+GetCallCredentials: added
+GetChannelCredentials: added
+RegisterCallCredentials: added
+RegisterChannelCredentials: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.77.0 is not a valid semantic version for this release.
+There are incompatible changes.

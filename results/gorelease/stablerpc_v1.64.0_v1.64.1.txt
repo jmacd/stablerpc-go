@@ -1,0 +1,10 @@
+# go.stablerpc.io/grpc/metadata
+## incompatible changes
+MD.String: removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.64.1 is not a valid semantic version for this release.
+There are incompatible changes.

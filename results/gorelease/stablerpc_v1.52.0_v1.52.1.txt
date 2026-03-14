@@ -1,0 +1,15 @@
+# go.stablerpc.io/grpc/balancer/grpclb/grpclbstate
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/balancer/grpclb/state
+## compatible changes
+package added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+required module cloud.google.com/go/storage@v1.27.0 retracted by module author: due to https://github.com/googleapis/google-cloud-go/issues/6857
+
+# summary
+v1.52.1 is not a valid semantic version for this release.
+There are incompatible changes.

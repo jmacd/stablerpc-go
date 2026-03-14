@@ -1,0 +1,9 @@
+# go.stablerpc.io/grpc/stats
+## compatible changes
+DelayedPickComplete: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.75.0 is a valid semantic version for this release.

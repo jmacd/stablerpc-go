@@ -1,0 +1,14 @@
+# go.stablerpc.io/grpc/credentials/jwt
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/xds
+## incompatible changes
+ClientPoolForTesting: changed from func(*go.stablerpc.io/grpc/xds/internal/xdsclient.Pool) go.stablerpc.io/grpc.ServerOption to func(*go.stablerpc.io/grpc/internal/xds/xdsclient.Pool) go.stablerpc.io/grpc.ServerOption
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.76.0 is not a valid semantic version for this release.
+There are incompatible changes.
