@@ -6,6 +6,29 @@ through `stablerpc-step.sh`, applies accumulated fixes, and runs
 `gorelease` to validate that no incompatible changes remain in the
 root package. The goal is convergence: zero root-package breaks.
 
+## Progress Summary
+
+| Iteration | Root Incompat | Build Errors | Sub Incompat | Analysis Failures | Key Change |
+|-----------|:------------:|:------------:|:------------:|:-----------------:|------------|
+| 1 | 0* | — | — | — | Baseline (false positive) |
+| 2 | 7 | — | — | — | Real baseline (mkmodzip fix) |
+| 3 | — | — | — | — | AST toolkit (interrupted) |
+| 4 | 0 | — | — | — | Toolkit integration |
+| 5 | 0 | 96 | 0 | — | Subpackage expansion |
+| 6 | 4 | 2 | 28 | — | GOPROXY bridge |
+| 7 | 4 | 1 | 27 | — | Module rename |
+| 8 | **9** | **0** | **60** | **0** | Version-aware bridge |
+
+\* Iteration 1 was a false positive — only 54/172 transitions were validated.
+
+**Measurement note**: Iterations 1–7 had no validation of gorelease output
+quality. Gorelease could fail silently (e.g., go.sum diagnostics preventing
+analysis), and the script would interpret empty output as "no incompatible
+changes." Iteration 8 added validation scripts (`check-results.sh`,
+`detail-results.sh`) that detect analysis failures. The jump from 4→9
+root incompatible in iteration 8 is partly because 5 previously-masked
+transitions became visible through better analysis.
+
 ---
 
 ## Iteration 1 — Baseline (Sessions 1–7)
@@ -288,9 +311,14 @@ None modified by our stability fixes.
 
 | Metric | Iteration 5 | Iteration 6 | Change |
 |--------|------------|------------|--------|
-| Root-pkg incompatible | 7 | 4 | -3 |
+| Root-pkg incompatible | 0† | 4 | +4 (newly visible) |
 | Subpkg build errors | 96 | 2 | **-94** |
 | Subpkg incompatible | — | 28 | — |
+
+† Iteration 5 reported 0 root incompatible, but this was with the
+`stablerpc` package name and without subpackage bridge analysis. The
+4 root incompatibles in iteration 6 were likely masked in iteration 5
+by silent gorelease failures (no output validation existed).
 
 The bridge eliminated **94 of 96** subpackage build errors. Remaining:
 - v1.19.1→v1.20.0, v1.20.0→v1.20.1: balancer/xds errors predating
@@ -375,56 +403,102 @@ transitions.
 
 ---
 
-## Iteration 8: Version-Aware Bridge & Era-Correct go.mod
+## Iteration 8: Version-Aware Bridge & Era-Correct go.mod ✅
 
 **Goal**: Eliminate the last build error by making the bridge activate at
-all versions, not just v1.32.0+. Fix synthetic go.mod files and validation.
+all versions, not just v1.32.0+. Fix synthetic go.mod files. Add validation
+to detect silent gorelease failures.
 
 **Problem**: The bridge was gated on `type ServiceRegistrar` (v1.32.0+).
 At v1.20.0, `balancer/xds/` imports go-control-plane which imports
 `google.golang.org/grpc` expecting `ClientConnInterface` and `CallOption`.
-Without the bridge, these are incompatible types.
+Without the bridge, these are incompatible types. Additionally, synthetic
+go.mod files used modern dependencies (protobuf v1.5.4, 2023) with 2017
+code, causing type-identity mismatches and go.sum incompleteness.
 
 **Fixes**:
-1. Remove the ServiceRegistrar gate. Make the bridge version-aware:
+
+1. **Version-aware bridge**: Remove the ServiceRegistrar gate. Bridge now
+   activates at ALL grpc-go versions:
    - Core types (CallOption, Server, StreamDesc, etc.) — always aliased
    - ClientConnInterface — aliased from v1.27.0+, defined as real interface
      before (satisfied by `*ClientConn` via aliased parameter types)
    - ServiceRegistrar — aliased from v1.32.0+, defined as real interface
      before (satisfied by `*Server.RegisterService`)
-2. Regenerated all 36 synthetic go.mod files (v1.0.0–v1.14.0) with
-   era-correct dependencies (protobuf v1.2.0, go 1.13, conditional genproto)
-3. Bridge proxy serves all 177 grpc-go versions (constant bridge content)
-4. Conditional bridge replace (only when envoy/control-plane deps exist)
-5. Run `go mod tidy` for all versions (ensures go.sum completeness)
-6. Validation hardening: check-results.sh, detail-results.sh scripts;
-   gorelease exit code capture; output validation in replay-all.sh
+   - Bridge conditionally imports `"context"` only when real interfaces
+     are defined (Go forbids unused imports)
 
-**Results** (replay 8f, commit TBD):
+2. **Era-correct synthetic go.mod**: Regenerated all 36 files (v1.0.0–v1.14.0)
+   based on grpc-go's initial go.mod commit (ce4f3c8a, Aug 2018):
+   - `github.com/golang/protobuf v1.2.0` (not v1.5.4)
+   - `go 1.13` (not `go 1.25.0`)
+   - Conditional genproto (v1.3.0+ only; v1.0.5–v1.2.1 didn't use it)
+
+3. **Bridge proxy at all versions**: Proxy now serves bridge modules at all
+   177 grpc-go v1.x versions (constant content, different version labels).
+   Previously only served the single MVS-detected version per transition.
+
+4. **Conditional bridge replace**: Only add `replace google.golang.org/grpc`
+   when go.mod contains envoy/control-plane/cncf deps. Prevents go.sum
+   corruption at early versions that don't need the bridge locally.
+
+5. **go mod tidy for all versions**: Ensures go.sum completeness before
+   gorelease runs (not just pre-module versions).
+
+6. **Validation hardening**:
+   - `cmd/check-results.sh`: summarize gorelease results (analysis failures,
+     build errors, root/sub incompatible counts)
+   - `cmd/detail-results.sh`: show per-transition incompatible change details
+   - `cmd/replay-all.sh`: result count validation, analysis failure detection
+   - gorelease exit code captured separately; output validated for real analysis
+   - `# summary` without package headers = valid (no changes, not a failure)
+
+**Results** (replay 8f, commit c85d481):
 
 | Metric | Iter 7 | Iter 8 | Delta |
 |--------|--------|--------|-------|
 | Build errors | 1 | **0** | -1 ✅ |
-| Root incompatible | 7 | **9** | +2 (newly visible) |
-| Analysis failures | unknown | **0** | fixed |
-| Sub incompatible transitions | 55 | **60** | +5 (newly visible) |
+| Root incompatible | 4† | **9** | +5 (newly visible) |
+| Analysis failures | unknown | **0** | now measured |
+| Sub incompat (transitions) | 27† | **60** | +33 (newly visible) |
 
-Root-package incompatible changes (9):
+† Iteration 7 counts were unreliable — no validation of gorelease output
+quality. Some transitions had silent analysis failures (go.sum diagnostics)
+that masked incompatible changes.
 
-| Transition | Issue | Category |
+**Root-package incompatible changes** (9 transitions, all are real grpc-go
+API breaks not yet addressed by our stability fixes):
+
+| Transition | Symbols | Category |
 |---|---|---|
-| v1.7.5→v1.8.0 | ServiceConfig.LBPolicy return type | type change |
-| v1.12.2→v1.13.0 | ChannelzMetric → internal/channelz | package move |
-| v1.14.0→v1.15.0 | ChannelzMetric, RegisterChannelz removed | removal |
-| v1.29.1→v1.30.0 | Balancer, BalancerConfig, RoundRobin etc. (11 symbols) | removal |
-| v1.33.3→v1.34.0 | MethodConfig → internal/serviceconfig | package move |
-| v1.45.0→v1.46.0 | WithBalancerName removed, WithChannelzParentID changed | removal+change |
-| v1.59.0→v1.60.0 | WithServiceConfig removed | removal |
-| v1.62.2→v1.63.0 | WithChannelzParentID *Identifier→Identifier | type change |
-| v1.65.1→v1.66.0 | SharedBufferPool, RecvBufferPool etc. (4 symbols) | removal |
+| v1.7.5→v1.8.0 | ServiceConfig.LBPolicy return type (`Balancer`→`*string`) | type change |
+| v1.12.2→v1.13.0 | ChannelzMetric return types (→ `internal/channelz`) | package move |
+| v1.14.0→v1.15.0 | ChannelzMetric, RegisterChannelz (3 symbols) | removal |
+| v1.29.1→v1.30.0 | Balancer, BalancerConfig, RoundRobin, etc. (11 symbols) | removal |
+| v1.33.3→v1.34.0 | MethodConfig type identity (→ `internal/serviceconfig`) | package move |
+| v1.45.0→v1.46.0 | WithBalancerName, WithChannelzParentID (`int64`→`*Identifier`) | removal+change |
+| v1.59.0→v1.60.0 | WithServiceConfig | removal |
+| v1.62.2→v1.63.0 | WithChannelzParentID (`*Identifier`→`Identifier`) | type change |
+| v1.65.1→v1.66.0 | SharedBufferPool, RecvBufferPool, etc. (4 symbols) | removal |
 
-Note: The +2 root incompatible vs iter 7 are newly visible because iteration 7
-had analysis failures (go.sum diagnostics) that masked these transitions.
+**Bugs fixed during iteration**:
+1. `v0.0.0` require in go.mod — gorelease strips replace, can't find v0.0.0
+   from proxy → silent failure. Fix: don't add the require (replace alone
+   suffices for local builds).
+2. Analysis failure detection — `# diagnostics` + `# summary` without package
+   headers is a valid clean result, not a failure. Only `# diagnostics`
+   without `# summary` indicates a real problem.
+3. Replay output swallowing gorelease exit codes via `|| true`.
+
+**Files changed**:
+- `cmd/stablerpc-step.sh`: version-aware bridge, conditional replace,
+  go mod tidy, gorelease validation, all-version proxy
+- `cmd/replay-all.sh`: result count validation, analysis failure detection
+- `cmd/check-results.sh`: new — result summary script
+- `cmd/detail-results.sh`: new — detailed incompatible change report
+- `cmd/clean-replay.sh`: new — cleanup script for replay state
+- `gomod-synth/v*/go.mod`: 36 files regenerated with era-correct deps
+- `ITERATIONS.md`: comprehensive update
 
 ---
 
@@ -432,11 +506,12 @@ had analysis failures (go.sum diagnostics) that masked these transitions.
 
 Each iteration follows these steps:
 
-1. **Clean slate**: `rm -rf output/`, `git init` in output/
+1. **Clean slate**: `bash cmd/clean-replay.sh`
 2. **Replay**: `bash cmd/replay-all.sh` — runs stablerpc-step.sh
    for all 172 transitions
-3. **Inspect results**: check `results/gorelease/` for incompatible
-   changes across all public packages (root + subpackages)
+3. **Inspect results**: `bash cmd/check-results.sh` for summary,
+   `bash cmd/detail-results.sh` for root-package incompatible details,
+   `bash cmd/detail-results.sh -v` for sub-package details
 4. **Analyze breaks**: categorize each break (removal vs. change,
    root vs. subpackage)
 5. **Design fixes**: choose technique from PLAYBOOK.md
