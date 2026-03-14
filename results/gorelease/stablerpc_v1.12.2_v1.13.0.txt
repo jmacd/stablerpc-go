@@ -1,29 +1,29 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## incompatible changes
-(*ClientConn).ChannelzMetric: changed from func() *github.com/jmacd/stablerpc-go/channelz.ChannelInternalMetric to func() *github.com/jmacd/stablerpc-go/internal/channelz.ChannelInternalMetric
-(*Server).ChannelzMetric: changed from func() *github.com/jmacd/stablerpc-go/channelz.ServerInternalMetric to func() *github.com/jmacd/stablerpc-go/internal/channelz.ServerInternalMetric
+(*ClientConn).ChannelzMetric: changed from func() *go.stablerpc.io/grpc/channelz.ChannelInternalMetric to func() *go.stablerpc.io/grpc/internal/channelz.ChannelInternalMetric
+(*Server).ChannelzMetric: changed from func() *go.stablerpc.io/grpc/channelz.ServerInternalMetric to func() *go.stablerpc.io/grpc/internal/channelz.ServerInternalMetric
 
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## compatible changes
 ConnectivityStateEvaluator: added
 
-# github.com/jmacd/stablerpc-go/balancer/grpclb
+# go.stablerpc.io/grpc/balancer/grpclb
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/balancer/grpclb/grpc_lb_v1
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/benchmark
+# go.stablerpc.io/grpc/benchmark
 ## compatible changes
 NewClientConnWithContext: added
 
-# github.com/jmacd/stablerpc-go/channelz
+# go.stablerpc.io/grpc/channelz
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/channelz/grpc_channelz_v1
+# go.stablerpc.io/grpc/channelz/grpc_channelz_v1
 ## compatible changes
 (*ChannelTrace).GetCreationTimestamp: added
 (*ChannelTrace).GetEvents: added
@@ -42,11 +42,11 @@ ChannelTraceEvent_Severity_name: added
 ChannelTraceEvent_Severity_value: added
 ChannelTraceEvent_SubchannelRef: added
 
-# github.com/jmacd/stablerpc-go/credentials/alts
+# go.stablerpc.io/grpc/credentials/alts
 ## compatible changes
 AuthInfoFromContext: added
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/proto/grpc_gcp
+# go.stablerpc.io/grpc/credentials/alts/core/proto/grpc_gcp
 ## incompatible changes
 AltsContext: old is comparable, new is not
 Endpoint: old is comparable, new is not
@@ -161,7 +161,7 @@ StartServerHandshakeReq.XXX_NoUnkeyedLiteral: added
 StartServerHandshakeReq.XXX_sizecache: added
 StartServerHandshakeReq.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1/messages
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1/messages
 ## incompatible changes
 (*ClientStats).GetNumCallsFinishedWithDropForLoadBalancing: removed
 (*ClientStats).GetNumCallsFinishedWithDropForRateLimiting: removed
@@ -184,11 +184,11 @@ ClientStats.CallsFinishedWithDrop: added
 ClientStatsPerToken: added
 Server.Drop: added
 
-# github.com/jmacd/stablerpc-go/status
+# go.stablerpc.io/grpc/status
 ## compatible changes
 FromContextError: added
 
-# github.com/jmacd/stablerpc-go/test/leakcheck
+# go.stablerpc.io/grpc/test/leakcheck
 ## incompatible changes
 package removed
 

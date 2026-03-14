@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 (*ClientConn).GetMethodConfig: added
 EmptyCallOption: added
@@ -13,27 +13,27 @@ WithDefaultCallOptions: added
 WithInitialConnWindowSize: added
 WithInitialWindowSize: added
 
-# github.com/jmacd/stablerpc-go/examples/helloworld/mock
+# go.stablerpc.io/grpc/examples/helloworld/mock
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/examples/helloworld/mock/mock_helloworld
+# go.stablerpc.io/grpc/examples/helloworld/mock/mock_helloworld
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/examples/helloworld/mock_helloworld
+# go.stablerpc.io/grpc/examples/helloworld/mock_helloworld
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/route_guide/mock_routeguide
+# go.stablerpc.io/grpc/examples/route_guide/mock_routeguide
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/stats
+# go.stablerpc.io/grpc/stats
 ## compatible changes
 RPCTagInfo.FailFast: added
 
-# github.com/jmacd/stablerpc-go/stats/grpc_testing
+# go.stablerpc.io/grpc/stats/grpc_testing
 ## incompatible changes
 TestServiceClient.ClientStreamCall: added
 TestServiceClient.ServerStreamCall: added
@@ -47,7 +47,7 @@ TestService_ClientStreamCallServer: added
 TestService_ServerStreamCallClient: added
 TestService_ServerStreamCallServer: added
 
-# github.com/jmacd/stablerpc-go/transport
+# go.stablerpc.io/grpc/transport
 ## compatible changes
 CallHdr.Creds: added
 ConnectOptions.InitialConnWindowSize: added

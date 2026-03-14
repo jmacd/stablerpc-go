@@ -1,46 +1,46 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 ForceCodec: added
 ForceCodecCallOption: added
 WithContextDialer: added
 
-# github.com/jmacd/stablerpc-go/balancer/xds
+# go.stablerpc.io/grpc/balancer/xds
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/balancer/xds/edsbalancer
+# go.stablerpc.io/grpc/balancer/xds/edsbalancer
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/authentication/client
+# go.stablerpc.io/grpc/examples/features/authentication/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/authentication/oauth/client
+# go.stablerpc.io/grpc/examples/features/authentication/oauth/client
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/examples/features/authentication/oauth/server
+# go.stablerpc.io/grpc/examples/features/authentication/oauth/server
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/examples/features/authentication/server
+# go.stablerpc.io/grpc/examples/features/authentication/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/keepalive/client
+# go.stablerpc.io/grpc/examples/features/keepalive/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/keepalive/server
+# go.stablerpc.io/grpc/examples/features/keepalive/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/reflection/server
+# go.stablerpc.io/grpc/examples/features/reflection/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/interop
+# go.stablerpc.io/grpc/interop
 ## compatible changes
 DoGoogleDefaultCredentials: added
 

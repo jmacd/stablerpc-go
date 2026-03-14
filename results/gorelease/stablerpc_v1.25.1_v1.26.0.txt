@@ -1,10 +1,10 @@
-# github.com/jmacd/stablerpc-go/attributes
+# go.stablerpc.io/grpc/attributes
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## incompatible changes
-ClientConn.ResolveNow: changed from func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOption) to func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOptions)
+ClientConn.ResolveNow: changed from func(go.stablerpc.io/grpc/resolver.ResolveNowOption) to func(go.stablerpc.io/grpc/resolver.ResolveNowOptions)
 ClientConn.UpdateState: added
 ## compatible changes
 PickInfo: added
@@ -15,7 +15,7 @@ SubConnState.ConnectionError: added
 TransientFailureError: added
 V2Picker: added
 
-# github.com/jmacd/stablerpc-go/balancer/base
+# go.stablerpc.io/grpc/balancer/base
 ## compatible changes
 NewBalancerBuilderV2: added
 NewErrPickerV2: added
@@ -23,12 +23,12 @@ PickerBuildInfo: added
 SubConnInfo: added
 V2PickerBuilder: added
 
-# github.com/jmacd/stablerpc-go/benchmark/stats
+# go.stablerpc.io/grpc/benchmark/stats
 ## compatible changes
 BenchResults.GoVersion: added
 BenchResults.GrpcVersion: added
 
-# github.com/jmacd/stablerpc-go/interop/grpc_testing
+# go.stablerpc.io/grpc/interop/grpc_testing
 ## compatible changes
 (*SimpleRequest).GetFillGrpclbRouteType: added
 (*SimpleResponse).GetGrpclbRouteType: added
@@ -41,24 +41,24 @@ GrpclbRouteType_value: added
 SimpleRequest.FillGrpclbRouteType: added
 SimpleResponse.GrpclbRouteType: added
 
-# github.com/jmacd/stablerpc-go/interop/grpclb_fallback
+# go.stablerpc.io/grpc/interop/grpclb_fallback
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/resolver
+# go.stablerpc.io/grpc/resolver
 ## compatible changes
 Address.Attributes: added
 BuildOptions: added
 ResolveNowOptions: added
 State.Attributes: added
 
-# github.com/jmacd/stablerpc-go/resolver/manual
+# go.stablerpc.io/grpc/resolver/manual
 ## incompatible changes
-(*Resolver).Build: changed from func(github.com/jmacd/stablerpc-go/resolver.Target, github.com/jmacd/stablerpc-go/resolver.ClientConn, github.com/jmacd/stablerpc-go/resolver.BuildOption) (github.com/jmacd/stablerpc-go/resolver.Resolver, error) to func(github.com/jmacd/stablerpc-go/resolver.Target, github.com/jmacd/stablerpc-go/resolver.ClientConn, github.com/jmacd/stablerpc-go/resolver.BuildOptions) (github.com/jmacd/stablerpc-go/resolver.Resolver, error)
-(*Resolver).ResolveNow: changed from func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOption) to func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOptions)
-Resolver.ResolveNowCallback: changed from func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOption) to func(github.com/jmacd/stablerpc-go/resolver.ResolveNowOptions)
+(*Resolver).Build: changed from func(go.stablerpc.io/grpc/resolver.Target, go.stablerpc.io/grpc/resolver.ClientConn, go.stablerpc.io/grpc/resolver.BuildOption) (go.stablerpc.io/grpc/resolver.Resolver, error) to func(go.stablerpc.io/grpc/resolver.Target, go.stablerpc.io/grpc/resolver.ClientConn, go.stablerpc.io/grpc/resolver.BuildOptions) (go.stablerpc.io/grpc/resolver.Resolver, error)
+(*Resolver).ResolveNow: changed from func(go.stablerpc.io/grpc/resolver.ResolveNowOption) to func(go.stablerpc.io/grpc/resolver.ResolveNowOptions)
+Resolver.ResolveNowCallback: changed from func(go.stablerpc.io/grpc/resolver.ResolveNowOption) to func(go.stablerpc.io/grpc/resolver.ResolveNowOptions)
 
-# github.com/jmacd/stablerpc-go/stats
+# go.stablerpc.io/grpc/stats
 ## incompatible changes
 InHeader: old is comparable, new is not
 InTrailer: old is comparable, new is not

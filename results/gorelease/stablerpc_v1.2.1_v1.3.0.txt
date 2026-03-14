@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 AddrMetadataGRPCLB: added
 AddressType: added
@@ -8,7 +8,7 @@ KeepaliveEnforcementPolicy: added
 KeepaliveParams: added
 NewGRPCLBBalancer: added
 
-# github.com/jmacd/stablerpc-go/grpclb
+# go.stablerpc.io/grpc/grpclb
 ## incompatible changes
 AddressType: removed
 Backend: removed
@@ -16,7 +16,7 @@ Balancer: removed
 GRPCLB: removed
 Metadata: removed
 
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1
 ## incompatible changes
 ClientStats.ClientRpcErrors: removed
 ClientStats.DroppedRequests: removed
@@ -56,28 +56,28 @@ Server.DropForLoadBalancing: added
 Server.DropForRateLimiting: added
 Timestamp: added
 
-# github.com/jmacd/stablerpc-go/keepalive
+# go.stablerpc.io/grpc/keepalive
 ## compatible changes
 EnforcementPolicy: added
 ServerParameters: added
 
-# github.com/jmacd/stablerpc-go/metadata
+# go.stablerpc.io/grpc/metadata
 ## compatible changes
 FromIncomingContext: added
 FromOutgoingContext: added
 NewIncomingContext: added
 NewOutgoingContext: added
 
-# github.com/jmacd/stablerpc-go/status
+# go.stablerpc.io/grpc/status
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/transport
+# go.stablerpc.io/grpc/transport
 ## incompatible changes
 (*Stream).StatusCode: removed
 (*Stream).StatusDesc: removed
 ClientTransport.GetGoAwayReason: added
-ServerTransport.WriteStatus: changed from func(*Stream, github.com/jmacd/stablerpc-go/codes.Code, string) error to func(*Stream, *github.com/jmacd/stablerpc-go/status.Status) error
+ServerTransport.WriteStatus: changed from func(*Stream, go.stablerpc.io/grpc/codes.Code, string) error to func(*Stream, *go.stablerpc.io/grpc/status.Status) error
 ## compatible changes
 (*Stream).BytesReceived: added
 (*Stream).BytesSent: added

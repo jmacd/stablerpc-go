@@ -1,26 +1,26 @@
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## incompatible changes
 V2Balancer: removed
 V2Picker: removed
 
-# github.com/jmacd/stablerpc-go/balancer/base
+# go.stablerpc.io/grpc/balancer/base
 ## incompatible changes
 NewBalancerBuilderV2: removed
 V2PickerBuilder: removed
 
-# github.com/jmacd/stablerpc-go/credentials
+# go.stablerpc.io/grpc/credentials
 ## compatible changes
 TLSInfo.SPIFFEID: added
 
-# github.com/jmacd/stablerpc-go/credentials/sts
+# go.stablerpc.io/grpc/credentials/sts
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/credentials/tls/certprovider
+# go.stablerpc.io/grpc/credentials/tls/certprovider
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/grpclog
+# go.stablerpc.io/grpc/grpclog
 ## incompatible changes
 LoggerV2.Error: added
 LoggerV2.Errorf: added
@@ -38,13 +38,13 @@ LoggerV2.Warningln: added
 ## compatible changes
 Component: added
 
-# github.com/jmacd/stablerpc-go/interop/grpc_testing
+# go.stablerpc.io/grpc/interop/grpc_testing
 ## compatible changes
 (*LoadBalancerStatsResponse).GetRpcsByMethod: added
 LoadBalancerStatsResponse.RpcsByMethod: added
 LoadBalancerStatsResponse_RpcsByPeer: added
 
-# github.com/jmacd/stablerpc-go/xds/experimental
+# go.stablerpc.io/grpc/xds/experimental
 ## incompatible changes
 package removed
 

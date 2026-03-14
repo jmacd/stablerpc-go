@@ -1,53 +1,53 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 ChainStreamInterceptor: added
 ChainUnaryInterceptor: added
 
-# github.com/jmacd/stablerpc-go/balancer/grpclb/grpc_lb_v1
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
 ## incompatible changes
-NewLoadBalancerClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) LoadBalancerClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) LoadBalancerClient
+NewLoadBalancerClient: changed from func(*go.stablerpc.io/grpc.ClientConn) LoadBalancerClient to func(go.stablerpc.io/grpc.ClientConnInterface) LoadBalancerClient
 
-# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
+# go.stablerpc.io/grpc/benchmark/grpc_testing
 ## incompatible changes
-NewBenchmarkServiceClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) BenchmarkServiceClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) BenchmarkServiceClient
-NewWorkerServiceClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) WorkerServiceClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) WorkerServiceClient
+NewBenchmarkServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) BenchmarkServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) BenchmarkServiceClient
+NewWorkerServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) WorkerServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) WorkerServiceClient
 
-# github.com/jmacd/stablerpc-go/channelz/grpc_channelz_v1
+# go.stablerpc.io/grpc/channelz/grpc_channelz_v1
 ## incompatible changes
-NewChannelzClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) ChannelzClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) ChannelzClient
+NewChannelzClient: changed from func(*go.stablerpc.io/grpc.ClientConn) ChannelzClient to func(go.stablerpc.io/grpc.ClientConnInterface) ChannelzClient
 
-# github.com/jmacd/stablerpc-go/examples/features/proto/echo
+# go.stablerpc.io/grpc/examples/features/proto/echo
 ## incompatible changes
-NewEchoClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) EchoClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) EchoClient
+NewEchoClient: changed from func(*go.stablerpc.io/grpc.ClientConn) EchoClient to func(go.stablerpc.io/grpc.ClientConnInterface) EchoClient
 
-# github.com/jmacd/stablerpc-go/examples/features/xds/client
+# go.stablerpc.io/grpc/examples/features/xds/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/xds/server
+# go.stablerpc.io/grpc/examples/features/xds/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/helloworld/helloworld
+# go.stablerpc.io/grpc/examples/helloworld/helloworld
 ## incompatible changes
-NewGreeterClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) GreeterClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) GreeterClient
+NewGreeterClient: changed from func(*go.stablerpc.io/grpc.ClientConn) GreeterClient to func(go.stablerpc.io/grpc.ClientConnInterface) GreeterClient
 
-# github.com/jmacd/stablerpc-go/examples/route_guide/routeguide
+# go.stablerpc.io/grpc/examples/route_guide/routeguide
 ## incompatible changes
-NewRouteGuideClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) RouteGuideClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) RouteGuideClient
+NewRouteGuideClient: changed from func(*go.stablerpc.io/grpc.ClientConn) RouteGuideClient to func(go.stablerpc.io/grpc.ClientConnInterface) RouteGuideClient
 
-# github.com/jmacd/stablerpc-go/grpclog
+# go.stablerpc.io/grpc/grpclog
 ## compatible changes
 DepthLoggerV2: added
 
-# github.com/jmacd/stablerpc-go/health/grpc_health_v1
+# go.stablerpc.io/grpc/health/grpc_health_v1
 ## incompatible changes
-NewHealthClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) HealthClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) HealthClient
+NewHealthClient: changed from func(*go.stablerpc.io/grpc.ClientConn) HealthClient to func(go.stablerpc.io/grpc.ClientConnInterface) HealthClient
 
-# github.com/jmacd/stablerpc-go/interop/grpc_testing
+# go.stablerpc.io/grpc/interop/grpc_testing
 ## incompatible changes
-NewTestServiceClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) TestServiceClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) TestServiceClient
-NewUnimplementedServiceClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) UnimplementedServiceClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) UnimplementedServiceClient
+NewTestServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) TestServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) TestServiceClient
+NewUnimplementedServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) UnimplementedServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) UnimplementedServiceClient
 ## compatible changes
 (*SimpleResponse).GetHostname: added
 LoadBalancerStatsRequest: added
@@ -59,37 +59,37 @@ RegisterLoadBalancerStatsServiceServer: added
 SimpleResponse.Hostname: added
 UnimplementedLoadBalancerStatsServiceServer: added
 
-# github.com/jmacd/stablerpc-go/interop/xds/client
+# go.stablerpc.io/grpc/interop/xds/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/interop/xds/server
+# go.stablerpc.io/grpc/interop/xds/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/profiling/proto
+# go.stablerpc.io/grpc/profiling/proto
 ## incompatible changes
-NewProfilingClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) ProfilingClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) ProfilingClient
+NewProfilingClient: changed from func(*go.stablerpc.io/grpc.ClientConn) ProfilingClient to func(go.stablerpc.io/grpc.ClientConnInterface) ProfilingClient
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
 ## incompatible changes
-NewServerReflectionClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) ServerReflectionClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) ServerReflectionClient
+NewServerReflectionClient: changed from func(*go.stablerpc.io/grpc.ClientConn) ServerReflectionClient to func(go.stablerpc.io/grpc.ClientConnInterface) ServerReflectionClient
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_testing
+# go.stablerpc.io/grpc/reflection/grpc_testing
 ## incompatible changes
-NewSearchServiceClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) SearchServiceClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) SearchServiceClient
+NewSearchServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) SearchServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) SearchServiceClient
 
-# github.com/jmacd/stablerpc-go/stats/grpc_testing
+# go.stablerpc.io/grpc/stats/grpc_testing
 ## incompatible changes
-NewTestServiceClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) TestServiceClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) TestServiceClient
+NewTestServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) TestServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) TestServiceClient
 
-# github.com/jmacd/stablerpc-go/stress/grpc_testing
+# go.stablerpc.io/grpc/stress/grpc_testing
 ## incompatible changes
-NewMetricsServiceClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) MetricsServiceClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) MetricsServiceClient
+NewMetricsServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) MetricsServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) MetricsServiceClient
 
-# github.com/jmacd/stablerpc-go/test/grpc_testing
+# go.stablerpc.io/grpc/test/grpc_testing
 ## incompatible changes
-NewTestServiceClient: changed from func(*github.com/jmacd/stablerpc-go.ClientConn) TestServiceClient to func(github.com/jmacd/stablerpc-go.ClientConnInterface) TestServiceClient
+NewTestServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) TestServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) TestServiceClient
 
 # diagnostics
 go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.

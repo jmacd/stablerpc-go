@@ -1,8 +1,8 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 WithCredentialsBundle: added
 
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## incompatible changes
 DoneInfo: old is comparable, new is not
 PickOptions: old is comparable, new is not
@@ -12,27 +12,27 @@ DoneInfo.Trailer: added
 NewSubConnOptions.CredsBundle: added
 PickOptions.Header: added
 
-# github.com/jmacd/stablerpc-go/binarylog/grpc_binarylog_v1
+# go.stablerpc.io/grpc/binarylog/grpc_binarylog_v1
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/credentials
+# go.stablerpc.io/grpc/credentials
 ## compatible changes
 Bundle: added
 
-# github.com/jmacd/stablerpc-go/credentials/google
+# go.stablerpc.io/grpc/credentials/google
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/go_vet
+# go.stablerpc.io/grpc/go_vet
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/interop/fake_grpclb
+# go.stablerpc.io/grpc/interop/fake_grpclb
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/test/go_vet
+# go.stablerpc.io/grpc/test/go_vet
 ## compatible changes
 package added
 

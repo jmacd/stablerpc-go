@@ -1,3 +1,2 @@
 # summary
-v1.22.1 is not a valid semantic version for this release.
-version v1.22.1 already exists
+v1.22.1 is a valid semantic version for this release.

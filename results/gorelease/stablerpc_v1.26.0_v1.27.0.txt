@@ -1,24 +1,24 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 ClientConnInterface: added
 SupportPackageIsVersion6: added
 WithResolvers: added
 
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## incompatible changes
 PickOptions: removed
 
-# github.com/jmacd/stablerpc-go/balancer/grpclb/grpc_lb_v1
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
 ## compatible changes
 (*LoadBalanceResponse).GetFallbackResponse: added
 FallbackResponse: added
 LoadBalanceResponse_FallbackResponse: added
 
-# github.com/jmacd/stablerpc-go/benchmark/flags
+# go.stablerpc.io/grpc/benchmark/flags
 ## compatible changes
 StringSlice: added
 
-# github.com/jmacd/stablerpc-go/benchmark/stats
+# go.stablerpc.io/grpc/benchmark/stats
 ## incompatible changes
 CompModesIndex: value changed from 7 to 9
 EnableChannelzIndex: value changed from 8 to 10
@@ -32,7 +32,7 @@ PayloadCurve: added
 ReqPayloadCurveIndex: added
 RespPayloadCurveIndex: added
 
-# github.com/jmacd/stablerpc-go/credentials
+# go.stablerpc.io/grpc/credentials
 ## compatible changes
 (*CommonAuthInfo).GetCommonAuthInfo: added
 CheckSecurityLevel: added
@@ -45,35 +45,35 @@ SecurityLevel: added
 TLSInfo.CommonAuthInfo: added
 TLSInfo.SecurityLevel: added
 
-# github.com/jmacd/stablerpc-go/credentials/alts
+# go.stablerpc.io/grpc/credentials/alts
 ## compatible changes
 ClientAuthorizationCheck: added
 
-# github.com/jmacd/stablerpc-go/examples/features/profiling/client
+# go.stablerpc.io/grpc/examples/features/profiling/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/profiling/server
+# go.stablerpc.io/grpc/examples/features/profiling/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/profiling
+# go.stablerpc.io/grpc/profiling
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/profiling/cmd
+# go.stablerpc.io/grpc/profiling/cmd
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/profiling/proto
+# go.stablerpc.io/grpc/profiling/proto
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/profiling/service
+# go.stablerpc.io/grpc/profiling/service
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/resolver
+# go.stablerpc.io/grpc/resolver
 ## incompatible changes
 BuildOption: removed
 ResolveNowOption: removed

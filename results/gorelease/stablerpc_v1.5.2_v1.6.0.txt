@@ -1,13 +1,13 @@
-# github.com/jmacd/stablerpc-go/benchmark
+# go.stablerpc.io/grpc/benchmark
 ## compatible changes
 AddOne: added
 Features: added
 
-# github.com/jmacd/stablerpc-go/benchmark/benchmain
+# go.stablerpc.io/grpc/benchmark/benchmain
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
+# go.stablerpc.io/grpc/benchmark/grpc_testing
 ## compatible changes
 (*ByteBufferParams).GetReqSize: added
 (*ByteBufferParams).GetRespSize: added
@@ -78,12 +78,12 @@ package added
 (*UniformParams).GetInterarrivalHi: added
 (*UniformParams).GetInterarrivalLo: added
 
-# github.com/jmacd/stablerpc-go/examples/helloworld/helloworld
+# go.stablerpc.io/grpc/examples/helloworld/helloworld
 ## compatible changes
 (*HelloReply).GetMessage: added
 (*HelloRequest).GetName: added
 
-# github.com/jmacd/stablerpc-go/examples/route_guide/routeguide
+# go.stablerpc.io/grpc/examples/route_guide/routeguide
 ## compatible changes
 (*Feature).GetName: added
 (*Point).GetLatitude: added
@@ -94,29 +94,29 @@ package added
 (*RouteSummary).GetFeatureCount: added
 (*RouteSummary).GetPointCount: added
 
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1/messages
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1/messages
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1/service
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1/service
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/health/grpc_health_v1
+# go.stablerpc.io/grpc/health/grpc_health_v1
 ## compatible changes
 (*HealthCheckRequest).GetService: added
 (*HealthCheckResponse).GetStatus: added
 
-# github.com/jmacd/stablerpc-go/metadata
+# go.stablerpc.io/grpc/metadata
 ## incompatible changes
 FromContext: removed
 NewContext: removed
 
-# github.com/jmacd/stablerpc-go/naming
+# go.stablerpc.io/grpc/naming
 ## compatible changes
 AddrMetadataGRPCLB: added
 AddressType: added
@@ -125,7 +125,7 @@ GRPCLB: added
 NewDNSResolver: added
 NewDNSResolverWithFreq: added
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
 ## compatible changes
 (*ErrorResponse).GetErrorCode: added
 (*ErrorResponse).GetErrorMessage: added
@@ -138,7 +138,7 @@ NewDNSResolverWithFreq: added
 (*ServerReflectionResponse).GetValidHost: added
 (*ServiceResponse).GetName: added
 
-# github.com/jmacd/stablerpc-go/stats
+# go.stablerpc.io/grpc/stats
 ## compatible changes
 OutgoingTags: added
 OutgoingTrace: added
@@ -149,17 +149,17 @@ SetTrace: added
 Tags: added
 Trace: added
 
-# github.com/jmacd/stablerpc-go/status
+# go.stablerpc.io/grpc/status
 ## compatible changes
 (*Status).Details: added
 (*Status).WithDetails: added
 
-# github.com/jmacd/stablerpc-go/stress/grpc_testing
+# go.stablerpc.io/grpc/stress/grpc_testing
 ## compatible changes
 (*GaugeRequest).GetName: added
 (*GaugeResponse).GetName: added
 
-# github.com/jmacd/stablerpc-go/transport
+# go.stablerpc.io/grpc/transport
 ## incompatible changes
 ClientTransport.Write: changed from func(*Stream, []byte, *Options) error to func(*Stream, []byte, []byte, *Options) error
 ServerTransport.Write: changed from func(*Stream, []byte, *Options) error to func(*Stream, []byte, []byte, *Options) error

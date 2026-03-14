@@ -324,6 +324,57 @@ documentation of the proxy approach.
 
 ---
 
+## Iteration 7 — Module Rename and Pipeline Cleanup ✅
+
+**Objective**: Rename module to `go.stablerpc.io/grpc`, keep `package grpc`
+(eliminating the package rename step), isolate replay state, and fix
+remaining issues from iteration 6.
+
+**Changes**:
+
+1. **Module rename**: `github.com/jmacd/stablerpc-go` → `go.stablerpc.io/grpc`.
+   `MODULE_PATH` is now a single variable; all scripts, patches, gomod-synth
+   files, and YAML reference it. Package stays `grpc` — no rename needed.
+
+2. **Removed rename-package-qualifier step**: Previously the heaviest AST
+   step (1000+ qualifier rewrites per transition). With `package grpc`
+   retained, subpackages already use `grpc.X` — no rewriting needed.
+
+3. **Isolated replay environment**: All replay state lives under
+   `/tmp/stablerpc-replay/` (modcache, proxy, gopath). Never touches
+   `~/go/pkg/mod/`. Cleanup via `cmd/clean-replay.sh`.
+
+4. **Consolidated cache management**: Removed 3 separate cache-clearing
+   sites. Single cleanup at start of gorelease step, using the isolated
+   `GOMODCACHE`.
+
+**Results**: 172 transitions replayed.
+
+| Metric | Iter 6 | Iter 7 | Change |
+|--------|--------|--------|--------|
+| Root-pkg incompat | 4 | 4 | — |
+| Subpkg build errors | 2 | 1 | -1 |
+| Subpkg incompat | 28 | 27 | -1 |
+| Failures | 1 | 0 | -1 |
+
+Remaining build error: v1.20.0→v1.20.1 only. `balancer/xds` package
+(removed at v1.22.0) uses proto v1 types and predates bridge activation.
+
+All 27 subpkg incompat changes are in v1.0.5–v1.31.0 range. From v1.31.1
+onward: **zero incompatible changes, zero build errors** across 140+
+transitions.
+
+**Files changed**:
+- `cmd/stablerpc-step.sh`: MODULE_PATH, PROXY_DIR, GOMODCACHE isolation,
+  bridge heredocs parameterized, package rename removed
+- `cmd/replay-all.sh`: MODULE_PATH updated
+- `cmd/clean-replay.sh`: new cleanup script
+- `instructions/stability-fixes.yaml`: rename step removed, import paths
+- `patches/`: package declarations and import paths updated
+- `gomod-synth/`: module declarations updated
+
+---
+
 ## Iteration Process (repeatable)
 
 Each iteration follows these steps:

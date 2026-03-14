@@ -31,9 +31,14 @@ BASE=/home/jmacdonald/src/otel/go-play
 STABLERPC="$BASE/output"
 GRPC="$BASE/grpc-go"
 GOMOD_SYNTH="$BASE/gomod-synth"
-PROXY_DIR=/tmp/gorelease-proxy/github.com/jmacd/stablerpc-go/@v
-MODULE_PATH="github.com/jmacd/stablerpc-go"
+PROXY_DIR=/tmp/stablerpc-replay/proxy/go.stablerpc.io/grpc/@v
+MODULE_PATH="go.stablerpc.io/grpc"
 RESULTS="$BASE/results/gorelease"
+
+# Isolated module cache — never touches ~/go/pkg/mod.
+export GOMODCACHE=/tmp/stablerpc-replay/modcache
+export GOPATH=/tmp/stablerpc-replay/gopath
+mkdir -p "$GOMODCACHE" "$GOPATH"
 
 export PATH=~/go/bin:~/sdk/go1.25.7/bin:$PATH
 export GONOSUMCHECK='*'
@@ -110,10 +115,6 @@ fi
 # Rewrite imports
 find . -name '*.go' -exec sed -i "s|google\.golang\.org/grpc|$MODULE_PATH|g" {} +
 
-# Rename root package: grpc → stablerpc
-find . -maxdepth 1 -name '*.go' -exec sed -i 's/^package grpc\b/package stablerpc/' {} +
-find . -maxdepth 1 -name '*.go' -exec sed -i 's/^package grpc_test\b/package stablerpc_test/' {} +
-
 # Install go.mod
 FOUND_GOMOD=false
 for try_tag in "$NEXT_TAG" "$(echo $NEXT_TAG | sed 's/\.[0-9]*$//')"; do
@@ -131,7 +132,7 @@ if [ "$FOUND_GOMOD" = false ]; then
   fi
 fi
 sed -i "s|module google\.golang\.org/grpc|module $MODULE_PATH|" go.mod
-sed -i "s|module stablerpc\.io/grpc|module $MODULE_PATH|" go.mod
+sed -i "s|module go\.stablerpc\.io/grpc|module $MODULE_PATH|" go.mod
 
 # Rename protoc-gen-go-grpc → protoc-gen-go-stablerpc (from v1.30.0+)
 if [ -d cmd/protoc-gen-go-grpc ]; then
@@ -161,29 +162,29 @@ go 1.21
 require $MODULE_PATH v0.0.0
 BRIDGEMOD
 
-  cat > compat/grpcbridge/grpc.go << 'BRIDGEGO'
+  cat > compat/grpcbridge/grpc.go << BRIDGEGO
 // Package grpc is a type-alias bridge that allows external proto-generated
-// stubs (which import google.golang.org/grpc) to work with stablerpc types.
-// Every type here is an alias (=) to the corresponding stablerpc type,
+// stubs (which import google.golang.org/grpc) to work with grpc types.
+// Every type here is an alias (=) to the corresponding $MODULE_PATH type,
 // making them identical at compile time.
 package grpc
 
-import stablerpc "github.com/jmacd/stablerpc-go"
+import stablegrpc "$MODULE_PATH"
 
-type CallOption = stablerpc.CallOption
-type ClientConnInterface = stablerpc.ClientConnInterface
-type ClientStream = stablerpc.ClientStream
-type ServerStream = stablerpc.ServerStream
-type ServiceRegistrar = stablerpc.ServiceRegistrar
-type UnaryServerInterceptor = stablerpc.UnaryServerInterceptor
-type UnaryServerInfo = stablerpc.UnaryServerInfo
-type ServiceDesc = stablerpc.ServiceDesc
-type MethodDesc = stablerpc.MethodDesc
-type StreamDesc = stablerpc.StreamDesc
-type Server = stablerpc.Server
-type UnaryHandler = stablerpc.UnaryHandler
+type CallOption = stablegrpc.CallOption
+type ClientConnInterface = stablegrpc.ClientConnInterface
+type ClientStream = stablegrpc.ClientStream
+type ServerStream = stablegrpc.ServerStream
+type ServiceRegistrar = stablegrpc.ServiceRegistrar
+type UnaryServerInterceptor = stablegrpc.UnaryServerInterceptor
+type UnaryServerInfo = stablegrpc.UnaryServerInfo
+type ServiceDesc = stablegrpc.ServiceDesc
+type MethodDesc = stablegrpc.MethodDesc
+type StreamDesc = stablegrpc.StreamDesc
+type Server = stablegrpc.Server
+type UnaryHandler = stablegrpc.UnaryHandler
 
-func NewServer(opt ...stablerpc.ServerOption) *Server { return stablerpc.NewServer(opt...) }
+func NewServer(opt ...stablegrpc.ServerOption) *Server { return stablegrpc.NewServer(opt...) }
 BRIDGEGO
 
   # Add SupportPackageIsVersion constants (additive sentinels)
@@ -192,15 +193,15 @@ BRIDGEGO
     echo "// Additive sentinel constants for proto stub version gates."
     for v in 3 4 5 6 7 8 9; do
       if grep -q "SupportPackageIsVersion${v}" rpc_util.go server.go 2>/dev/null; then
-        echo "const SupportPackageIsVersion${v} = stablerpc.SupportPackageIsVersion${v}"
+        echo "const SupportPackageIsVersion${v} = stablegrpc.SupportPackageIsVersion${v}"
       fi
     done
   } >> compat/grpcbridge/grpc.go
 
-  cat > compat/grpcbridge/codes/codes.go << 'CODESGO'
+  cat > compat/grpcbridge/codes/codes.go << CODESGO
 package codes
 
-import original "github.com/jmacd/stablerpc-go/codes"
+import original "$MODULE_PATH/codes"
 
 type Code = original.Code
 
@@ -225,11 +226,11 @@ const (
 )
 CODESGO
 
-  cat > compat/grpcbridge/status/status.go << 'STATUSGO'
+  cat > compat/grpcbridge/status/status.go << STATUSGO
 package status
 
 import (
-	original "github.com/jmacd/stablerpc-go/status"
+	original "$MODULE_PATH/status"
 	"google.golang.org/grpc/codes"
 )
 
@@ -305,11 +306,10 @@ if $BOOTSTRAP; then
 else
   echo "[6/6] Running gorelease $PREV_TAG → $NEXT_TAG..."
   mkdir -p "$RESULTS"
-  GOPATH=$(go env GOPATH)
-  go clean -cache 2>/dev/null
-  rm -rf "$GOPATH/pkg/mod/cache/download/$MODULE_PATH"
-  chmod -R u+w "$GOPATH/pkg/mod/$(echo $MODULE_PATH | sed 's|/|/|')@$PREV_TAG" 2>/dev/null || true
-  rm -rf "$GOPATH/pkg/mod/$MODULE_PATH@$PREV_TAG" 2>/dev/null || true
+
+  # Clear our module and bridge from isolated cache to prevent stale resolution.
+  rm -rf "$GOMODCACHE/cache/download/$MODULE_PATH" 2>/dev/null || true
+  rm -rf "$GOMODCACHE/cache/download/google.golang.org/grpc" 2>/dev/null || true
 
   # Add grpc type-alias bridge to GOPROXY so gorelease can resolve
   # google.golang.org/grpc with our stablerpc type aliases.
@@ -330,7 +330,7 @@ else
     cp go.mod.bridge-backup go.mod
     rm -f go.mod.bridge-backup
     if [ -n "$GRPC_VER" ]; then
-      BRIDGE_PROXY=/tmp/gorelease-proxy/google.golang.org/grpc/@v
+      BRIDGE_PROXY=/tmp/stablerpc-replay/proxy/google.golang.org/grpc/@v
       mkdir -p "$BRIDGE_PROXY"
 
       # Build the bridge for this step's release version. The bridge go.mod
@@ -354,17 +354,11 @@ BMOD
       ls "$BRIDGE_PROXY"/*.info | sed 's|.*/||;s|\.info||' | sort -V > "$BRIDGE_PROXY/list"
       rm -rf "$BRIDGE_TMP"
 
-      # Clear cached real google.golang.org/grpc from module cache
-      chmod -R u+w "$GOPATH/pkg/mod/cache/download/google.golang.org/grpc" 2>/dev/null || true
-      rm -rf "$GOPATH/pkg/mod/cache/download/google.golang.org/grpc" 2>/dev/null || true
-      chmod -R u+w "$GOPATH/pkg/mod/google.golang.org/grpc@$GRPC_VER" 2>/dev/null || true
-      rm -rf "$GOPATH/pkg/mod/google.golang.org/grpc@$GRPC_VER" 2>/dev/null || true
-
       echo "  Bridge proxy: google.golang.org/grpc@$GRPC_VER"
     fi
   fi
 
-  RESULT=$(GOPROXY="file:///tmp/gorelease-proxy,direct" \
+  RESULT=$(GOPROXY="file:///tmp/stablerpc-replay/proxy,direct" \
     gorelease -base="$PREV_TAG" -version="$NEXT_TAG" 2>&1 || true)
 
   echo "$RESULT"
@@ -398,10 +392,4 @@ BMOD
   if [ -z "$SUBPKG_ERRORS" ] && [ -z "$SUBPKG_INCOMPAT" ]; then
     echo "✅ Subpackages: CLEAN"
   fi
-
-  # Clean google.golang.org/grpc from module cache after gorelease to prevent
-  # bridge versions from polluting subsequent transitions' go build.
-  GOPATH=$(go env GOPATH)
-  chmod -R u+w "$GOPATH/pkg/mod/cache/download/google.golang.org/grpc" 2>/dev/null || true
-  rm -rf "$GOPATH/pkg/mod/cache/download/google.golang.org/grpc" 2>/dev/null || true
 fi

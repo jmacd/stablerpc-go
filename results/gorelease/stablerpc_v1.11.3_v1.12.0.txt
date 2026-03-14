@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 (*ClientConn).ChannelzMetric: added
 (*Server).ChannelzMetric: added
@@ -7,11 +7,11 @@ ServerTransportStreamFromContext: added
 WithChannelzParentID: added
 WithDisableServiceConfig: added
 
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## compatible changes
 BuildOptions.ChannelzParentID: added
 
-# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
+# go.stablerpc.io/grpc/benchmark/grpc_testing
 ## incompatible changes
 ByteBufferParams: old is comparable, new is not
 ClientArgs: old is comparable, new is not
@@ -350,37 +350,37 @@ Void.XXX_NoUnkeyedLiteral: added
 Void.XXX_sizecache: added
 Void.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/benchmark/stats
+# go.stablerpc.io/grpc/benchmark/stats
 ## compatible changes
 Features.ConciseString: added
 Features.EnableChannelz: added
 
-# github.com/jmacd/stablerpc-go/channelz
+# go.stablerpc.io/grpc/channelz
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/channelz/grpc_channelz_v1
+# go.stablerpc.io/grpc/channelz/grpc_channelz_v1
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/channelz/service
+# go.stablerpc.io/grpc/channelz/service
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/credentials/alts
+# go.stablerpc.io/grpc/credentials/alts
 ## incompatible changes
-NewServerCreds: changed from func() github.com/jmacd/stablerpc-go/credentials.TransportCredentials to func(*ServerOptions) github.com/jmacd/stablerpc-go/credentials.TransportCredentials
+NewServerCreds: changed from func() go.stablerpc.io/grpc/credentials.TransportCredentials to func(*ServerOptions) go.stablerpc.io/grpc/credentials.TransportCredentials
 ## compatible changes
 ClientOptions.HandshakerServiceAddress: added
 DefaultClientOptions: added
 DefaultServerOptions: added
 ServerOptions: added
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/handshaker/service
+# go.stablerpc.io/grpc/credentials/alts/core/handshaker/service
 ## incompatible changes
-Dial: changed from func() (*github.com/jmacd/stablerpc-go.ClientConn, error) to func(string) (*github.com/jmacd/stablerpc-go.ClientConn, error)
+Dial: changed from func() (*go.stablerpc.io/grpc.ClientConn, error) to func(string) (*go.stablerpc.io/grpc.ClientConn, error)
 
-# github.com/jmacd/stablerpc-go/examples/helloworld/helloworld
+# go.stablerpc.io/grpc/examples/helloworld/helloworld
 ## incompatible changes
 HelloReply: old is comparable, new is not
 HelloRequest: old is comparable, new is not
@@ -402,15 +402,15 @@ HelloRequest.XXX_NoUnkeyedLiteral: added
 HelloRequest.XXX_sizecache: added
 HelloRequest.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/examples/oauth/client
+# go.stablerpc.io/grpc/examples/oauth/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/oauth/server
+# go.stablerpc.io/grpc/examples/oauth/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/route_guide/routeguide
+# go.stablerpc.io/grpc/examples/route_guide/routeguide
 ## incompatible changes
 Feature: old is comparable, new is not
 Point: old is comparable, new is not
@@ -459,7 +459,7 @@ RouteSummary.XXX_NoUnkeyedLiteral: added
 RouteSummary.XXX_sizecache: added
 RouteSummary.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1/messages
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1/messages
 ## incompatible changes
 ClientStats: old is comparable, new is not
 Duration: old is comparable, new is not
@@ -542,7 +542,7 @@ Timestamp.XXX_NoUnkeyedLiteral: added
 Timestamp.XXX_sizecache: added
 Timestamp.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/health/grpc_health_v1
+# go.stablerpc.io/grpc/health/grpc_health_v1
 ## incompatible changes
 HealthCheckRequest: old is comparable, new is not
 HealthCheckResponse: old is comparable, new is not
@@ -564,7 +564,7 @@ HealthCheckResponse.XXX_NoUnkeyedLiteral: added
 HealthCheckResponse.XXX_sizecache: added
 HealthCheckResponse.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/interop/grpc_testing
+# go.stablerpc.io/grpc/interop/grpc_testing
 ## incompatible changes
 EchoStatus: old is comparable, new is not
 Empty: old is comparable, new is not
@@ -656,13 +656,13 @@ StreamingOutputCallResponse.XXX_NoUnkeyedLiteral: added
 StreamingOutputCallResponse.XXX_sizecache: added
 StreamingOutputCallResponse.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/metadata
+# go.stablerpc.io/grpc/metadata
 ## compatible changes
 MD.Append: added
 MD.Get: added
 MD.Set: added
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
 ## incompatible changes
 ErrorResponse: old is comparable, new is not
 ExtensionRequest: old is comparable, new is not
@@ -735,7 +735,7 @@ ServiceResponse.XXX_NoUnkeyedLiteral: added
 ServiceResponse.XXX_sizecache: added
 ServiceResponse.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_testing
+# go.stablerpc.io/grpc/reflection/grpc_testing
 ## incompatible changes
 SearchRequest: old is comparable, new is not
 ## compatible changes
@@ -785,11 +785,11 @@ SearchResponse_Result.XXX_unrecognized: added
 ToBeExtended.XXX_NoUnkeyedLiteral: added
 ToBeExtended.XXX_sizecache: added
 
-# github.com/jmacd/stablerpc-go/resolver
+# go.stablerpc.io/grpc/resolver
 ## compatible changes
 BuildOption.DisableServiceConfig: added
 
-# github.com/jmacd/stablerpc-go/stats/grpc_testing
+# go.stablerpc.io/grpc/stats/grpc_testing
 ## incompatible changes
 SimpleRequest: old is comparable, new is not
 SimpleResponse: old is comparable, new is not
@@ -811,7 +811,7 @@ SimpleResponse.XXX_NoUnkeyedLiteral: added
 SimpleResponse.XXX_sizecache: added
 SimpleResponse.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/stress/grpc_testing
+# go.stablerpc.io/grpc/stress/grpc_testing
 ## incompatible changes
 EmptyMessage: old is comparable, new is not
 GaugeRequest: old is comparable, new is not
@@ -842,7 +842,7 @@ GaugeResponse.XXX_NoUnkeyedLiteral: added
 GaugeResponse.XXX_sizecache: added
 GaugeResponse.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/test/codec_perf
+# go.stablerpc.io/grpc/test/codec_perf
 ## compatible changes
 (*Buffer).XXX_DiscardUnknown: added
 (*Buffer).XXX_Marshal: added
@@ -853,7 +853,7 @@ Buffer.XXX_NoUnkeyedLiteral: added
 Buffer.XXX_sizecache: added
 Buffer.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/test/grpc_testing
+# go.stablerpc.io/grpc/test/grpc_testing
 ## incompatible changes
 Empty: old is comparable, new is not
 ResponseParameters: old is comparable, new is not
@@ -936,7 +936,7 @@ StreamingOutputCallResponse.XXX_NoUnkeyedLiteral: added
 StreamingOutputCallResponse.XXX_sizecache: added
 StreamingOutputCallResponse.XXX_unrecognized: added
 
-# github.com/jmacd/stablerpc-go/transport
+# go.stablerpc.io/grpc/transport
 ## incompatible changes
 (*Stream).GoAway: removed
 ClientTransport.IncrMsgRecv: added

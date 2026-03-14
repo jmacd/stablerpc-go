@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## incompatible changes
 (*ClientConn).ChannelzMetric: removed
 (*Server).ChannelzMetric: removed
@@ -6,7 +6,7 @@ RegisterChannelz: removed
 ## compatible changes
 (*ClientConn).ResetConnectBackoff: added
 
-# github.com/jmacd/stablerpc-go/balancer/grpclb/grpc_lb_v1
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
 ## incompatible changes
 (*ClientStats).GetTimestamp: changed from func() *github.com/golang/protobuf/ptypes/timestamp.Timestamp to func() *github.com/golang/protobuf/ptypes/timestamp.Timestamp
 (*ClientStats).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
@@ -23,7 +23,7 @@ RegisterChannelz: removed
 ClientStats.Timestamp: changed from *github.com/golang/protobuf/ptypes/timestamp.Timestamp to *github.com/golang/protobuf/ptypes/timestamp.Timestamp
 InitialLoadBalanceResponse.ClientStatsReportInterval: changed from *github.com/golang/protobuf/ptypes/duration.Duration to *github.com/golang/protobuf/ptypes/duration.Duration
 
-# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
+# go.stablerpc.io/grpc/benchmark/grpc_testing
 ## incompatible changes
 (*ByteBufferParams).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*ClientArgs).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
@@ -68,7 +68,7 @@ InitialLoadBalanceResponse.ClientStatsReportInterval: changed from *github.com/g
 (*UniformParams).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*Void).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 
-# github.com/jmacd/stablerpc-go/channelz/grpc_channelz_v1
+# go.stablerpc.io/grpc/channelz/grpc_channelz_v1
 ## incompatible changes
 (*Address).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*Address).XXX_OneofFuncs: changed from func() (func(msg github.com/golang/protobuf/proto.Message, b *github.com/golang/protobuf/proto.Buffer) error, func(msg github.com/golang/protobuf/proto.Message, tag int, wire int, b *github.com/golang/protobuf/proto.Buffer) (bool, error), func(msg github.com/golang/protobuf/proto.Message) (n int), []interface{}) to func() (func(msg github.com/golang/protobuf/proto.Message, b *github.com/golang/protobuf/proto.Buffer) error, func(msg github.com/golang/protobuf/proto.Message, tag int, wire int, b *github.com/golang/protobuf/proto.Buffer) (bool, error), func(msg github.com/golang/protobuf/proto.Message) (n int), []interface{})
@@ -142,51 +142,51 @@ SocketOption.Additional: changed from *github.com/golang/protobuf/ptypes/any.Any
 SocketOptionLinger.Duration: changed from *github.com/golang/protobuf/ptypes/duration.Duration to *github.com/golang/protobuf/ptypes/duration.Duration
 SocketOptionTimeout.Duration: changed from *github.com/golang/protobuf/ptypes/duration.Duration to *github.com/golang/protobuf/ptypes/duration.Duration
 
-# github.com/jmacd/stablerpc-go/credentials
+# go.stablerpc.io/grpc/credentials
 ## incompatible changes
 OtherChannelzSecurityValue.Value: changed from google.golang.org/protobuf/runtime/protoiface.MessageV1 to github.com/golang/protobuf/proto.Message
 
-# github.com/jmacd/stablerpc-go/credentials/alts
+# go.stablerpc.io/grpc/credentials/alts
 ## incompatible changes
-AuthInfo.PeerRPCVersions: changed from func() *github.com/jmacd/stablerpc-go/credentials/alts/core/proto/grpc_gcp.RpcProtocolVersions to func() *github.com/jmacd/stablerpc-go/credentials/alts/internal/proto/grpc_gcp.RpcProtocolVersions
-AuthInfo.SecurityLevel: changed from func() github.com/jmacd/stablerpc-go/credentials/alts/core/proto/grpc_gcp.SecurityLevel to func() github.com/jmacd/stablerpc-go/credentials/alts/internal/proto/grpc_gcp.SecurityLevel
+AuthInfo.PeerRPCVersions: changed from func() *go.stablerpc.io/grpc/credentials/alts/core/proto/grpc_gcp.RpcProtocolVersions to func() *go.stablerpc.io/grpc/credentials/alts/internal/proto/grpc_gcp.RpcProtocolVersions
+AuthInfo.SecurityLevel: changed from func() go.stablerpc.io/grpc/credentials/alts/core/proto/grpc_gcp.SecurityLevel to func() go.stablerpc.io/grpc/credentials/alts/internal/proto/grpc_gcp.SecurityLevel
 ## compatible changes
 AuthInfoFromPeer: added
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core
+# go.stablerpc.io/grpc/credentials/alts/core
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/authinfo
+# go.stablerpc.io/grpc/credentials/alts/core/authinfo
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/conn
+# go.stablerpc.io/grpc/credentials/alts/core/conn
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/handshaker
+# go.stablerpc.io/grpc/credentials/alts/core/handshaker
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/handshaker/service
+# go.stablerpc.io/grpc/credentials/alts/core/handshaker/service
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/proto/grpc_gcp
+# go.stablerpc.io/grpc/credentials/alts/core/proto/grpc_gcp
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/testutil
+# go.stablerpc.io/grpc/credentials/alts/core/testutil
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/examples/helloworld/helloworld
+# go.stablerpc.io/grpc/examples/helloworld/helloworld
 ## incompatible changes
 (*HelloReply).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*HelloRequest).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 
-# github.com/jmacd/stablerpc-go/examples/route_guide/routeguide
+# go.stablerpc.io/grpc/examples/route_guide/routeguide
 ## incompatible changes
 (*Feature).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*Point).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
@@ -194,15 +194,15 @@ package removed
 (*RouteNote).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*RouteSummary).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 
-# github.com/jmacd/stablerpc-go/go_vet
+# go.stablerpc.io/grpc/go_vet
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/health
+# go.stablerpc.io/grpc/health
 ## compatible changes
 (*Server).Watch: added
 
-# github.com/jmacd/stablerpc-go/health/grpc_health_v1
+# go.stablerpc.io/grpc/health/grpc_health_v1
 ## incompatible changes
 (*HealthCheckRequest).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*HealthCheckResponse).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
@@ -213,7 +213,7 @@ HealthCheckResponse_SERVICE_UNKNOWN: added
 Health_WatchClient: added
 Health_WatchServer: added
 
-# github.com/jmacd/stablerpc-go/interop/grpc_testing
+# go.stablerpc.io/grpc/interop/grpc_testing
 ## incompatible changes
 (*EchoStatus).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*Empty).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
@@ -226,7 +226,7 @@ Health_WatchServer: added
 (*StreamingOutputCallRequest).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*StreamingOutputCallResponse).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
 ## incompatible changes
 (*ErrorResponse).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*ExtensionNumberResponse).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
@@ -239,7 +239,7 @@ Health_WatchServer: added
 (*ServerReflectionResponse).XXX_OneofFuncs: changed from func() (func(msg github.com/golang/protobuf/proto.Message, b *github.com/golang/protobuf/proto.Buffer) error, func(msg github.com/golang/protobuf/proto.Message, tag int, wire int, b *github.com/golang/protobuf/proto.Buffer) (bool, error), func(msg github.com/golang/protobuf/proto.Message) (n int), []interface{}) to func() (func(msg github.com/golang/protobuf/proto.Message, b *github.com/golang/protobuf/proto.Buffer) error, func(msg github.com/golang/protobuf/proto.Message, tag int, wire int, b *github.com/golang/protobuf/proto.Buffer) (bool, error), func(msg github.com/golang/protobuf/proto.Message) (n int), []interface{})
 (*ServiceResponse).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_testing
+# go.stablerpc.io/grpc/reflection/grpc_testing
 ## incompatible changes
 (*AnotherExtension).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*Extension).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
@@ -255,31 +255,31 @@ E_Frob: changed from *github.com/golang/protobuf/proto.ExtensionDesc to *github.
 E_Nitz: changed from *github.com/golang/protobuf/proto.ExtensionDesc to *github.com/golang/protobuf/proto.ExtensionDesc
 ToBeExtended.XXX_InternalExtensions: changed from map[int32]google.golang.org/protobuf/internal/impl.ExtensionField to github.com/golang/protobuf/proto.XXX_InternalExtensions
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_testingv3
+# go.stablerpc.io/grpc/reflection/grpc_testingv3
 ## incompatible changes
 (*SearchResponseV3_Result_Value).XXX_OneofFuncs: changed from func() (func(msg github.com/golang/protobuf/proto.Message, b *github.com/golang/protobuf/proto.Buffer) error, func(msg github.com/golang/protobuf/proto.Message, tag int, wire int, b *github.com/golang/protobuf/proto.Buffer) (bool, error), func(msg github.com/golang/protobuf/proto.Message) (n int), []interface{}) to func() (func(msg github.com/golang/protobuf/proto.Message, b *github.com/golang/protobuf/proto.Buffer) error, func(msg github.com/golang/protobuf/proto.Message, tag int, wire int, b *github.com/golang/protobuf/proto.Buffer) (bool, error), func(msg github.com/golang/protobuf/proto.Message) (n int), []interface{})
 
-# github.com/jmacd/stablerpc-go/stats/grpc_testing
+# go.stablerpc.io/grpc/stats/grpc_testing
 ## incompatible changes
 (*SimpleRequest).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*SimpleResponse).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 
-# github.com/jmacd/stablerpc-go/status
+# go.stablerpc.io/grpc/status
 ## incompatible changes
 (*Status).WithDetails: changed from func(...github.com/golang/protobuf/proto.Message) (*Status, error) to func(...github.com/golang/protobuf/proto.Message) (*Status, error)
 
-# github.com/jmacd/stablerpc-go/stress/grpc_testing
+# go.stablerpc.io/grpc/stress/grpc_testing
 ## incompatible changes
 (*EmptyMessage).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*GaugeRequest).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*GaugeResponse).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*GaugeResponse).XXX_OneofFuncs: changed from func() (func(msg github.com/golang/protobuf/proto.Message, b *github.com/golang/protobuf/proto.Buffer) error, func(msg github.com/golang/protobuf/proto.Message, tag int, wire int, b *github.com/golang/protobuf/proto.Buffer) (bool, error), func(msg github.com/golang/protobuf/proto.Message) (n int), []interface{}) to func() (func(msg github.com/golang/protobuf/proto.Message, b *github.com/golang/protobuf/proto.Buffer) error, func(msg github.com/golang/protobuf/proto.Message, tag int, wire int, b *github.com/golang/protobuf/proto.Buffer) (bool, error), func(msg github.com/golang/protobuf/proto.Message) (n int), []interface{})
 
-# github.com/jmacd/stablerpc-go/test/codec_perf
+# go.stablerpc.io/grpc/test/codec_perf
 ## incompatible changes
 (*Buffer).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 
-# github.com/jmacd/stablerpc-go/test/grpc_testing
+# go.stablerpc.io/grpc/test/grpc_testing
 ## incompatible changes
 (*Empty).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)
 (*Payload).XXX_Merge: changed from func(github.com/golang/protobuf/proto.Message) to func(github.com/golang/protobuf/proto.Message)

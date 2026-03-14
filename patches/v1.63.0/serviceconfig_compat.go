@@ -1,7 +1,7 @@
-package stablerpc
+package grpc
 
 import (
-"github.com/jmacd/stablerpc-go/serviceconfig"
+"go.stablerpc.io/grpc/serviceconfig"
 )
 
 // ServiceConfig describes how clients should behave when connecting to a service.

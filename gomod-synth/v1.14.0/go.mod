@@ -1,4 +1,4 @@
-module stablerpc.io/grpc
+module go.stablerpc.io/grpc
 
 go 1.25.0
 

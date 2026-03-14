@@ -1,30 +1,30 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 PreparedMsg: added
 WithChainStreamInterceptor: added
 WithChainUnaryInterceptor: added
 
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## compatible changes
 BuildOptions.Target: added
 
-# github.com/jmacd/stablerpc-go/balancer/xds/edsbalancer
+# go.stablerpc.io/grpc/balancer/xds/edsbalancer
 ## incompatible changes
-NewXDSBalancer: changed from func(github.com/jmacd/stablerpc-go/balancer.ClientConn) *EDSBalancer to func(github.com/jmacd/stablerpc-go/balancer.ClientConn, github.com/jmacd/stablerpc-go/balancer/xds/lrs.Store) *EDSBalancer
+NewXDSBalancer: changed from func(go.stablerpc.io/grpc/balancer.ClientConn) *EDSBalancer to func(go.stablerpc.io/grpc/balancer.ClientConn, go.stablerpc.io/grpc/balancer/xds/lrs.Store) *EDSBalancer
 
-# github.com/jmacd/stablerpc-go/balancer/xds/lrs
+# go.stablerpc.io/grpc/balancer/xds/lrs
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/benchmark
+# go.stablerpc.io/grpc/benchmark
 ## incompatible changes
 AddOne: removed
 
-# github.com/jmacd/stablerpc-go/benchmark/flags
+# go.stablerpc.io/grpc/benchmark/flags
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/benchmark/stats
+# go.stablerpc.io/grpc/benchmark/stats
 ## incompatible changes
 Features.EnableCompressor: removed
 ## compatible changes
@@ -32,11 +32,11 @@ Features.EnablePreloader: added
 Features.ModeCompressor: added
 Features.UseBufConn: added
 
-# github.com/jmacd/stablerpc-go/interop
+# go.stablerpc.io/grpc/interop
 ## compatible changes
 DoPickFirstUnary: added
 
-# github.com/jmacd/stablerpc-go/interop/grpc_testing
+# go.stablerpc.io/grpc/interop/grpc_testing
 ## compatible changes
 (*SimpleRequest).GetFillServerId: added
 (*SimpleResponse).GetServerId: added

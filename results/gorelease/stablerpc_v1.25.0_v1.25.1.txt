@@ -1,8 +1,8 @@
-# github.com/jmacd/stablerpc-go/resolver/dns
+# go.stablerpc.io/grpc/resolver/dns
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/resolver/passthrough
+# go.stablerpc.io/grpc/resolver/passthrough
 ## compatible changes
 package added
 

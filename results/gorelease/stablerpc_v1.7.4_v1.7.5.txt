@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1
 ## compatible changes
 package added
 

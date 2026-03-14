@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go/resolver
+# go.stablerpc.io/grpc/resolver
 ## compatible changes
 GetDefaultScheme: added
 

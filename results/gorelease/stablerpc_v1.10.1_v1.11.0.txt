@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 CompressorCallOption: added
 ContentSubtypeCallOption: added
@@ -14,67 +14,67 @@ PerRPCCredsCallOption: added
 ServerTransportStream: added
 TrailerCallOption: added
 
-# github.com/jmacd/stablerpc-go/benchmark
+# go.stablerpc.io/grpc/benchmark
 ## incompatible changes
 ServerInfo.Addr: removed
 ServerInfo.Network: removed
-StartServer: changed from func(ServerInfo, ...github.com/jmacd/stablerpc-go.ServerOption) (string, func()) to func(ServerInfo, ...github.com/jmacd/stablerpc-go.ServerOption) func()
+StartServer: changed from func(ServerInfo, ...go.stablerpc.io/grpc.ServerOption) (string, func()) to func(ServerInfo, ...go.stablerpc.io/grpc.ServerOption) func()
 ## compatible changes
 ServerInfo.Listener: added
 
-# github.com/jmacd/stablerpc-go/credentials/alts
+# go.stablerpc.io/grpc/credentials/alts
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core
+# go.stablerpc.io/grpc/credentials/alts/core
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/authinfo
+# go.stablerpc.io/grpc/credentials/alts/core/authinfo
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/conn
+# go.stablerpc.io/grpc/credentials/alts/core/conn
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/handshaker
+# go.stablerpc.io/grpc/credentials/alts/core/handshaker
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/handshaker/service
+# go.stablerpc.io/grpc/credentials/alts/core/handshaker/service
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/proto/grpc_gcp
+# go.stablerpc.io/grpc/credentials/alts/core/proto/grpc_gcp
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/credentials/alts/core/testutil
+# go.stablerpc.io/grpc/credentials/alts/core/testutil
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/encoding/gzip
+# go.stablerpc.io/grpc/encoding/gzip
 ## compatible changes
 SetLevel: added
 
-# github.com/jmacd/stablerpc-go/examples/rpc_errors/client
+# go.stablerpc.io/grpc/examples/rpc_errors/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/rpc_errors/server
+# go.stablerpc.io/grpc/examples/rpc_errors/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/interop/alts/client
+# go.stablerpc.io/grpc/interop/alts/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/interop/alts/server
+# go.stablerpc.io/grpc/interop/alts/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_testingv3
+# go.stablerpc.io/grpc/reflection/grpc_testingv3
 ## compatible changes
 (*SearchRequestV3).GetQuery: added
 (*SearchResponseV3).GetState: added
@@ -95,11 +95,11 @@ SearchResponseV3_State_name: added
 SearchResponseV3_State_value: added
 SearchResponseV3_UNKNOWN: added
 
-# github.com/jmacd/stablerpc-go/stats
+# go.stablerpc.io/grpc/stats
 ## compatible changes
 End.BeginTime: added
 
-# github.com/jmacd/stablerpc-go/transport
+# go.stablerpc.io/grpc/transport
 ## incompatible changes
 StreamFromContext: removed
 ## compatible changes

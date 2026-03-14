@@ -1,16 +1,16 @@
-# github.com/jmacd/stablerpc-go/benchmark
+# go.stablerpc.io/grpc/benchmark
 ## compatible changes
 ServerInfo.Network: added
 
-# github.com/jmacd/stablerpc-go/benchmark/latency
+# go.stablerpc.io/grpc/benchmark/latency
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/benchmark/stats
+# go.stablerpc.io/grpc/benchmark/stats
 ## compatible changes
 (*Histogram).PrintWithUnit: added
 
-# github.com/jmacd/stablerpc-go/grpclog
+# go.stablerpc.io/grpc/grpclog
 ## compatible changes
 Error: added
 Errorf: added
@@ -27,11 +27,11 @@ Warning: added
 Warningf: added
 Warningln: added
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_testingv3
+# go.stablerpc.io/grpc/reflection/grpc_testingv3
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/test/bufconn
+# go.stablerpc.io/grpc/test/bufconn
 ## compatible changes
 package added
 
@@ -39,5 +39,4 @@ package added
 go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
-v1.5.0 is not a valid semantic version for this release.
-version v1.5.0 already exists
+v1.5.0 is a valid semantic version for this release.

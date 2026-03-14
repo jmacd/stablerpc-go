@@ -14,7 +14,7 @@ STABLERPC="$BASE/output"
 GRPC="$BASE/grpc-go"
 STEP="$BASE/cmd/stablerpc-step.sh"
 RESULTS="$BASE/results/gorelease"
-MODULE_PATH="github.com/jmacd/stablerpc-go"
+MODULE_PATH="go.stablerpc.io/grpc"
 
 export PATH=~/go/bin:~/sdk/go1.25.7/bin:$PATH
 

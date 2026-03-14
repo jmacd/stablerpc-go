@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 ReadBufferSize: added
 WithBalancerBuilder: added
@@ -6,34 +6,34 @@ WithReadBufferSize: added
 WithWriteBufferSize: added
 WriteBufferSize: added
 
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/balancer/roundrobin
+# go.stablerpc.io/grpc/balancer/roundrobin
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/benchmark
+# go.stablerpc.io/grpc/benchmark
 ## incompatible changes
 Features: removed
 
-# github.com/jmacd/stablerpc-go/benchmark/benchresult
+# go.stablerpc.io/grpc/benchmark/benchresult
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/benchmark/latency
+# go.stablerpc.io/grpc/benchmark/latency
 ## compatible changes
 LAN: added
 Local: added
 Longhaul: added
 WAN: added
 
-# github.com/jmacd/stablerpc-go/benchmark/primitives
+# go.stablerpc.io/grpc/benchmark/primitives
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/benchmark/stats
+# go.stablerpc.io/grpc/benchmark/stats
 ## compatible changes
 (*Stats).BenchString: added
 (*Stats).GetBenchmarkResults: added
@@ -43,31 +43,31 @@ BenchResults: added
 Features: added
 PartialPrintString: added
 
-# github.com/jmacd/stablerpc-go/resolver
+# go.stablerpc.io/grpc/resolver
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/resolver/dns
+# go.stablerpc.io/grpc/resolver/dns
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/resolver/manual
+# go.stablerpc.io/grpc/resolver/manual
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/resolver/passthrough
+# go.stablerpc.io/grpc/resolver/passthrough
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/stats
+# go.stablerpc.io/grpc/stats
 ## incompatible changes
 OutHeader.WireLength: removed
 
-# github.com/jmacd/stablerpc-go/test/leakcheck
+# go.stablerpc.io/grpc/test/leakcheck
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/transport
+# go.stablerpc.io/grpc/transport
 ## incompatible changes
 NewClientTransport: changed from func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions) (ClientTransport, error) to func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions, time.Duration) (ClientTransport, error)
 ## compatible changes

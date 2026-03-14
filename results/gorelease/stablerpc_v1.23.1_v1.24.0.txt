@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go/balancer/grpclb/grpc_lb_v1
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
 ## incompatible changes
 (*LoadBalanceRequest).XXX_OneofFuncs: removed
 (*LoadBalanceResponse).XXX_OneofFuncs: removed
@@ -7,7 +7,7 @@
 (*LoadBalanceResponse).XXX_OneofWrappers: added
 UnimplementedLoadBalancerServer: added
 
-# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
+# go.stablerpc.io/grpc/benchmark/grpc_testing
 ## incompatible changes
 (*ClientArgs).XXX_OneofFuncs: removed
 (*LoadParams).XXX_OneofFuncs: removed
@@ -21,12 +21,12 @@ UnimplementedLoadBalancerServer: added
 UnimplementedBenchmarkServiceServer: added
 UnimplementedWorkerServiceServer: added
 
-# github.com/jmacd/stablerpc-go/benchmark/stats
+# go.stablerpc.io/grpc/benchmark/stats
 ## incompatible changes
 RunData.AllocedBytes: changed from uint64 to float64
 RunData.Allocs: changed from uint64 to float64
 
-# github.com/jmacd/stablerpc-go/channelz/grpc_channelz_v1
+# go.stablerpc.io/grpc/channelz/grpc_channelz_v1
 ## incompatible changes
 (*Address).XXX_OneofFuncs: removed
 (*ChannelTraceEvent).XXX_OneofFuncs: removed
@@ -39,28 +39,28 @@ RunData.Allocs: changed from uint64 to float64
 (*Security_Tls).XXX_OneofWrappers: added
 UnimplementedChannelzServer: added
 
-# github.com/jmacd/stablerpc-go/examples/features/proto/echo
+# go.stablerpc.io/grpc/examples/features/proto/echo
 ## compatible changes
 UnimplementedEchoServer: added
 
-# github.com/jmacd/stablerpc-go/examples/helloworld/helloworld
+# go.stablerpc.io/grpc/examples/helloworld/helloworld
 ## compatible changes
 UnimplementedGreeterServer: added
 
-# github.com/jmacd/stablerpc-go/examples/route_guide/routeguide
+# go.stablerpc.io/grpc/examples/route_guide/routeguide
 ## compatible changes
 UnimplementedRouteGuideServer: added
 
-# github.com/jmacd/stablerpc-go/health/grpc_health_v1
+# go.stablerpc.io/grpc/health/grpc_health_v1
 ## compatible changes
 UnimplementedHealthServer: added
 
-# github.com/jmacd/stablerpc-go/interop/grpc_testing
+# go.stablerpc.io/grpc/interop/grpc_testing
 ## compatible changes
 UnimplementedTestServiceServer: added
 UnimplementedUnimplementedServiceServer: added
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_reflection_v1alpha
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
 ## incompatible changes
 (*ServerReflectionRequest).XXX_OneofFuncs: removed
 (*ServerReflectionResponse).XXX_OneofFuncs: removed
@@ -69,22 +69,22 @@ UnimplementedUnimplementedServiceServer: added
 (*ServerReflectionResponse).XXX_OneofWrappers: added
 UnimplementedServerReflectionServer: added
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_testing
+# go.stablerpc.io/grpc/reflection/grpc_testing
 ## compatible changes
 UnimplementedSearchServiceServer: added
 
-# github.com/jmacd/stablerpc-go/stats/grpc_testing
+# go.stablerpc.io/grpc/stats/grpc_testing
 ## compatible changes
 UnimplementedTestServiceServer: added
 
-# github.com/jmacd/stablerpc-go/stress/grpc_testing
+# go.stablerpc.io/grpc/stress/grpc_testing
 ## incompatible changes
 (*GaugeResponse).XXX_OneofFuncs: removed
 ## compatible changes
 (*GaugeResponse).XXX_OneofWrappers: added
 UnimplementedMetricsServiceServer: added
 
-# github.com/jmacd/stablerpc-go/test/grpc_testing
+# go.stablerpc.io/grpc/test/grpc_testing
 ## compatible changes
 UnimplementedTestServiceServer: added
 

@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 MethodConfig: added
 NewServiceConfig: added
@@ -12,39 +12,39 @@ WithMaxMsgSize: added
 WithServiceConfig: added
 WithStatsHandler: added
 
-# github.com/jmacd/stablerpc-go/examples/helloworld/mock
+# go.stablerpc.io/grpc/examples/helloworld/mock
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/helloworld/mock/mock_helloworld
+# go.stablerpc.io/grpc/examples/helloworld/mock/mock_helloworld
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/interop
+# go.stablerpc.io/grpc/interop
 ## incompatible changes
-DoCancelAfterBegin: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
-DoCancelAfterFirstResponse: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
-DoClientStreaming: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
-DoCustomMetadata: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
-DoEmptyStream: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
-DoEmptyUnaryCall: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
-DoLargeUnaryCall: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
-DoPingPong: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
-DoServerStreaming: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
-DoStatusCodeAndMessage: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
-DoTimeoutOnSleepingServer: changed from func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient) to func(github.com/jmacd/stablerpc-go/interop/grpc_testing.TestServiceClient, ...github.com/jmacd/stablerpc-go.CallOption)
+DoCancelAfterBegin: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoCancelAfterFirstResponse: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoClientStreaming: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoCustomMetadata: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoEmptyStream: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoEmptyUnaryCall: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoLargeUnaryCall: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoPingPong: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoServerStreaming: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoStatusCodeAndMessage: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoTimeoutOnSleepingServer: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
 ## compatible changes
 ClientNewPayload: added
 
-# github.com/jmacd/stablerpc-go/interop/http2
+# go.stablerpc.io/grpc/interop/http2
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/keepalive
+# go.stablerpc.io/grpc/keepalive
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/reflection/grpc_testing
+# go.stablerpc.io/grpc/reflection/grpc_testing
 ## incompatible changes
 (*Extension).GetBaz: removed
 Extension.Baz: removed
@@ -62,7 +62,7 @@ E_Nitz: added
 Extension.Whatzit: added
 ToBeExtended: added
 
-# github.com/jmacd/stablerpc-go/stats
+# go.stablerpc.io/grpc/stats
 ## incompatible changes
 HandleConn: removed
 HandleRPC: removed
@@ -78,7 +78,7 @@ TagRPC: removed
 ## compatible changes
 Handler: added
 
-# github.com/jmacd/stablerpc-go/transport
+# go.stablerpc.io/grpc/transport
 ## compatible changes
 ConnectOptions.Authority: added
 ConnectOptions.KeepaliveParams: added

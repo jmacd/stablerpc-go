@@ -1,12 +1,12 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 WaitForReady: added
 
-# github.com/jmacd/stablerpc-go/benchmark
+# go.stablerpc.io/grpc/benchmark
 ## compatible changes
 NewPayload: added
 
-# github.com/jmacd/stablerpc-go/benchmark/grpc_testing
+# go.stablerpc.io/grpc/benchmark/grpc_testing
 ## incompatible changes
 BenchmarkServiceClient.UnconstrainedStreamingCall: added
 BenchmarkServiceServer.UnconstrainedStreamingCall: added
@@ -14,139 +14,139 @@ BenchmarkServiceServer.UnconstrainedStreamingCall: added
 BenchmarkService_UnconstrainedStreamingCallClient: added
 BenchmarkService_UnconstrainedStreamingCallServer: added
 
-# github.com/jmacd/stablerpc-go/examples/features/authentication/oauth/client
+# go.stablerpc.io/grpc/examples/features/authentication/oauth/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/authentication/oauth/server
+# go.stablerpc.io/grpc/examples/features/authentication/oauth/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/cancellation/client
+# go.stablerpc.io/grpc/examples/features/cancellation/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/cancellation/server
+# go.stablerpc.io/grpc/examples/features/cancellation/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/compression/client
+# go.stablerpc.io/grpc/examples/features/compression/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/compression/server
+# go.stablerpc.io/grpc/examples/features/compression/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/deadline/client
+# go.stablerpc.io/grpc/examples/features/deadline/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/deadline/server
+# go.stablerpc.io/grpc/examples/features/deadline/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/debugging/client
+# go.stablerpc.io/grpc/examples/features/debugging/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/debugging/server
+# go.stablerpc.io/grpc/examples/features/debugging/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/encryption/ALTS/client
+# go.stablerpc.io/grpc/examples/features/encryption/ALTS/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/encryption/ALTS/server
+# go.stablerpc.io/grpc/examples/features/encryption/ALTS/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/encryption/TLS/client
+# go.stablerpc.io/grpc/examples/features/encryption/TLS/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/encryption/TLS/server
+# go.stablerpc.io/grpc/examples/features/encryption/TLS/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/errors/client
+# go.stablerpc.io/grpc/examples/features/errors/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/errors/server
+# go.stablerpc.io/grpc/examples/features/errors/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/interceptor/client
+# go.stablerpc.io/grpc/examples/features/interceptor/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/interceptor/server
+# go.stablerpc.io/grpc/examples/features/interceptor/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/load_balancing/client
+# go.stablerpc.io/grpc/examples/features/load_balancing/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/load_balancing/server
+# go.stablerpc.io/grpc/examples/features/load_balancing/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/metadata/client
+# go.stablerpc.io/grpc/examples/features/metadata/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/metadata/server
+# go.stablerpc.io/grpc/examples/features/metadata/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/multiplex/client
+# go.stablerpc.io/grpc/examples/features/multiplex/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/multiplex/server
+# go.stablerpc.io/grpc/examples/features/multiplex/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/name_resolving/client
+# go.stablerpc.io/grpc/examples/features/name_resolving/client
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/name_resolving/server
+# go.stablerpc.io/grpc/examples/features/name_resolving/server
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/proto
+# go.stablerpc.io/grpc/examples/features/proto
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/proto/echo
+# go.stablerpc.io/grpc/examples/features/proto/echo
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/features/wait_for_ready
+# go.stablerpc.io/grpc/examples/features/wait_for_ready
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/examples/oauth/client
+# go.stablerpc.io/grpc/examples/oauth/client
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/examples/oauth/server
+# go.stablerpc.io/grpc/examples/oauth/server
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/examples/rpc_errors/client
+# go.stablerpc.io/grpc/examples/rpc_errors/client
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/examples/rpc_errors/server
+# go.stablerpc.io/grpc/examples/rpc_errors/server
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/health
+# go.stablerpc.io/grpc/health
 ## compatible changes
 (*Server).Resume: added
 (*Server).Shutdown: added

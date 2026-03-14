@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## incompatible changes
 ServiceConfig.LBPolicy: changed from func() Balancer to func() *string
 ## compatible changes
@@ -8,19 +8,19 @@ MethodFromServerStream: added
 SupportPackageIsVersion5: added
 UseCompressor: added
 
-# github.com/jmacd/stablerpc-go/encoding
+# go.stablerpc.io/grpc/encoding
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/encoding/gzip
+# go.stablerpc.io/grpc/encoding/gzip
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/interop/grpc_testing
+# go.stablerpc.io/grpc/interop/grpc_testing
 ## incompatible changes
 (*PayloadType).UnmarshalJSON: removed
 EchoStatus.Code: changed from *int32 to int32
@@ -48,11 +48,11 @@ StreamingOutputCallRequest.ResponseType: changed from *PayloadType to PayloadTyp
 StreamingOutputCallRequest.XXX_unrecognized: removed
 StreamingOutputCallResponse.XXX_unrecognized: removed
 
-# github.com/jmacd/stablerpc-go/test/codec_perf
+# go.stablerpc.io/grpc/test/codec_perf
 ## incompatible changes
 Buffer.XXX_unrecognized: removed
 
-# github.com/jmacd/stablerpc-go/test/grpc_testing
+# go.stablerpc.io/grpc/test/grpc_testing
 ## incompatible changes
 (*PayloadType).UnmarshalJSON: removed
 Empty.XXX_unrecognized: removed
@@ -77,7 +77,7 @@ StreamingOutputCallRequest.ResponseType: changed from *PayloadType to PayloadTyp
 StreamingOutputCallRequest.XXX_unrecognized: removed
 StreamingOutputCallResponse.XXX_unrecognized: removed
 
-# github.com/jmacd/stablerpc-go/transport
+# go.stablerpc.io/grpc/transport
 ## incompatible changes
 (*Stream).BytesSent: removed
 CallHdr.RecvCompress: removed

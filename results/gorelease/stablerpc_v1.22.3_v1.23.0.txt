@@ -1,24 +1,24 @@
-# github.com/jmacd/stablerpc-go/balancer/weightedroundrobin
+# go.stablerpc.io/grpc/balancer/weightedroundrobin
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/balancer/xds
+# go.stablerpc.io/grpc/balancer/xds
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/balancer/xds/edsbalancer
+# go.stablerpc.io/grpc/balancer/xds/edsbalancer
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/balancer/xds/lrs
+# go.stablerpc.io/grpc/balancer/xds/lrs
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/balancer/xds/orca
+# go.stablerpc.io/grpc/balancer/xds/orca
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/xds/experimental
+# go.stablerpc.io/grpc/xds/experimental
 ## compatible changes
 package added
 

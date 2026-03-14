@@ -1,7 +1,7 @@
-package stablerpc
+package grpc
 
 import (
-"github.com/jmacd/stablerpc-go/balancer"
+"go.stablerpc.io/grpc/balancer"
 )
 
 // WithBalancerBuilder sets the load balancer builder.

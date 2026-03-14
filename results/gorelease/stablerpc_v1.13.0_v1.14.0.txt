@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 (*ClientConn).Target: added
 MaxHeaderListSize: added
@@ -7,11 +7,11 @@ MaxRetryRPCBufferSizeCallOption: added
 WithDisableRetry: added
 WithMaxHeaderListSize: added
 
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## compatible changes
 PickOptions.FullMethodName: added
 
-# github.com/jmacd/stablerpc-go/credentials
+# go.stablerpc.io/grpc/credentials
 ## compatible changes
 ChannelzSecurityInfo: added
 ChannelzSecurityValue: added
@@ -19,23 +19,23 @@ OtherChannelzSecurityValue: added
 TLSChannelzSecurityValue: added
 TLSInfo.GetChannelzSecurityValue: added
 
-# github.com/jmacd/stablerpc-go/grpclb
+# go.stablerpc.io/grpc/grpclb
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1/messages
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1/messages
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/grpclb/grpc_lb_v1/service
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1/service
 ## incompatible changes
 package removed
 
-# github.com/jmacd/stablerpc-go/interop
+# go.stablerpc.io/grpc/interop
 ## compatible changes
 DoSpecialStatusMessage: added
 
-# github.com/jmacd/stablerpc-go/transport
+# go.stablerpc.io/grpc/transport
 ## incompatible changes
 package removed
 

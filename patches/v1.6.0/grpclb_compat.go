@@ -1,4 +1,4 @@
-package stablerpc
+package grpc
 
 // AddressType indicates the address type returned by name resolution.
 //

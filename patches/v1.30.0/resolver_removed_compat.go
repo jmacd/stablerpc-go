@@ -1,4 +1,4 @@
-package stablerpc
+package grpc
 
 // WithResolverUserOptions returns a DialOption that sets resolver user options.
 //

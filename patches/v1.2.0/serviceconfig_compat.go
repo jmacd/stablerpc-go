@@ -1,4 +1,4 @@
-package stablerpc
+package grpc
 
 // ServiceConfig describes how clients should behave when connecting to a service.
 // It is a sealed interface: only this package may implement it.

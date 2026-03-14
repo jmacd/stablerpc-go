@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## incompatible changes
 V2Balancer.UpdateClientConnState: added
 V2Balancer.UpdateResolverState: removed
@@ -6,17 +6,17 @@ V2Balancer.UpdateResolverState: removed
 ClientConnState: added
 ConfigParser: added
 
-# github.com/jmacd/stablerpc-go/balancer/xds/lrs
+# go.stablerpc.io/grpc/balancer/xds/lrs
 ## incompatible changes
 Store.CallFinished: added
 Store.CallServerLoad: added
 Store.CallStarted: added
 
-# github.com/jmacd/stablerpc-go/balancer/xds/orca
+# go.stablerpc.io/grpc/balancer/xds/orca
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/benchmark/stats
+# go.stablerpc.io/grpc/benchmark/stats
 ## incompatible changes
 (*Stats).Add: removed
 (*Stats).BenchString: removed
@@ -65,16 +65,16 @@ ReqSizeBytesIndex: added
 RespSizeBytesIndex: added
 RunData: added
 
-# github.com/jmacd/stablerpc-go/credentials
+# go.stablerpc.io/grpc/credentials
 ## compatible changes
 OtherChannelzSecurityValue.ChannelzSecurityValue: added
 TLSChannelzSecurityValue.ChannelzSecurityValue: added
 
-# github.com/jmacd/stablerpc-go/resolver
+# go.stablerpc.io/grpc/resolver
 ## incompatible changes
-State.ServiceConfig: changed from string to github.com/jmacd/stablerpc-go/serviceconfig.Config
+State.ServiceConfig: changed from string to go.stablerpc.io/grpc/serviceconfig.Config
 
-# github.com/jmacd/stablerpc-go/serviceconfig
+# go.stablerpc.io/grpc/serviceconfig
 ## compatible changes
 package added
 

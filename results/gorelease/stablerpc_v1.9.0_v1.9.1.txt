@@ -2,5 +2,4 @@
 go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
-v1.9.1 is not a valid semantic version for this release.
-version v1.9.1 already exists
+v1.9.1 is a valid semantic version for this release.

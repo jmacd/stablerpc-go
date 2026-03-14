@@ -1,6 +1,6 @@
-package stablerpc
+package grpc
 
-import "github.com/jmacd/stablerpc-go/connectivity"
+import "go.stablerpc.io/grpc/connectivity"
 
 // ConnectivityState indicates the state of a client connection.
 //

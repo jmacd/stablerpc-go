@@ -1,9 +1,9 @@
-package stablerpc
+package grpc
 
 import (
 	"time"
 
-	"github.com/jmacd/stablerpc-go/balancer"
+	"go.stablerpc.io/grpc/balancer"
 )
 
 // NewLBBuilderWithFallbackTimeout creates a grpclb balancer builder with

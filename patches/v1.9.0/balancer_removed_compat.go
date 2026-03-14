@@ -1,8 +1,8 @@
-package stablerpc
+package grpc
 
 import (
-"github.com/jmacd/stablerpc-go/balancer"
-"github.com/jmacd/stablerpc-go/naming"
+"go.stablerpc.io/grpc/balancer"
+"go.stablerpc.io/grpc/naming"
 )
 
 // NewGRPCLBBalancer creates a grpclb load balancer.

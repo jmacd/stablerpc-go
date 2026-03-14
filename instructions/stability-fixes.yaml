@@ -19,20 +19,9 @@ context: |
   patches/ directory are applied before these fixes run.
 
 steps:
-  # ── Package qualifier rename ────────────────────────────────────
-  # The root package is renamed from grpc to stablerpc. Subpackages
-  # that import the root module and use grpc.X qualifiers need their
-  # qualifiers renamed to stablerpc.X. This is an AST operation —
-  # it only touches identifier nodes in SelectorExpr, never string
-  # literals or comments.
-  - action: rename-package-qualifier
-    description: >
-      Rename grpc.X package qualifiers to stablerpc.X in all
-      subpackages that import the root module.
-    target:
-      symbol: "github.com/jmacd/stablerpc-go"
-    old_name: grpc
-    new_name: stablerpc
+  # ── Package qualifier rename (REMOVED in iteration 7) ───────────
+  # The root package keeps its original name `grpc`. The module path
+  # go.stablerpc.io/grpc differentiates it. No qualifier rename needed.
 
   # ── Fix A: Seal the deprecated Stream interface ──────────────────
   # At v1.14.0+, ClientStream/ServerStream no longer embed Stream.
@@ -291,8 +280,8 @@ steps:
       Rewrite grpc.Version value references to grpc.Version() calls
       in all subpackages, using AST analysis.
     target:
-      symbol: "github.com/jmacd/stablerpc-go"
-    pkg_name: stablerpc
+      symbol: "go.stablerpc.io/grpc"
+    pkg_name: grpc
     new_name: Version
     recursive: true
     skip_if_missing: true

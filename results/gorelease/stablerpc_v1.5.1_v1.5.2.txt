@@ -1,9 +1,9 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 (*ClientConn).GetState: added
 (*ClientConn).WaitForStateChange: added
 
-# github.com/jmacd/stablerpc-go/connectivity
+# go.stablerpc.io/grpc/connectivity
 ## compatible changes
 package added
 

@@ -1,4 +1,4 @@
-# github.com/jmacd/stablerpc-go
+# go.stablerpc.io/grpc
 ## compatible changes
 NewLBBuilderWithFallbackTimeout: added
 PickFirstBalancerName: added
@@ -6,40 +6,40 @@ WithBalancerName: added
 WithResolverUserOptions: added
 WithWaitForHandshake: added
 
-# github.com/jmacd/stablerpc-go/balancer
+# go.stablerpc.io/grpc/balancer
 ## incompatible changes
 ClientConn.ResolveNow: added
 ## compatible changes
 DoneInfo.BytesReceived: added
 DoneInfo.BytesSent: added
 
-# github.com/jmacd/stablerpc-go/balancer/base
+# go.stablerpc.io/grpc/balancer/base
 ## compatible changes
 package added
 
-# github.com/jmacd/stablerpc-go/balancer/roundrobin
+# go.stablerpc.io/grpc/balancer/roundrobin
 ## compatible changes
 Name: added
 
-# github.com/jmacd/stablerpc-go/codes
+# go.stablerpc.io/grpc/codes
 ## compatible changes
 (*Code).UnmarshalJSON: added
 
-# github.com/jmacd/stablerpc-go/resolver
+# go.stablerpc.io/grpc/resolver
 ## compatible changes
 BuildOption.UserOptions: added
 
-# github.com/jmacd/stablerpc-go/resolver/manual
+# go.stablerpc.io/grpc/resolver/manual
 ## incompatible changes
 Resolver: old is comparable, new is not
 ## compatible changes
 (*Resolver).InitialAddrs: added
 
-# github.com/jmacd/stablerpc-go/status
+# go.stablerpc.io/grpc/status
 ## compatible changes
 Code: added
 
-# github.com/jmacd/stablerpc-go/transport
+# go.stablerpc.io/grpc/transport
 ## incompatible changes
 NewClientTransport: changed from func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions, time.Duration) (ClientTransport, error) to func(golang.org/x/net/context.Context, golang.org/x/net/context.Context, TargetInfo, ConnectOptions, func()) (ClientTransport, error)
 
