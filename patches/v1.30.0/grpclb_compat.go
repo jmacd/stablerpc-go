@@ -5,7 +5,35 @@ import (
 	"net"
 
 	"go.stablerpc.io/grpc/credentials"
+	"go.stablerpc.io/grpc/naming"
 )
+
+// AddressType indicates the address type returned by name resolution.
+//
+// Deprecated: This type was moved to internal grpclb handling.
+type AddressType uint8
+
+const (
+	// Backend indicates the server is a backend server.
+	//
+	// Deprecated: Use grpclb-specific types instead.
+	Backend AddressType = iota
+	// GRPCLB indicates the server is a grpclb load balancer.
+	//
+	// Deprecated: Use grpclb-specific types instead.
+	GRPCLB
+)
+
+// AddrMetadataGRPCLB contains the information the name resolver for
+// grpclb should provide.
+//
+// Deprecated: This type was moved to internal grpclb handling.
+type AddrMetadataGRPCLB struct {
+	// AddrType is the type of server (grpc load balancer or backend).
+	AddrType AddressType
+	// ServerName is the name of the grpc load balancer.
+	ServerName string
+}
 
 // Address represents a server the client connects to.
 //
@@ -49,7 +77,7 @@ type Balancer interface {
 //
 // Deprecated: use balancer/roundrobin package.
 // Retained for backward compatibility. Returns nil.
-func RoundRobin(_ interface{}) Balancer {
+func RoundRobin(_ naming.Resolver) Balancer {
 	return nil
 }
 
@@ -57,7 +85,7 @@ func RoundRobin(_ interface{}) Balancer {
 //
 // Deprecated: use package balancer/grpclb.
 // Retained for backward compatibility. Returns nil.
-func NewGRPCLBBalancer(_ interface{}) Balancer {
+func NewGRPCLBBalancer(_ naming.Resolver) Balancer {
 	return nil
 }
 

@@ -299,16 +299,48 @@ steps:
       symbol: pickFirstName
     skip_if_missing: true
 
-  # ── Fix O: ChannelzMetric type stabilization ─────────────────────
-  # DEFERRED: ChannelzMetric methods on ClientConn/Server have return
-  # types that change package path (channelz → internal/channelz at
-  # v1.13.0) and are then removed at v1.15.0. Fixing requires a
-  # channelz compatibility layer with type aliases from public to
-  # internal package. Accepted as 3 root incompatible changes for now:
-  #   v1.12.2→v1.13.0: return type package change (1 incompat)
-  #   v1.14.0→v1.15.0: methods + RegisterChannelz removed (3 incompat)
-  # Cannot simply remove methods: ClientConn implements channelz.Channel
-  # interface which requires ChannelzMetric() at v1.12.0-v1.12.2.
+  # ── Fix O: ChannelzMetric — never expose in public API ───────────
+  # ChannelzMetric methods on ClientConn/Server existed v1.12.0-v1.14.0
+  # with return types that change package path at v1.13.0
+  # (channelz → internal/channelz), then removed at v1.15.0.
+  # Strategy: remove the public method, add private channelzMetric +
+  # adapter type (via patches/v1.12.0/ and v1.13.0/channelz_adapter.go).
+  # Text fixups change channelz registration to use the adapter.
+  - action: remove-method
+    description: >
+      Remove ChannelzMetric from ClientConn — experimental method with
+      short lifespan, return type breaks at v1.13.0. Private adapter
+      provided by channelz_adapter.go patch.
+    condition: "file_contains clientconn.go ChannelzMetric"
+    target:
+      files: [clientconn.go]
+      struct: ClientConn
+      symbol: ChannelzMetric
+    skip_if_missing: true
+
+  - action: remove-method
+    description: >
+      Remove ChannelzMetric from Server — same rationale as ClientConn.
+    condition: "file_contains server.go ChannelzMetric"
+    target:
+      files: [server.go]
+      struct: Server
+      symbol: ChannelzMetric
+    skip_if_missing: true
+
+  - action: text-fixups
+    description: >
+      Use channelz adapter for ClientConn and Server registration
+      instead of passing cc/s directly. Adapters satisfy channelz
+      interfaces via private channelzMetric methods.
+    condition: "file_contains clientconn.go RegisterChannel(cc,"
+    text_fixups:
+      - pattern: "RegisterChannel(cc,"
+        replace: "RegisterChannel(&channelzChannel{cc},"
+        files: [clientconn.go]
+      - pattern: "RegisterServer(s,"
+        replace: "RegisterServer(&channelzServer{s},"
+        files: [server.go]
 
   # ── Fix P: Remove RegisterChannelz (EXPERIMENTAL) ───────────────
   # Top-level function introduced at v1.12.0, removed at v1.15.0.
