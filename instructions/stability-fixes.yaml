@@ -434,11 +434,13 @@ steps:
   # R.4: Rewrite unexported retryPolicy field/type to exported RetryPolicy.
   # At v1.14.0-v1.33.3, root code uses unexported retryPolicy. Our shared
   # package exports it as RetryPolicy (matching v1.34.0+ convention).
+  # Condition checks convertRetryPolicy (not the field, which is removed with MethodConfig).
   - action: text-fixups
     description: >
       Rewrite retryPolicy (unexported) to RetryPolicy (exported) in root
-      package files. Covers field access, pointer types, and struct literals.
-    condition: "file_contains service_config.go retryPolicy *retryPolicy"
+      package files. Covers field access, pointer types, struct literals,
+      and struct literal field names.
+    condition: "file_contains service_config.go convertRetryPolicy"
     text_fixups:
       - pattern: ".retryPolicy"
         replace: ".RetryPolicy"
@@ -446,6 +448,31 @@ steps:
         replace: "*RetryPolicy"
       - pattern: "retryPolicy{"
         replace: "RetryPolicy{"
+      - pattern: "maxAttempts:"
+        replace: "MaxAttempts:"
+        files: [service_config.go]
+      - pattern: "initialBackoff:"
+        replace: "InitialBackoff:"
+        files: [service_config.go]
+      - pattern: "maxBackoff:"
+        replace: "MaxBackoff:"
+        files: [service_config.go]
+      - pattern: "backoffMultiplier:"
+        replace: "BackoffMultiplier:"
+        files: [service_config.go]
+      - pattern: "retryableStatusCodes:"
+        replace: "RetryableStatusCodes:"
+        files: [service_config.go]
+      - pattern: ".maxAttempts"
+        replace: ".MaxAttempts"
+      - pattern: ".initialBackoff"
+        replace: ".InitialBackoff"
+      - pattern: ".maxBackoff"
+        replace: ".MaxBackoff"
+      - pattern: ".backoffMultiplier"
+        replace: ".BackoffMultiplier"
+      - pattern: ".retryableStatusCodes"
+        replace: ".RetryableStatusCodes"
 
   # R.5: Remove the unexported retryPolicy type definition from root.
   # RetryPolicy is now provided by methodconfig_alias.go.
