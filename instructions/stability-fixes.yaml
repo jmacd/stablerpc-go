@@ -431,6 +431,22 @@ steps:
       symbol: RetryPolicy
     skip_if_missing: true
 
+  # R.3b: Clean up unused imports after removing MethodConfig + RetryPolicy
+  # from internal/serviceconfig. The "time" and "codes" imports were only
+  # used by those types.
+  - action: text-fixups
+    description: >
+      Remove unused time and codes imports from internal/serviceconfig
+      after MethodConfig and RetryPolicy structs are removed.
+    condition: "not_file_contains internal/serviceconfig/serviceconfig.go type MethodConfig struct"
+    text_fixups:
+      - pattern: "\t\"time\"\n"
+        replace: ""
+        files: [internal/serviceconfig/serviceconfig.go]
+      - pattern: "\t\"go.stablerpc.io/grpc/codes\"\n"
+        replace: ""
+        files: [internal/serviceconfig/serviceconfig.go]
+
   # R.4: Rewrite unexported retryPolicy field/type to exported RetryPolicy.
   # At v1.14.0-v1.33.3, root code uses unexported retryPolicy. Our shared
   # package exports it as RetryPolicy (matching v1.34.0+ convention).
