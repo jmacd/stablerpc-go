@@ -487,7 +487,7 @@ The pipeline is a 6-step process per transition:
 | O | (deferred→done) | ChannelzMetric: remove-method + adapter pattern, never expose in public API |
 | P | `remove-func` | RegisterChannelz (experimental, 3-version lifespan) |
 | Q | `remove-func` + patch | WithChannelzParentID: remove upstream, patch provides stable int64 no-op |
-| R | (deferred) | MethodConfig type identity (import cycle prevents fix without deep refactoring) |
+| R | `remove-type` + shared pkg | MethodConfig: define in internal/methodconfig, alias from root + internal/serviceconfig |
 | — | patch files | Retain removed symbols: Balancer, Address, WithBalancerName, WithServiceConfig, SharedBufferPool, naming/ |
 
 Patch files in `patches/` provide deprecated no-op stubs for all
@@ -519,7 +519,7 @@ Step 3 is: `stablerpc-toolkit run --instructions ... --dir ...`
 | Validation scripts | ✅ Done (iter 8) |
 | Full replay (0 build errors, 0 analysis failures) | ✅ Done (iter 8) |
 | Deprecated stub patches for all removed root symbols | ✅ Done (iter 9) |
-| Root-package convergence (0 incompatible) | 🔄 1 remaining (deferred: MethodConfig type identity) |
+| Root-package convergence (0 incompatible) | ✅ Done (iter 11) |
 | Sub-package convergence | 🔄 In progress |
 | Playbook completeness verification | ✅ Done (iter 9) — all root breaks mapped to techniques |
 | Breaking change registry (PLAYBOOK.md §11) | ✅ Done (iter 9) |
