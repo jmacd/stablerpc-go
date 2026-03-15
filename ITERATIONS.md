@@ -801,6 +801,34 @@ handle the field name change at v1.79.1 (`ChannelzParentID` →
 **Files changed**:
 - `instructions/stability-fixes.yaml`: Fix S (text-fixup)
 
+**Attempted and reverted**: Sealing `balancer.SubConn`, `balancer.ClientConn`,
+and `resolver.ClientConn` interfaces with unexported methods (Fix T+U).
+The seal works for single-package interfaces (like root `Stream`), but
+`SubConn`/`ClientConn` have 10+ implementors across `internal/balancer/`,
+`internal/testutils/`, `xds/internal/balancer/`, etc. Each implementor
+needs to embed a seal type from the interface's package, and the set of
+implementors changes across versions. Reverted as impractical.
+
+**Subpackage analysis** — classification of 35 sub-incompatible transitions:
+
+v0.x candidates (test/experimental/proto stubs, ~75% of breaks):
+- `**/grpc_testing`, `benchmark/**`, `interop/**`, `test/**`, `stress/**`
+- `examples/**`, `xds/**`, `profiling/**`, `transport`
+- `grpclb/grpc_lb_v1`, `channelz/grpc_channelz_v1`
+
+v1.x (real user API, need stability fixes):
+- `balancer` (16): interface method additions — needs embed-based default impl
+- `resolver` (10): interface evolution + signature changes
+- `credentials` (5): API removals/changes
+- `health/grpc_health_v1` (8): RegisterHealthServer signature
+- `stats` (5): API additions
+- `metadata` (3), `orca` (3): smaller changes
+
+**Next steps** (iteration 13): Implement v0.x module split for
+test/experimental subpackages. This removes ~75% of sub-incompatible
+transitions from the v1.x gorelease comparison. Then address v1.x
+subpackage stability (balancer, resolver, credentials, health).
+
 ---
 
 ## Iteration Process (repeatable)
