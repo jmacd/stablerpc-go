@@ -21,6 +21,7 @@ root package. The goal is convergence: zero root-package breaks.
 | 9 | **4** | **0** | **67** | **1** | Root incompatible fixes |
 | 10 | **1** | **0** | **67** | **1** | Channelz, constants, naming, build cache |
 | 11 | **0** | **0** | **67** | **1** | MethodConfig shared package — root convergence ✅ |
+| 12 | **0** | **0** | **35** | **0** | grpclb fix, 0 sub build errors |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 
@@ -759,6 +760,46 @@ of external dependencies across transitions.
 - `patches/v1.14.0/methodconfig_alias.go`: new
 - `patches/v1.34.0/internal/serviceconfig/mc_alias.go`: new
 - `instructions/stability-fixes.yaml`: Fix R (R.1–R.6)
+
+---
+
+## Iteration 12: grpclb Fix, Zero Sub Build Errors ✅
+
+**Goal**: Eliminate subpackage build errors. The dominant issue was
+`balancer/grpclb` failing in 81 of 102 transitions (v1.33.3+).
+
+**Problem**: The grpclb subpackage calls
+`grpc.WithChannelzParentID(lb.opt.ChannelzParentID)`. At v1.46.0,
+the parameter type changed from `int64` to `*channelz.Identifier`,
+but our root-package Fix Q provides the stable `int64` no-op signature.
+Type mismatch → build error in grpclb → cascades to all subsequent
+transitions.
+
+**Fix S**: Single text-fixup removes the `WithChannelzParentID` call
+from `balancer/grpclb/grpclb_remote_balancer.go`. The call is a no-op
+(Fix Q made `WithChannelzParentID` return `EmptyDialOption{}`), so
+removing it is safe and eliminates the type mismatch. Two patterns
+handle the field name change at v1.79.1 (`ChannelzParentID` →
+`ChannelzParent`).
+
+**Results** (v1.33.3→v1.79.1, 102 transitions):
+
+| Metric | Iter 11 | Iter 12 | Change |
+|--------|---------|---------|--------|
+| Root incompatible | 0 | **0** | ✅ |
+| Sub build errors | 81 | **0** | **-100%** ✅ |
+| Sub incompatible | 35 | **35** | — |
+| Analysis failures | 0 | **0** | — |
+
+**Remaining subpackage incompatible changes** (35 transitions, by package):
+- `balancer/grpclb` (28): proto type-identity changes (protobuf bridge)
+- `balancer` (13): interface method additions/removals
+- `resolver` (12): interface changes
+- `xds` (9): various
+- `interop`, `stats`, `orca`, `health`, etc.: smaller counts
+
+**Files changed**:
+- `instructions/stability-fixes.yaml`: Fix S (text-fixup)
 
 ---
 
