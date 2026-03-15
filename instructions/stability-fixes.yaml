@@ -370,25 +370,20 @@ steps:
     skip_if_missing: true
 
   # ── Fix R: MethodConfig type identity ─────────────────────────────
-  # At v1.34.0, upstream creates `type MethodConfig = internalserviceconfig.MethodConfig`,
-  # changing type identity from root-package to internal. We reverse this:
-  # remove the alias and provide our own struct via patch, keeping the
-  # definition in the root package. The struct uses internalserviceconfig.RetryPolicy
-  # for the retry field (exported, compatible addition vs the old unexported field).
-  - action: text-fixups
-    description: >
-      Remove the MethodConfig alias to internal/serviceconfig so the
-      patch-provided struct definition in the root package is used instead.
-      This preserves type identity across the v1.33.3→v1.34.0 transition.
-    condition: "file_contains service_config.go internalserviceconfig.MethodConfig"
-    text_fixups:
-      - pattern: "type MethodConfig = internalserviceconfig.MethodConfig"
-        replace: "// MethodConfig is defined in methodconfig_compat.go (stablerpc patch)."
-        files: [service_config.go]
+  # DEFERRED: At v1.34.0, MethodConfig becomes a type alias to
+  # internal/serviceconfig.MethodConfig, changing its type identity.
+  # The struct-to-alias approach (relocating from v1.2.0) fails because:
+  #   1. gorelease can't load internal packages from proxy ("no metadata")
+  #   2. Unexported fields (retryPolicy at v1.14.0+) break compilation
+  #      when filtered out of the relocated struct
+  # Accepted as 1 root incompatible change at v1.33.3→v1.34.0 for now.
+  # Future fix: channelz-style compat layer or gorelease workaround.
 
 previous_iteration_notes: |
-  Iteration 10 addresses remaining root-package incompatible changes:
-  - Fix O: ChannelzMetric — remove-method + adapter pattern ✅
-  - Fix R: MethodConfig type identity — remove alias, provide root struct ✅
-  - Patch fixes: v1.30.0 constants, naming.Resolver, v1.60.0 collision
-  - Infrastructure: go clean -cache before gorelease
+  Iteration 9 addresses root-package incompatible changes:
+  - Fix O: ChannelzMetric — DEFERRED (requires channelz compat layer)
+  - Fix P: Remove RegisterChannelz (standalone function, safe)
+  - Fix Q: Stabilize WithChannelzParentID int64 signature
+  - Fix R: MethodConfig type identity — DEFERRED (proxy + unexported field issues)
+  - Patches: Retain removed symbols (balancer, WithBalancerName,
+    WithServiceConfig, SharedBufferPool, naming package)
