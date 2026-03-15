@@ -504,9 +504,11 @@ steps:
 
   # R.6: At v1.34.0+, rewrite qualified serviceconfig.MethodConfig and
   # internalserviceconfig.RetryPolicy references in root package files.
+  # Also remove the now-unused internal/serviceconfig import from stream.go.
   - action: text-fixups
     description: >
-      Rewrite qualified internal type references to use root aliases.
+      Rewrite qualified internal type references to use root aliases,
+      and clean up unused imports.
     condition: "file_contains service_config.go internalserviceconfig.RetryPolicy"
     text_fixups:
       - pattern: "internalserviceconfig.RetryPolicy"
@@ -514,6 +516,9 @@ steps:
         files: [service_config.go]
       - pattern: "serviceconfig.MethodConfig"
         replace: "MethodConfig"
+      - pattern: "\t\"go.stablerpc.io/grpc/internal/serviceconfig\"\n"
+        replace: ""
+        files: [stream.go]
 
 previous_iteration_notes: |
   Iteration 11 addresses the last root-package incompatible change:
