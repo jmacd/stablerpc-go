@@ -2,6 +2,20 @@ package metadata
 
 import "context"
 
+// NewContext is a deprecated alias for NewOutgoingContext.
+//
+// Deprecated: use NewOutgoingContext instead.
+func NewContext(ctx context.Context, md MD) context.Context {
+	return NewOutgoingContext(ctx, md)
+}
+
+// FromContext is a deprecated alias for FromIncomingContext.
+//
+// Deprecated: use FromIncomingContext instead.
+func FromContext(ctx context.Context) (md MD, ok bool) {
+	return FromIncomingContext(ctx)
+}
+
 // FromOutgoingContextRaw returns the raw outgoing metadata from ctx.
 //
 // Deprecated: this was intended for gRPC-internal use only.
