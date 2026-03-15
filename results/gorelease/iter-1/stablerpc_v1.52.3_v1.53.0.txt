@@ -2,13 +2,6 @@
 ## compatible changes
 PickResult.Metatada: added
 
-# go.stablerpc.io/grpc/balancer/grpclb
-## errors in base version:
-balancer/grpclb/grpclb_remote_balancer.go:242:50: cannot use lb.opt.ChannelzParentID (variable of type *"go.stablerpc.io/grpc/channelz".Identifier) as int64 value in argument to grpc.WithChannelzParentID
-
-## errors in release version:
-balancer/grpclb/grpclb_remote_balancer.go:242:50: cannot use lb.opt.ChannelzParentID (variable of type *"go.stablerpc.io/grpc/channelz".Identifier) as int64 value in argument to grpc.WithChannelzParentID
-
 # go.stablerpc.io/grpc/interop/xds_federation
 ## compatible changes
 package added
@@ -33,4 +26,4 @@ required module cloud.google.com/go/storage@v1.27.0 retracted by module author: 
 
 # summary
 v1.53.0 is not a valid semantic version for this release.
-Errors were found in one or more packages.
+There are incompatible changes.

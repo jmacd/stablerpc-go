@@ -15,13 +15,6 @@ ChildState.Balancer: changed from go.stablerpc.io/grpc/balancer.ExitIdler to Exi
 ## compatible changes
 ExitIdler: added
 
-# go.stablerpc.io/grpc/balancer/grpclb
-## errors in base version:
-balancer/grpclb/grpclb_remote_balancer.go:249:50: cannot use lb.opt.ChannelzParent (variable of interface type "go.stablerpc.io/grpc/channelz".Identifier) as int64 value in argument to grpc.WithChannelzParentID
-
-## errors in release version:
-balancer/grpclb/grpclb_remote_balancer.go:249:50: cannot use lb.opt.ChannelzParent (variable of interface type "go.stablerpc.io/grpc/channelz".Identifier) as int64 value in argument to grpc.WithChannelzParentID
-
 # go.stablerpc.io/grpc/balancer/pickfirst/pickfirstleaf
 ## incompatible changes
 IsManagedByPickfirst: removed
@@ -35,4 +28,4 @@ go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
 
 # summary
 v1.74.0 is not a valid semantic version for this release.
-Errors were found in one or more packages.
+There are incompatible changes.
