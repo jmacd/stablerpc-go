@@ -1,7 +1,0 @@
-# go.stablerpc.io/grpc/balancer/xds/edsbalancer
-## incompatible changes
-(*EDSBalancer).HandleEDSResponse: changed from func(*github.com/envoyproxy/go-control-plane/envoy/api/v2.ClusterLoadAssignment) to func(*go.stablerpc.io/grpc/balancer/xds/internal/proto/envoy/api/v2/eds.ClusterLoadAssignment)
-
-# summary
-v1.20.1 is not a valid semantic version for this release.
-There are incompatible changes.
