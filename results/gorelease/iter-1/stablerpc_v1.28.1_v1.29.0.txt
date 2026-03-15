@@ -1,0 +1,33 @@
+# go.stablerpc.io/grpc
+## compatible changes
+WithNoProxy: added
+
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+(*InitialLoadBalanceResponse).GetLoadBalancerDelegate: removed
+InitialLoadBalanceResponse.LoadBalancerDelegate: removed
+
+# go.stablerpc.io/grpc/examples/features/health/client
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/examples/features/health/server
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/status
+## incompatible changes
+Convert: changed from func(error) *Status to func(error) *Status
+FromContextError: changed from func(error) *Status to func(error) *Status
+FromError: changed from func(error) (*Status, bool) to func(error) (*Status, bool)
+FromProto: changed from func(*google.golang.org/genproto/googleapis/rpc/status.Status) *Status to func(*google.golang.org/genproto/googleapis/rpc/status.Status) *Status
+New: changed from func(go.stablerpc.io/grpc/codes.Code, string) *Status to func(go.stablerpc.io/grpc/codes.Code, string) *Status
+Newf: changed from func(go.stablerpc.io/grpc/codes.Code, string, ...interface{}) *Status to func(go.stablerpc.io/grpc/codes.Code, string, ...interface{}) *Status
+Status: changed from Status to go.stablerpc.io/grpc/internal/status.Status
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.29.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,64 @@
+# go.stablerpc.io/grpc/balancer/grpclb
+## errors in base version:
+balancer/grpclb/grpclb_remote_balancer.go:249:50: cannot use lb.opt.ChannelzParent (variable of interface type "go.stablerpc.io/grpc/channelz".Identifier) as int64 value in argument to grpc.WithChannelzParentID
+
+## errors in release version:
+balancer/grpclb/grpclb_remote_balancer.go:249:50: cannot use lb.opt.ChannelzParent (variable of interface type "go.stablerpc.io/grpc/channelz".Identifier) as int64 value in argument to grpc.WithChannelzParentID
+
+# go.stablerpc.io/grpc/balancer/weightedroundrobin
+## incompatible changes
+AddrInfo: removed
+AddrInfoFromEndpoint: removed
+GetAddrInfo: removed
+SetAddrInfo: removed
+SetAddrInfoInEndpoint: removed
+
+# go.stablerpc.io/grpc/credentials/tls/certprovider
+## compatible changes
+KeyMaterial.SPIFFEBundleMap: added
+
+# go.stablerpc.io/grpc/credentials/tls/certprovider/pemfile
+## compatible changes
+Options.SPIFFEBundleMapFile: added
+
+# go.stablerpc.io/grpc/health
+## compatible changes
+./grpc_health_v1.UnimplementedHealthServer.List: added
+
+# go.stablerpc.io/grpc/health/grpc_health_v1
+## incompatible changes
+HealthClient.List: added
+HealthServer.List: added
+## compatible changes
+HealthListRequest: added
+HealthListResponse: added
+Health_List_FullMethodName: added
+UnimplementedHealthServer.List: added
+
+# go.stablerpc.io/grpc/resolver
+## incompatible changes
+AddressMap: changed from AddressMap to AddressMapV2[any]
+EndpointMap: changed from EndpointMap to EndpointMap[T any]
+NewAddressMap: changed from func() *AddressMap to func() *AddressMap
+NewEndpointMap: changed from func() *EndpointMap to func() *EndpointMap[T]
+## compatible changes
+AddressMapV2: added
+NewAddressMapV2: added
+
+# go.stablerpc.io/grpc/resolver/manual
+## incompatible changes
+(*Resolver).ReportError: removed
+Resolver.CC: removed
+## compatible changes
+(*Resolver).CC: added
+
+# go.stablerpc.io/grpc/resolver/ringhash
+## compatible changes
+package added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.72.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

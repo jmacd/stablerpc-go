@@ -1,0 +1,79 @@
+# go.stablerpc.io/grpc
+## compatible changes
+WithIdleTimeout: added
+
+# go.stablerpc.io/grpc/attributes
+## compatible changes
+(*Attributes).String: added
+
+# go.stablerpc.io/grpc/authz/audit/stdout
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/balancer
+## incompatible changes
+PickResult.Metatada: removed
+## compatible changes
+PickResult.Metadata: added
+
+# go.stablerpc.io/grpc/balancer/grpclb
+## errors in base version:
+balancer/grpclb/grpclb_remote_balancer.go:242:50: cannot use lb.opt.ChannelzParentID (variable of type *"go.stablerpc.io/grpc/channelz".Identifier) as int64 value in argument to grpc.WithChannelzParentID
+
+## errors in release version:
+balancer/grpclb/grpclb_remote_balancer.go:242:50: cannot use lb.opt.ChannelzParentID (variable of type *"go.stablerpc.io/grpc/channelz".Identifier) as int64 value in argument to grpc.WithChannelzParentID
+
+# go.stablerpc.io/grpc/balancer/weightedroundrobin
+## incompatible changes
+Name: value changed from "weighted_round_robin" to "weighted_round_robin_experimental"
+## compatible changes
+AddrInfo.String: added
+
+# go.stablerpc.io/grpc/balancer/weightedtarget/weightedaggregator
+## compatible changes
+(*Aggregator).NeedUpdateStateOnResume: added
+
+# go.stablerpc.io/grpc/interop
+## incompatible changes
+NewTestServer: changed from func() go.stablerpc.io/grpc/interop/grpc_testing.TestServiceServer to func(...NewTestServerOptions) go.stablerpc.io/grpc/interop/grpc_testing.TestServiceServer
+## compatible changes
+DoORCAOOBTest: added
+DoORCAPerRPCTest: added
+NewTestServerOptions: added
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## incompatible changes
+(*SimpleRequest).GetOrcaOobReport: removed
+SimpleRequest.OrcaOobReport: removed
+
+# go.stablerpc.io/grpc/interop/xds
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/orca
+## incompatible changes
+(*Service).DeleteUtilization: removed
+(*Service).SetCPUUtilization: removed
+(*Service).SetMemoryUtilization: removed
+(*Service).SetUtilization: removed
+CallMetricRecorder: removed
+CallMetricRecorderFromContext: removed
+CallMetricsServerOption: changed from func() go.stablerpc.io/grpc.ServerOption to func(ServerMetricsProvider) go.stablerpc.io/grpc.ServerOption
+ErrLoadReportMissing: removed
+Register: changed from func(*go.stablerpc.io/grpc.Server, ServiceOptions) (*Service, error) to func(*go.stablerpc.io/grpc.Server, ServiceOptions) error
+ToLoadReport: removed
+## compatible changes
+CallMetricsRecorder: added
+CallMetricsRecorderFromContext: added
+NewServerMetricsRecorder: added
+ServerMetrics: added
+ServerMetricsProvider: added
+ServerMetricsRecorder: added
+ServiceOptions.ServerMetricsProvider: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.56.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.

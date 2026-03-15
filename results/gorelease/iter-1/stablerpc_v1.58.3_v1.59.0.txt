@@ -1,0 +1,50 @@
+# go.stablerpc.io/grpc/balancer/grpclb
+## errors in base version:
+balancer/grpclb/grpclb_remote_balancer.go:238:50: cannot use lb.opt.ChannelzParentID (variable of type *"go.stablerpc.io/grpc/channelz".Identifier) as int64 value in argument to grpc.WithChannelzParentID
+
+## errors in release version:
+balancer/grpclb/grpclb_remote_balancer.go:249:50: cannot use lb.opt.ChannelzParentID (variable of type *"go.stablerpc.io/grpc/channelz".Identifier) as int64 value in argument to grpc.WithChannelzParentID
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## incompatible changes
+HookRequestCommand: removed
+HookRequestCommand_RETURN: removed
+HookRequestCommand_START: removed
+HookRequestCommand_STOP: removed
+HookRequestCommand_name: removed
+HookRequestCommand_value: removed
+HookServiceClient.ClearReturnStatus: added
+HookServiceClient.SetReturnStatus: added
+LoadBalancerStatsResponse_Initial: removed
+LoadBalancerStatsResponse_Trailing: removed
+## compatible changes
+HookRequest_HookRequestCommand: added
+HookRequest_HookRequestCommand_name: added
+HookRequest_HookRequestCommand_value: added
+HookRequest_RETURN: added
+HookRequest_START: added
+HookRequest_STOP: added
+HookRequest_UNSPECIFIED: added
+HookServiceServer.ClearReturnStatus: added
+HookServiceServer.SetReturnStatus: added
+HookService_ClearReturnStatus_FullMethodName: added
+HookService_SetReturnStatus_FullMethodName: added
+LoadBalancerStatsResponse_INITIAL: added
+LoadBalancerStatsResponse_TRAILING: added
+LoadBalancerStatsResponse_UNKNOWN: added
+SetReturnStatusRequest: added
+UnimplementedHookServiceServer.ClearReturnStatus: added
+UnimplementedHookServiceServer.SetReturnStatus: added
+
+# go.stablerpc.io/grpc/tap
+## incompatible changes
+Info: old is comparable, new is not
+## compatible changes
+Info.Header: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.59.0 is not a valid semantic version for this release.
+Errors were found in one or more packages.
