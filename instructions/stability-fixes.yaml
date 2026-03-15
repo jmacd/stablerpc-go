@@ -369,6 +369,24 @@ steps:
       symbol: WithChannelzParentID
     skip_if_missing: true
 
+  # ── Fix S: grpclb WithChannelzParentID call removal ─────────────
+  # The grpclb subpackage calls grpc.WithChannelzParentID(lb.opt.ChannelzParentID).
+  # At v1.46.0+ the parameter type changed from int64 to *channelz.Identifier,
+  # but our root patch (Fix Q) provides the int64 no-op signature. This causes
+  # a type mismatch build error in 81 transitions. Since WithChannelzParentID
+  # is a no-op, just remove the call from grpclb.
+  - action: text-fixups
+    description: >
+      Remove WithChannelzParentID call from grpclb (it's a no-op).
+    condition: "file_contains balancer/grpclb/grpclb_remote_balancer.go WithChannelzParentID"
+    text_fixups:
+      - pattern: "dopts = append(dopts, grpc.WithChannelzParentID(lb.opt.ChannelzParentID))"
+        replace: "// WithChannelzParentID removed (stablerpc: no-op)"
+        files: [balancer/grpclb/grpclb_remote_balancer.go]
+      - pattern: "dopts = append(dopts, grpc.WithChannelzParentID(lb.opt.ChannelzParent))"
+        replace: "// WithChannelzParentID removed (stablerpc: no-op)"
+        files: [balancer/grpclb/grpclb_remote_balancer.go]
+
   # ── Fix R: MethodConfig type identity ─────────────────────────────
   # MethodConfig moves from root to internal/serviceconfig at v1.34.0.
   # Fix: define MethodConfig + RetryPolicy in shared internal/methodconfig
