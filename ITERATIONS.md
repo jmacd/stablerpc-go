@@ -19,6 +19,7 @@ root package. The goal is convergence: zero root-package breaks.
 | 7 | 4 | 1 | 27 | — | Module rename |
 | 8 | 9 | 0 | 60 | 0 | Version-aware bridge |
 | 9 | **4** | **0** | **67** | **1** | Root incompatible fixes |
+| 10 | **1** | **0** | **67** | **1** | Channelz, constants, naming, build cache |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 
@@ -549,13 +550,127 @@ API breaks not yet addressed by our stability fixes):
 
 ---
 
+## Iteration 10: Channelz, Constants, Naming, Build Cache ✅
+
+**Goal**: Fix the 4 remaining root-package incompatible changes from
+iteration 9. Accept MethodConfig type identity as 1 deferred issue.
+
+**Approach**: Targeted fixes for each root incompatible transition,
+plus a critical infrastructure fix (Go build cache).
+
+**Fixes applied**:
+
+1. **Fix O — ChannelzMetric (v1.12.2→v1.13.0 and v1.14.0→v1.15.0)**:
+   `ChannelzMetric()` was an experimental method on `ClientConn` and
+   `Server` with a 3-version lifespan (v1.12.0–v1.14.0). Return type
+   changed package path at v1.13.0 (`channelz` → `internal/channelz`),
+   then the method was removed at v1.15.0.
+
+   Strategy: Never expose in public API. Use the same adapter pattern
+   that grpc-go v1.15.0 uses internally:
+   - `remove-method` action removes public `ChannelzMetric` from
+     `ClientConn` and `Server`
+   - Patch files (`patches/v1.12.0/channelz_adapter.go`,
+     `patches/v1.13.0/channelz_adapter.go`) provide private
+     `channelzMetric()` methods and `channelzChannel`/`channelzServer`
+     adapter types that satisfy the internal channelz interfaces
+   - `text-fixups` change channelz registration calls from
+     `RegisterChannel(cc,` to `RegisterChannel(&channelzChannel{cc},`
+   - `patches/v1.15.0/channelz_adapter.go` is empty (upstream already
+     has adapters from this version)
+
+2. **v1.30.0 constants (v1.29.1→v1.30.0)**: `AddrMetadataGRPCLB`,
+   `AddressType`, `Backend`, `GRPCLB` were defined in
+   `patches/v1.6.0/grpclb_compat.go` but overwritten by
+   `patches/v1.30.0/grpclb_compat.go` (same filename). Merged the
+   constants into the v1.30.0 version.
+
+3. **naming.Resolver signatures (v1.29.1→v1.30.0)**: `RoundRobin`
+   and `NewGRPCLBBalancer` changed parameter from `naming.Resolver`
+   to `interface{}` because the naming package was removed at v1.30.0.
+   Created `patches/v1.30.0/naming/naming.go` with minimal `Resolver`,
+   `Watcher`, `Update`, and `Operation` types. Updated grpclb_compat.go
+   to use `naming.Resolver` instead of `interface{}`.
+
+4. **v1.60.0 patch collision (v1.59.0→v1.60.0)**: Same filename
+   collision pattern as the constants fix.
+   `patches/v1.60.0/dialoptions_removed_compat.go` overwrote
+   `patches/v1.46.0/dialoptions_removed_compat.go` but only included
+   `WithServiceConfig`. Merged `WithBalancerName` and
+   `WithChannelzParentID` into the v1.60.0 version. This issue was
+   previously masked by stale build cache; the `go clean -cache` fix
+   made it visible.
+
+5. **Go build cache fix**: Added `go clean -cache` before gorelease
+   in `stablerpc-step.sh`. The Go build cache (`~/.cache/go-build`)
+   stores compiled packages keyed by content hash. When module ZIP
+   contents change between replay iterations (e.g., patches add new
+   files like `channelz_adapter.go`), stale build cache entries cause
+   gorelease to see the base version compiled *without* the new files,
+   leading to spurious "undefined" errors. Cleaning the build cache
+   ensures gorelease always compiles from fresh source.
+
+**Deferred root incompatible** (1 remaining):
+
+- **v1.33.3→v1.34.0: MethodConfig type identity**. At v1.34.0,
+  `type MethodConfig = internalserviceconfig.MethodConfig` changes
+  the type identity from root-package to internal-package. Fixing
+  this requires either:
+  - Keeping the struct in the root package and aliasing from internal
+    (impossible: creates import cycle — root imports internal/serviceconfig)
+  - Defining MethodConfig in a shared third package (proxy resolution risk,
+    complex wiring across 100+ versions)
+  - Making MethodConfig a sealed interface (breaks struct literal construction)
+
+  All approaches require deep internal refactoring across many versions.
+  Accepted as 1 root incompatible for iteration 10. Candidate for
+  iteration 11 via shared-package approach.
+
+**Results** (replay 10a, 172/172 transitions):
+
+| Metric | Iter 9 | Iter 10 | Change |
+|--------|--------|---------|--------|
+| Root incompatible | 4 | **1** | -75% |
+| Build errors | 0 | 0 | — |
+| Analysis failures | 1 | 1 | — (lyft/protoc-gen-validate) |
+| Sub incompatible | 67 | **67** | — |
+| Sub build errors | 81 | TBD | — |
+
+**Key discovery**: The Go build cache is a third cache layer (alongside
+module download cache and extracted module cache) that must be cleaned
+between gorelease runs. Without this, gorelease silently uses stale
+compiled packages from earlier build steps, causing it to miss new
+patch files. This explains some previously "mysterious" analysis
+failures in earlier iterations.
+
+**Pattern identified**: Filename collisions in the patch system are a
+recurring bug class. When `patches/vX.Y.Z/foo.go` overwrites
+`patches/vA.B.C/foo.go` (because A.B.C < X.Y.Z and same filename),
+symbols from the earlier patch are lost. Two instances found and fixed
+in this iteration (grpclb_compat.go, dialoptions_removed_compat.go).
+Future patch authoring should check for filename collisions with
+earlier versions.
+
+**Files changed**:
+- `patches/v1.12.0/channelz_adapter.go`: new — private channelzMetric + adapter
+- `patches/v1.13.0/channelz_adapter.go`: new — same, imports internal/channelz
+- `patches/v1.15.0/channelz_adapter.go`: new — empty (upstream has adapters)
+- `patches/v1.30.0/grpclb_compat.go`: add constants + naming.Resolver signatures
+- `patches/v1.30.0/naming/naming.go`: new — minimal naming package
+- `patches/v1.60.0/dialoptions_removed_compat.go`: add WithBalancerName, WithChannelzParentID
+- `instructions/stability-fixes.yaml`: Fix O (remove-method, text-fixups)
+- `cmd/stablerpc-step.sh`: `go clean -cache` before gorelease
+
+---
+
 ## Iteration Process (repeatable)
 
 Each iteration follows these steps:
 
-1. **Clean slate**: `bash cmd/clean-replay.sh`
-2. **Replay**: `bash cmd/replay-all.sh` — runs stablerpc-step.sh
-   for all 172 transitions
+1. **Replay**: `bash cmd/run-replay.sh` — cleans state, runs all
+   172 transitions in background, logs to `/tmp/replay-latest.log`
+2. **Monitor**: `tail -f /tmp/replay-latest.log` and
+   `bash cmd/check-results.sh` for partial results
 3. **Inspect results**: `bash cmd/check-results.sh` for summary,
    `bash cmd/detail-results.sh` for root-package incompatible details,
    `bash cmd/detail-results.sh -v` for sub-package details

@@ -484,10 +484,10 @@ The pipeline is a 6-step process per transition:
 | L | `const-to-var` | PickFirstBalancerName |
 | M | `rewrite-value-to-call` | grpc.Version value→call |
 | N | `const-to-var-in-file` | pickFirstName in grpclb |
-| O | (deferred) | ChannelzMetric type stabilization (requires channelz compat layer) |
+| O | (deferred→done) | ChannelzMetric: remove-method + adapter pattern, never expose in public API |
 | P | `remove-func` | RegisterChannelz (experimental, 3-version lifespan) |
 | Q | `remove-func` + patch | WithChannelzParentID: remove upstream, patch provides stable int64 no-op |
-| R | (deferred) | MethodConfig type identity (gorelease can't load internal from proxy) |
+| R | (deferred) | MethodConfig type identity (import cycle prevents fix without deep refactoring) |
 | — | patch files | Retain removed symbols: Balancer, Address, WithBalancerName, WithServiceConfig, SharedBufferPool, naming/ |
 
 Patch files in `patches/` provide deprecated no-op stubs for all
@@ -519,7 +519,7 @@ Step 3 is: `stablerpc-toolkit run --instructions ... --dir ...`
 | Validation scripts | ✅ Done (iter 8) |
 | Full replay (0 build errors, 0 analysis failures) | ✅ Done (iter 8) |
 | Deprecated stub patches for all removed root symbols | ✅ Done (iter 9) |
-| Root-package convergence (0 incompatible) | 🔄 2 remaining (deferred: ChannelzMetric, MethodConfig) |
+| Root-package convergence (0 incompatible) | 🔄 1 remaining (deferred: MethodConfig type identity) |
 | Sub-package convergence | 🔄 In progress |
 | Playbook completeness verification | ✅ Done (iter 9) — all root breaks mapped to techniques |
 | Breaking change registry (PLAYBOOK.md §11) | ✅ Done (iter 9) |
