@@ -351,18 +351,16 @@ else
   # Clear our module and bridge from isolated cache to prevent stale resolution.
   # Must clean BOTH download cache AND extracted source directories.
   # Go makes extracted modules read-only, so chmod first.
+  # NOTE: External deps (protobuf, x/net, etc.) are NOT cleaned — they're
+  # stable across transitions and recompiling them 172 times is wasteful.
+  # The dedicated GOCACHE below preserves compiled external deps while
+  # getting fresh builds for our module (different content = different cache key).
   rm -rf "$GOMODCACHE/cache/download/$MODULE_PATH" 2>/dev/null || true
   rm -rf "$GOMODCACHE/cache/download/google.golang.org/grpc" 2>/dev/null || true
   chmod -R u+w "$GOMODCACHE/go.stablerpc.io/" 2>/dev/null || true
   rm -rf "$GOMODCACHE/go.stablerpc.io/" 2>/dev/null || true
   chmod -R u+w "$GOMODCACHE/google.golang.org/grpc@"* 2>/dev/null || true
   rm -rf "$GOMODCACHE/google.golang.org/grpc@"* 2>/dev/null || true
-
-  # Also clean the Go build cache. The build cache stores compiled packages
-  # keyed by content hash. When module ZIP contents change between replay
-  # iterations (e.g., patches add new files), stale build cache entries cause
-  # gorelease to see missing symbols in the base version.
-  go clean -cache 2>/dev/null || true
 
   # Add grpc type-alias bridge to GOPROXY so gorelease can resolve
   # google.golang.org/grpc with our type aliases. gorelease strips
@@ -400,6 +398,7 @@ BMOD
 
   GORELEASE_EXIT=0
   RESULT=$(GOPROXY="file:///tmp/stablerpc-replay/proxy,direct" \
+    GOCACHE=/tmp/stablerpc-replay/buildcache \
     gorelease -base="$PREV_TAG" -version="$NEXT_TAG" 2>&1) || GORELEASE_EXIT=$?
 
   echo "$RESULT"
