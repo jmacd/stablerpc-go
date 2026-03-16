@@ -540,9 +540,6 @@ Timestamp.XXX_sizecache: added
 Timestamp.XXX_unrecognized: added
 
 # go.stablerpc.io/grpc/health/grpc_health_v1
-## incompatible changes
-HealthCheckRequest: old is comparable, new is not
-HealthCheckResponse: old is comparable, new is not
 ## compatible changes
 (*HealthCheckRequest).XXX_DiscardUnknown: added
 (*HealthCheckRequest).XXX_Marshal: added

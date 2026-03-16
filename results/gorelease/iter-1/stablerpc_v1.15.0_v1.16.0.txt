@@ -3,9 +3,6 @@
 WithCredentialsBundle: added
 
 # go.stablerpc.io/grpc/balancer
-## incompatible changes
-DoneInfo: old is comparable, new is not
-PickOptions: old is comparable, new is not
 ## compatible changes
 BuildOptions.CredsBundle: added
 DoneInfo.Trailer: added

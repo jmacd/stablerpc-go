@@ -30,7 +30,6 @@ package added
 
 # go.stablerpc.io/grpc/resolver
 ## incompatible changes
-BuildOption: old is comparable, new is not
 ClientConn.ParseServiceConfig: added
 ClientConn.ReportError: added
 State.ServiceConfig: changed from go.stablerpc.io/grpc/serviceconfig.Config to *go.stablerpc.io/grpc/serviceconfig.ParseResult

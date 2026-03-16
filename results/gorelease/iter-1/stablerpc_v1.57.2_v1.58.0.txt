@@ -5,7 +5,6 @@ WithSharedWriteBuffer: added
 
 # go.stablerpc.io/grpc/balancer
 ## incompatible changes
-NewSubConnOptions: old is comparable, new is not
 SubConn.Shutdown: added
 ## compatible changes
 NewSubConnOptions.StateListener: added

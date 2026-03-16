@@ -59,11 +59,6 @@ State.Attributes: added
 Resolver.ResolveNowCallback: changed from func(go.stablerpc.io/grpc/resolver.ResolveNowOption) to func(go.stablerpc.io/grpc/resolver.ResolveNowOptions)
 
 # go.stablerpc.io/grpc/stats
-## incompatible changes
-InHeader: old is comparable, new is not
-InTrailer: old is comparable, new is not
-OutHeader: old is comparable, new is not
-OutTrailer: old is comparable, new is not
 ## compatible changes
 InHeader.Header: added
 InTrailer.Trailer: added
