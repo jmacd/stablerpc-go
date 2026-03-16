@@ -75,24 +75,57 @@ type Balancer interface {
 
 // RoundRobin returns a Balancer that selects addresses round-robin.
 //
-// Deprecated: use balancer/roundrobin package.
-// Retained for backward compatibility. Returns nil.
+// Deprecated: use balancer/roundrobin package, or
+// WithDefaultServiceConfig(`{"loadBalancingPolicy":"round_robin"}`).
 func RoundRobin(_ naming.Resolver) Balancer {
-	return nil
+	return &roundRobinBalancer{}
 }
 
 // NewGRPCLBBalancer creates a grpclb load balancer.
 //
-// Deprecated: use package balancer/grpclb.
-// Retained for backward compatibility. Returns nil.
+// Deprecated: use package balancer/grpclb. grpclb is registered
+// automatically and selected via service config.
 func NewGRPCLBBalancer(_ naming.Resolver) Balancer {
-	return nil
+	return &grpclbBalancer{}
 }
+
+// roundRobinBalancer and grpclbBalancer are marker types so WithBalancer
+// can identify the user's intent and forward to the correct service config.
+type roundRobinBalancer struct{}
+
+func (roundRobinBalancer) Start(string, BalancerConfig) error                        { return nil }
+func (roundRobinBalancer) Up(Address) func(error)                                    { return nil }
+func (roundRobinBalancer) Get(context.Context, BalancerGetOptions) (Address, func(), error) {
+	return Address{}, nil, nil
+}
+func (roundRobinBalancer) Notify() <-chan []Address { return nil }
+func (roundRobinBalancer) Close() error             { return nil }
+
+type grpclbBalancer struct{}
+
+func (grpclbBalancer) Start(string, BalancerConfig) error                        { return nil }
+func (grpclbBalancer) Up(Address) func(error)                                    { return nil }
+func (grpclbBalancer) Get(context.Context, BalancerGetOptions) (Address, func(), error) {
+	return Address{}, nil, nil
+}
+func (grpclbBalancer) Notify() <-chan []Address { return nil }
+func (grpclbBalancer) Close() error             { return nil }
 
 // WithBalancer sets the load balancer for the ClientConn.
 //
 // Deprecated: use WithDefaultServiceConfig instead.
-// Retained for backward compatibility. This is a no-op.
-func WithBalancer(_ Balancer) DialOption {
-	return EmptyDialOption{}
+// Forwards to WithDefaultServiceConfig when a known balancer type is provided.
+func WithBalancer(b Balancer) DialOption {
+	switch b.(type) {
+	case *roundRobinBalancer:
+		return WithDefaultServiceConfig(`{"loadBalancingPolicy":"round_robin"}`)
+	case *grpclbBalancer:
+		return WithDefaultServiceConfig(`{"loadBalancingPolicy":"grpclb"}`)
+	default:
+		// Unknown v1 Balancer implementation — no forwarding possible.
+		// The v1 Balancer interface is fundamentally incompatible with
+		// the v2 Builder system. Users with custom v1 Balancers must
+		// migrate to the balancer.Builder interface.
+		return EmptyDialOption{}
+	}
 }
