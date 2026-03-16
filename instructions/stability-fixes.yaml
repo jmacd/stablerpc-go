@@ -306,7 +306,68 @@ steps:
       symbol: pickFirstName
     skip_if_missing: true
 
-  # ── Fix O: ChannelzMetric — never expose in public API ───────────
+  # ── Fix V: Comparability guards ─────────────────────────────────
+  # Structs that gain non-comparable fields later must be made
+  # non-comparable from introduction. Add _ [0]func() to prevent
+  # comparison. PLAYBOOK §7.7.
+  - action: text-fixups
+    description: >
+      Add comparability guard to balancer structs (DoneInfo, PickOptions,
+      NewSubConnOptions) to prevent "old is comparable, new is not" breaks.
+    condition: "file_contains balancer/balancer.go type DoneInfo struct"
+    text_fixups:
+      - pattern: "type DoneInfo struct {"
+        replace: "type DoneInfo struct {\n\t_ [0]func() // non-comparable"
+        files: [balancer/balancer.go]
+      - pattern: "type PickOptions struct{}"
+        replace: "type PickOptions struct{ _ [0]func() }"
+        files: [balancer/balancer.go]
+      - pattern: "type NewSubConnOptions struct{}"
+        replace: "type NewSubConnOptions struct{ _ [0]func() }"
+        files: [balancer/balancer.go]
+
+  - action: text-fixups
+    description: >
+      Add comparability guard to stats structs (InHeader, InTrailer,
+      OutHeader, OutTrailer).
+    condition: "file_contains stats/stats.go type InHeader struct"
+    text_fixups:
+      - pattern: "type InHeader struct {"
+        replace: "type InHeader struct {\n\t_ [0]func() // non-comparable"
+        files: [stats/stats.go]
+      - pattern: "type InTrailer struct {"
+        replace: "type InTrailer struct {\n\t_ [0]func() // non-comparable"
+        files: [stats/stats.go]
+      - pattern: "type OutHeader struct {"
+        replace: "type OutHeader struct {\n\t_ [0]func() // non-comparable"
+        files: [stats/stats.go]
+      - pattern: "type OutTrailer struct {"
+        replace: "type OutTrailer struct {\n\t_ [0]func() // non-comparable"
+        files: [stats/stats.go]
+
+  - action: text-fixups
+    description: >
+      Add comparability guard to resolver.BuildOption.
+    condition: "file_contains resolver/resolver.go type BuildOption struct"
+    text_fixups:
+      - pattern: "type BuildOption struct {"
+        replace: "type BuildOption struct {\n\t_ [0]func() // non-comparable"
+        files: [resolver/resolver.go]
+      - pattern: "type BuildOption struct{}"
+        replace: "type BuildOption struct{ _ [0]func() }"
+        files: [resolver/resolver.go]
+
+  - action: text-fixups
+    description: >
+      Add comparability guard to health proto structs.
+    condition: "file_contains health/grpc_health_v1/health.pb.go type HealthCheckRequest struct"
+    text_fixups:
+      - pattern: "type HealthCheckRequest struct {"
+        replace: "type HealthCheckRequest struct {\n\t_ [0]func() // non-comparable"
+        files: [health/grpc_health_v1/health.pb.go]
+      - pattern: "type HealthCheckResponse struct {"
+        replace: "type HealthCheckResponse struct {\n\t_ [0]func() // non-comparable"
+        files: [health/grpc_health_v1/health.pb.go]
   # ChannelzMetric methods on ClientConn/Server existed v1.12.0-v1.14.0
   # with return types that change package path at v1.13.0
   # (channelz → internal/channelz), then removed at v1.15.0.
