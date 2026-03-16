@@ -9,11 +9,35 @@
 stablerpc-go is a stability-guaranteed fork of grpc-go. Every grpc-go
 release from v1.0.5 through v1.79.1 (172 transitions, 173 tags) is
 replayed through an automated pipeline that applies stability fixes,
-builds, and verifies with `gorelease` that no public API incompatibilities
-exist. The process is iterative: each pass reveals issues, those issues
-are fixed with new patches or toolkit improvements, and the replay is
-re-run until convergence — a **fixed point** where the full history
-replays cleanly.
+builds, and verifies with `gorelease` that **zero public API
+incompatibilities exist — in any package, at any version, with no
+exceptions**.
+
+The standard is absolute: a user on grpc-go v1.X.Y switches their
+import path to stablerpc-go v1.X.Y and their code compiles and works
+identically. They then upgrade to any later v1.X+N.Y and **nothing
+breaks**. Not "almost nothing." Not "nothing important." Nothing.
+
+This means every API change in grpc-go's history must be absorbed:
+- If a function was **removed**, it is retained with forwarding to the
+  replacement (not a no-op stub, unless the feature was truly deleted).
+- If a type was **moved**, it is aliased from the original location.
+- If a struct field was **removed**, the struct is converted to a sealed
+  interface from its introduction so the field becomes a method that
+  can be retained independently of the implementation.
+- If an interface **gained methods**, the interface is sealed from its
+  introduction so method additions are compatible.
+- If a function **signature changed**, the old signature is retained as
+  a wrapper that adapts to the new one.
+- If a type's **identity changed** (moved to internal), it is defined in
+  a shared package that both locations alias.
+
+There is no "acceptable breakage." gorelease reporting zero incompatible
+changes across every package in every transition is the minimum bar —
+but it is not sufficient. Beyond compilation, the retained APIs must
+**actually work**: forwarding to the correct implementation, not
+returning zero values or empty options where the upstream functionality
+still exists at a different call site.
 
 The module path is `go.stablerpc.io/grpc` with `package grpc` retained.
 
@@ -109,10 +133,12 @@ While a replay runs, the agent should:
 expects to be able to talk to the agent throughout the process — reviewing
 results, asking questions, and making decisions while the replay runs.
 
-**Convergence**: The process terminates when a full replay produces zero
-incompatible changes across all 172 transitions. Each iteration should
-strictly improve on the previous — fewer breaks, better analysis, more
-robust tooling. The iteration log (ITERATIONS.md) tracks progress.
+**Convergence**: The process terminates when a full replay produces **zero
+incompatible changes in every package (root and subpackages) across all
+172 transitions**. Not "zero root-package breaks." Not "close to zero."
+Zero, everywhere, always. Each iteration should strictly improve on the
+previous — fewer breaks, better analysis, more robust tooling. The
+iteration log (ITERATIONS.md) tracks progress.
 
 ### Iteration Efficiency (Lessons from Iterations 1–9)
 
@@ -163,6 +189,33 @@ minimize wasted replay cycles:
 
 ### Quality Standards
 
+- **Zero incompatible changes. No exceptions.** gorelease must report
+  zero incompatible changes in every package (root and all subpackages)
+  across every transition. "Close to zero" is not acceptable. Every
+  break represents a real user whose code would fail to compile. The
+  v1.x stability guarantee is absolute.
+
+- **Forwarding over stubbing**: When upstream removes or relocates a
+  feature, the retained API must **forward to the replacement**, not
+  return zero values or no-op. A `WithBalancerName` that returns
+  `EmptyDialOption{}` when the functionality moved to
+  `WithDefaultServiceConfig` is a bug — the user's intent is lost.
+  Stubs are only acceptable when the feature was genuinely deleted with
+  no replacement.
+
+- **Sealed interfaces for evolving structs**: Any struct that loses
+  fields across versions must be converted to a sealed interface from
+  its introduction. This is not optional. Struct field removal is a
+  breaking change; the only way to absorb it in Go's type system is
+  to not expose the struct directly. The `struct-to-sealed-interface`
+  toolkit action exists for exactly this purpose.
+
+- **Sealed interfaces for evolving interfaces**: Any interface that
+  gains methods must be sealed (unexported method) from its introduction.
+  For cross-package interfaces with external implementors (like
+  `balancer.Balancer`), use the embed pattern. For interfaces that are
+  only implemented internally (like `balancer.SubConn`), seal directly.
+
 - **Language-aware analysis over syntactic matching**: Prefer Go AST
   tools (`go/ast`, `go/parser`, `go/types`, `astutil`) over regex, sed,
   or grep for any code transformation or analysis. Regex is fragile;
@@ -173,9 +226,9 @@ minimize wasted replay cycles:
 - **Reproducibility**: Running the replay from a clean state should
   produce the same results every time. Non-determinism is a bug.
 
-- **Validation**: Every replay must be checked with `check-results.sh`
-  and `detail-results.sh`. Silent failures (analysis gaps, build errors
-  swallowed by `|| true`) are unacceptable.
+- **Validation**: Every replay must be checked with `check-results.sh`,
+  `check-v1x-results.sh`, and `detail-results.sh`. Silent failures
+  (analysis gaps, build errors swallowed by `|| true`) are unacceptable.
 
 - **Distribution quality**: The toolkit code, scripts, and documentation
   must be clean enough to distribute publicly. This is not internal
