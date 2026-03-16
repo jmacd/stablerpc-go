@@ -222,6 +222,12 @@ steps:
         replace: ".(ServiceConfig).Methods()"
         files: [clientconn.go]
         regex: true
+      - pattern: "wantSC  *ServiceConfig"
+        replace: "wantSC  *serviceConfigImpl"
+        files: [service_config_test.go]
+      - pattern: "wantSC *ServiceConfig"
+        replace: "wantSC *serviceConfigImpl"
+        files: [service_config_test.go]
 
   # ── Fix E (private fields): Type assertions for private access ───
   - action: private-field-assertions

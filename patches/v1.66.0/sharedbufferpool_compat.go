@@ -1,6 +1,7 @@
 package grpc
 
 import (
+	"go.stablerpc.io/grpc/internal"
 	"go.stablerpc.io/grpc/mem"
 )
 
@@ -57,9 +58,7 @@ func (a *memBufferPoolAdapter) Put(buf *[]byte) {
 // Forwards to the internal buffer pool mechanism via mem.BufferPool adapter.
 func WithRecvBufferPool(bufferPool SharedBufferPool) DialOption {
 	adapter := &memBufferPoolAdapter{sbp: bufferPool}
-	return newFuncDialOption(func(o *dialOptions) {
-		o.copts.BufferPool = adapter
-	})
+	return internal.WithBufferPool.(func(mem.BufferPool) DialOption)(adapter)
 }
 
 // RecvBufferPool returns a ServerOption that configures the server to use
@@ -69,7 +68,5 @@ func WithRecvBufferPool(bufferPool SharedBufferPool) DialOption {
 // Forwards to the internal buffer pool mechanism via mem.BufferPool adapter.
 func RecvBufferPool(bufferPool SharedBufferPool) ServerOption {
 	adapter := &memBufferPoolAdapter{sbp: bufferPool}
-	return newFuncServerOption(func(o *options) {
-		o.bufferPool = adapter
-	})
+	return internal.BufferPool.(func(mem.BufferPool) ServerOption)(adapter)
 }
