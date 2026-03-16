@@ -322,8 +322,14 @@ steps:
       - pattern: "type PickOptions struct{}"
         replace: "type PickOptions struct{ _ [0]func() }"
         files: [balancer/balancer.go]
+      - pattern: "type PickOptions struct {"
+        replace: "type PickOptions struct {\n\t_ [0]func() // non-comparable"
+        files: [balancer/balancer.go]
       - pattern: "type NewSubConnOptions struct{}"
         replace: "type NewSubConnOptions struct{ _ [0]func() }"
+        files: [balancer/balancer.go]
+      - pattern: "type NewSubConnOptions struct {"
+        replace: "type NewSubConnOptions struct {\n\t_ [0]func() // non-comparable"
         files: [balancer/balancer.go]
 
   - action: text-fixups
