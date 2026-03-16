@@ -170,6 +170,7 @@ steps:
       - dialoptions.go
       - resolver_conn_wrapper.go
       - resolver_wrapper.go
+      - service_config_test.go
     skip_if_missing: true
 
   # ── Fix E (post): Text fixups for ServiceConfig ──────────────────
@@ -199,7 +200,7 @@ steps:
         files: [service_config.go, rpc_util.go]
       - pattern: "\tMethods:"
         replace: "\tmethods:"
-        files: [service_config.go, rpc_util.go]
+        files: [service_config.go, rpc_util.go, service_config_test.go]
       - pattern: "sc.Methods["
         replace: "sc.methods["
         files: [service_config.go, rpc_util.go]
