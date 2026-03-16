@@ -1,5 +1,9 @@
 package grpc
 
+import (
+	"go.stablerpc.io/grpc/mem"
+)
+
 // SharedBufferPool is a pool of buffers that can be shared, resulting in
 // decreased memory allocation.
 //
@@ -12,35 +16,60 @@ type SharedBufferPool interface {
 
 // NewSharedBufferPool creates a simple SharedBufferPool with shared buffers.
 //
-// Deprecated: use the mem.BufferPool interface via the experimental package.
-// This function is retained for backward compatibility and returns a minimal
-// implementation.
+// Deprecated: use mem.DefaultBufferPool() instead.
+// Returns an adapter wrapping the default mem.BufferPool.
 func NewSharedBufferPool() SharedBufferPool {
-	return &noopSharedBufferPool{}
+	return &sharedBufferPoolAdapter{pool: mem.DefaultBufferPool()}
 }
 
-type noopSharedBufferPool struct{}
-
-func (p *noopSharedBufferPool) Get(length int) []byte {
-	return make([]byte, length)
+// sharedBufferPoolAdapter wraps mem.BufferPool to satisfy SharedBufferPool.
+type sharedBufferPoolAdapter struct {
+	pool mem.BufferPool
 }
 
-func (p *noopSharedBufferPool) Put(_ *[]byte) {}
+func (a *sharedBufferPoolAdapter) Get(length int) []byte {
+	buf := a.pool.Get(length)
+	return (*buf)[:length]
+}
+
+func (a *sharedBufferPoolAdapter) Put(buf *[]byte) {
+	a.pool.Put(buf)
+}
+
+// memBufferPoolAdapter wraps SharedBufferPool to satisfy mem.BufferPool.
+type memBufferPoolAdapter struct {
+	sbp SharedBufferPool
+}
+
+func (a *memBufferPoolAdapter) Get(length int) *[]byte {
+	buf := a.sbp.Get(length)
+	return &buf
+}
+
+func (a *memBufferPoolAdapter) Put(buf *[]byte) {
+	a.sbp.Put(buf)
+}
 
 // WithRecvBufferPool returns a DialOption that configures the ClientConn
 // to use the provided SharedBufferPool for parsing incoming messages.
 //
 // Deprecated: use the experimental.WithBufferPool API instead.
-// This function is retained for backward compatibility and is a no-op.
-func WithRecvBufferPool(_ SharedBufferPool) DialOption {
-	return EmptyDialOption{}
+// Forwards to the internal buffer pool mechanism via mem.BufferPool adapter.
+func WithRecvBufferPool(bufferPool SharedBufferPool) DialOption {
+	adapter := &memBufferPoolAdapter{sbp: bufferPool}
+	return newFuncDialOption(func(o *dialOptions) {
+		o.copts.BufferPool = adapter
+	})
 }
 
 // RecvBufferPool returns a ServerOption that configures the server to use
 // the provided SharedBufferPool for parsing incoming messages.
 //
 // Deprecated: use the experimental.BufferPool API instead.
-// This function is retained for backward compatibility and is a no-op.
-func RecvBufferPool(_ SharedBufferPool) ServerOption {
-	return EmptyServerOption{}
+// Forwards to the internal buffer pool mechanism via mem.BufferPool adapter.
+func RecvBufferPool(bufferPool SharedBufferPool) ServerOption {
+	adapter := &memBufferPoolAdapter{sbp: bufferPool}
+	return newFuncServerOption(func(o *options) {
+		o.bufferPool = adapter
+	})
 }
