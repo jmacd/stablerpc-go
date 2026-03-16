@@ -63,18 +63,6 @@ Extension.Whatzit: added
 ToBeExtended: added
 
 # go.stablerpc.io/grpc/stats
-## incompatible changes
-HandleConn: removed
-HandleRPC: removed
-On: removed
-RegisterConnHandler: removed
-RegisterConnTagger: removed
-RegisterRPCHandler: removed
-RegisterRPCTagger: removed
-Start: removed
-Stop: removed
-TagConn: removed
-TagRPC: removed
 ## compatible changes
 Handler: added
 

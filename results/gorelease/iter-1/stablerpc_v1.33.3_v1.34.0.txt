@@ -19,7 +19,6 @@ RegisterChannelzServer: changed from func(*go.stablerpc.io/grpc.Server, Channelz
 ## incompatible changes
 (*CommonAuthInfo).GetCommonAuthInfo: changed from func() *CommonAuthInfo to func() CommonAuthInfo
 CheckSecurityLevel: changed from func(context.Context, SecurityLevel) error to func(AuthInfo, SecurityLevel) error
-Invalid: removed
 ## compatible changes
 CommonAuthInfo.GetCommonAuthInfo: added
 InvalidSecurityLevel: added

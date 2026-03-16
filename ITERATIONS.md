@@ -23,6 +23,7 @@ root package. The goal is convergence: zero root-package breaks.
 | 11 | **0** | **0** | **67** | **1** | MethodConfig shared package — root convergence ✅ |
 | 12 | **0** | **0** | **35** | **0** | grpclb fix, 0 sub build errors |
 | 13 | **0** | **0** | **66** / **36 v1.x** | **1** | metadata, resolver, balancer, connectivity compat |
+| 14 | **0** | **0** | **66** / **35 v1.x** | **1** | Audit: forwarding adapters, SharedBufferPool, stats, v1.66.0 fix |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 

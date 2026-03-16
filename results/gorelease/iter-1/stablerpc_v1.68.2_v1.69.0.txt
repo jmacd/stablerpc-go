@@ -36,10 +36,17 @@ ValidateEndpoints: added
 
 # go.stablerpc.io/grpc/stats
 ## incompatible changes
-OutgoingTags: removed
-OutgoingTrace: removed
-SetIncomingTags: removed
-SetIncomingTrace: removed
+HandleConn: removed
+HandleRPC: removed
+On: removed
+RegisterConnHandler: removed
+RegisterConnTagger: removed
+RegisterRPCHandler: removed
+RegisterRPCTagger: removed
+Start: removed
+Stop: removed
+TagConn: removed
+TagRPC: removed
 ## compatible changes
 MetricSet: added
 NewMetricSet: added

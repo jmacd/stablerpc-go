@@ -65,10 +65,8 @@ XdsUpdateHealthService_SendHookRequest_FullMethodName: added
 # go.stablerpc.io/grpc/resolver
 ## incompatible changes
 Address.Type: removed
-AddressType: removed
-Backend: removed
-GRPCLB: removed
-UnregisterForTesting: removed
+BuildOption: removed
+ResolveNowOption: removed
 ## compatible changes
 Endpoint: added
 State.Endpoints: added
