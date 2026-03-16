@@ -1,7 +1,6 @@
 package credentials
 
-// Invalid indicates an invalid security level.
-// The zero SecurityLevel value is invalid for backward compatibility.
+// Invalid is the old name for InvalidSecurityLevel.
 //
-// Deprecated: retained for backward compatibility.
-const Invalid SecurityLevel = 0
+// Deprecated: use InvalidSecurityLevel instead.
+const Invalid = InvalidSecurityLevel
