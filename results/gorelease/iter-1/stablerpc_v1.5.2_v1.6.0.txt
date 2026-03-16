@@ -1,0 +1,164 @@
+# go.stablerpc.io/grpc/benchmark
+## compatible changes
+AddOne: added
+Features: added
+
+# go.stablerpc.io/grpc/benchmark/benchmain
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/benchmark/grpc_testing
+## compatible changes
+(*ByteBufferParams).GetReqSize: added
+(*ByteBufferParams).GetRespSize: added
+(*ClientConfig).GetAsyncClientThreads: added
+(*ClientConfig).GetClientChannels: added
+(*ClientConfig).GetClientType: added
+(*ClientConfig).GetCoreLimit: added
+(*ClientConfig).GetCoreList: added
+(*ClientConfig).GetOutstandingRpcsPerChannel: added
+(*ClientConfig).GetRpcType: added
+(*ClientConfig).GetServerTargets: added
+(*ClientStats).GetTimeElapsed: added
+(*ClientStats).GetTimeSystem: added
+(*ClientStats).GetTimeUser: added
+(*CoreResponse).GetCores: added
+(*DeterministicParams).GetOfferedLoad: added
+(*EchoStatus).GetCode: added
+(*EchoStatus).GetMessage: added
+(*HistogramData).GetBucket: added
+(*HistogramData).GetCount: added
+(*HistogramData).GetMaxSeen: added
+(*HistogramData).GetMinSeen: added
+(*HistogramData).GetSum: added
+(*HistogramData).GetSumOfSquares: added
+(*HistogramParams).GetMaxPossible: added
+(*HistogramParams).GetResolution: added
+(*Mark).GetReset_: added
+(*ParetoParams).GetAlpha: added
+(*ParetoParams).GetInterarrivalBase: added
+(*Payload).GetBody: added
+(*Payload).GetType: added
+(*PoissonParams).GetOfferedLoad: added
+(*ReconnectInfo).GetBackoffMs: added
+(*ReconnectInfo).GetPassed: added
+(*ReconnectParams).GetMaxReconnectBackoffMs: added
+(*ResponseParameters).GetIntervalUs: added
+(*ResponseParameters).GetSize: added
+(*Scenario).GetBenchmarkSeconds: added
+(*Scenario).GetName: added
+(*Scenario).GetNumClients: added
+(*Scenario).GetNumServers: added
+(*Scenario).GetSpawnLocalWorkerCount: added
+(*Scenario).GetWarmupSeconds: added
+(*SecurityParams).GetServerHostOverride: added
+(*SecurityParams).GetUseTestCa: added
+(*ServerConfig).GetAsyncServerThreads: added
+(*ServerConfig).GetCoreLimit: added
+(*ServerConfig).GetCoreList: added
+(*ServerConfig).GetPort: added
+(*ServerConfig).GetServerType: added
+(*ServerStats).GetTimeElapsed: added
+(*ServerStats).GetTimeSystem: added
+(*ServerStats).GetTimeUser: added
+(*ServerStatus).GetCores: added
+(*ServerStatus).GetPort: added
+(*SimpleProtoParams).GetReqSize: added
+(*SimpleProtoParams).GetRespSize: added
+(*SimpleRequest).GetFillOauthScope: added
+(*SimpleRequest).GetFillUsername: added
+(*SimpleRequest).GetResponseCompression: added
+(*SimpleRequest).GetResponseSize: added
+(*SimpleRequest).GetResponseType: added
+(*SimpleResponse).GetOauthScope: added
+(*SimpleResponse).GetUsername: added
+(*StreamingInputCallResponse).GetAggregatedPayloadSize: added
+(*StreamingOutputCallRequest).GetResponseCompression: added
+(*StreamingOutputCallRequest).GetResponseType: added
+(*UniformParams).GetInterarrivalHi: added
+(*UniformParams).GetInterarrivalLo: added
+
+# go.stablerpc.io/grpc/examples/helloworld/helloworld
+## compatible changes
+(*HelloReply).GetMessage: added
+(*HelloRequest).GetName: added
+
+# go.stablerpc.io/grpc/examples/route_guide/routeguide
+## compatible changes
+(*Feature).GetName: added
+(*Point).GetLatitude: added
+(*Point).GetLongitude: added
+(*RouteNote).GetMessage: added
+(*RouteSummary).GetDistance: added
+(*RouteSummary).GetElapsedTime: added
+(*RouteSummary).GetFeatureCount: added
+(*RouteSummary).GetPointCount: added
+
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1/messages
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1/service
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/health/grpc_health_v1
+## compatible changes
+(*HealthCheckRequest).GetService: added
+(*HealthCheckResponse).GetStatus: added
+
+# go.stablerpc.io/grpc/naming
+## compatible changes
+AddrMetadataGRPCLB: added
+AddressType: added
+Backend: added
+GRPCLB: added
+NewDNSResolver: added
+NewDNSResolverWithFreq: added
+
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
+## compatible changes
+(*ErrorResponse).GetErrorCode: added
+(*ErrorResponse).GetErrorMessage: added
+(*ExtensionNumberResponse).GetBaseTypeName: added
+(*ExtensionNumberResponse).GetExtensionNumber: added
+(*ExtensionRequest).GetContainingType: added
+(*ExtensionRequest).GetExtensionNumber: added
+(*FileDescriptorResponse).GetFileDescriptorProto: added
+(*ServerReflectionRequest).GetHost: added
+(*ServerReflectionResponse).GetValidHost: added
+(*ServiceResponse).GetName: added
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+OutgoingTags: added
+OutgoingTrace: added
+SetIncomingTags: added
+SetIncomingTrace: added
+SetTags: added
+SetTrace: added
+Tags: added
+Trace: added
+
+# go.stablerpc.io/grpc/status
+## compatible changes
+(*Status).Details: added
+(*Status).WithDetails: added
+
+# go.stablerpc.io/grpc/stress/grpc_testing
+## compatible changes
+(*GaugeRequest).GetName: added
+(*GaugeResponse).GetName: added
+
+# go.stablerpc.io/grpc/transport
+## incompatible changes
+ClientTransport.Write: changed from func(*Stream, []byte, *Options) error to func(*Stream, []byte, []byte, *Options) error
+ServerTransport.Write: changed from func(*Stream, []byte, *Options) error to func(*Stream, []byte, []byte, *Options) error
+
+# summary
+v1.6.0 is not a valid semantic version for this release.
+There are incompatible changes.

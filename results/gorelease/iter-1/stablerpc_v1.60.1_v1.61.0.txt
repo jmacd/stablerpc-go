@@ -6,10 +6,6 @@ WaitForHandlers: added
 ## compatible changes
 PluginName: added
 
-# go.stablerpc.io/grpc/metadata
-## incompatible changes
-FromOutgoingContextRaw: removed
-
 # go.stablerpc.io/grpc/resolver
 ## compatible changes
 AuthorityOverrider: added
