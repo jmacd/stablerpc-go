@@ -54,10 +54,11 @@ The module path is `go.stablerpc.io/grpc` with `package grpc` retained.
 
 2. **stablerpc-go**: The complete release history, gorelease-verified.
 
-3. **stablerpc-migrate**: A distribution-quality tool that mechanically
-   migrates any Go project from grpc-go to stablerpc-go at any version.
-   Built on the same AST toolkit used during convergence. First-class
-   quality — this is what Google and the Go ecosystem will judge.
+3. **stablerpc-migrate** = `go fix`: Migration from grpc-go to
+   stablerpc-go for any user project, powered by Go 1.26's `go fix`
+   command and the `//go:fix inline` directive. No custom tool needed —
+   `go fix ./...` rewrites the user's code automatically. See
+   "Two-Tool Architecture" below.
 
 4. **The toolkit and process**: Reusable by any ecosystem (OTel, k8s,
    etc.) to run their own convergence process.
@@ -656,46 +657,67 @@ documentation for how to run Phase 1 convergence against an arbitrary
 set of downstream repositories. The instruction files are the
 ecosystem-specific artifact that comes out of convergence.
 
-### The `go vet` Model: Ecosystem-Wide Migration
+### Two-Tool Architecture
 
-The AST toolkit is designed to follow the `go vet` model — a tool that
-every Go project can run against its own codebase to migrate from
-grpc-go to stablerpc-go automatically.
+There are two distinct source transformation problems, solved by
+two different tools:
 
-When stablerpc-go is announced, the migration story for any Go project
-is:
+**Problem 1: Transform grpc-go → stablerpc-go** (internal, runs during
+convergence). This modifies the library itself — rewriting imports,
+sealing interfaces, relocating types, applying patches. It uses our
+bespoke AST toolkit (`cmd/stablerpc-toolkit`) because it's doing things
+no general-purpose tool supports: rewriting a library's own declarations,
+not its callers. This runs once per version during the replay pipeline.
+
+**Problem 2: Migrate any user project to stablerpc-go** (external,
+runs on user code). This is `go fix`. Go 1.26's rewritten `go fix`
+command includes a source-level inliner that replaces calls to
+deprecated functions with their forwarding bodies, using the
+`//go:fix inline` directive (see https://go.dev/blog/gofix and
+https://go.dev/blog/inliner).
+
+Every compatibility wrapper we write in stablerpc-go is annotated:
+
+```go
+//go:fix inline
+func WithBalancerName(name string) DialOption {
+    return WithDefaultServiceConfig(
+        fmt.Sprintf(`{"loadBalancingPolicy":"%s"}`, name))
+}
+
+//go:fix inline
+type SharedBufferPool = mem.BufferPool
+
+//go:fix inline
+const Invalid = InvalidSecurityLevel
+```
+
+When a user runs `go fix ./...`, the Go toolchain replaces their
+`grpc.WithBalancerName("round_robin")` with
+`grpc.WithDefaultServiceConfig(...)`, handles import management,
+parameter substitution, and all the subtle correctness issues
+(side effects, shadowing, etc.). Google has used this mechanism
+for 18,000+ changelists in their monorepo.
+
+**The key insight**: stablerpc-go's compatibility patches ARE the
+migration instructions. Each forwarding function serves two purposes:
+1. Makes stablerpc-go compile and maintain API compatibility (Problem 1)
+2. Defines the migration path for user code (Problem 2)
+
+The migration story for any Go project is:
 
 ```
-go install go.stablerpc.io/cmd/stablerpc-migrate@latest
-stablerpc-migrate ./...
+# Step 1: Switch import paths
+go get go.stablerpc.io/grpc@v1.X.Y
+# (or use a simple sed/AST tool for import rewriting)
+
+# Step 2: Modernize deprecated API usage
+go fix ./...
 ```
 
-This tool inspects the project's source, identifies grpc-go API usage,
-and rewrites it to use the stablerpc-go equivalents:
-
-- Rewrite import paths (`google.golang.org/grpc` → `go.stablerpc.io/grpc`)
-- Relocate symbols that moved to v0.x modules (add appropriate imports)
-- Replace struct literal construction with constructor calls where
-  types became interfaces
-- Update function calls where signatures gained wrapper variants
-- Flag usages that need manual review (rare edge cases)
-
-The `go vet` / `go fix` precedent is exact: when Go 1 shipped, `go fix`
-automatically rewrote pre-Go 1 code. When `context` moved from
-`golang.org/x/net/context` to `context`, tools rewrote imports. The
-same model applies here — stablerpc-go provides a mechanical migration
-tool that handles the rewrite for every project in the Go ecosystem.
-
-This is the same AST toolkit used in Phase 1 convergence, just packaged
-for external consumption. The toolkit primitives (rewrite imports, adapt
-removed symbols, adapt type changes) are the building blocks for both
-the internal convergence process and the public migration tool.
-
-The key difference from Phase 1: the migration tool doesn't need
-hindsight. It operates on a single version of stablerpc-go (the
-converged, published one) and rewrites the user's code to match that
-API surface. It's a one-shot `go fix`-style transform, not an iterative
-replay.
+No custom `stablerpc-migrate` binary needed. The Go toolchain does
+the heavy lifting. Our job is to write correct forwarding functions
+with `//go:fix inline` annotations.
 
 ### Version-Targeted Migration
 

@@ -717,6 +717,62 @@ must be present in the module zip for gorelease to resolve it.
 The patch system handles this via subdirectory patches (e.g.,
 `patches/v1.30.0/naming/naming.go`).
 
+### 7.15 `//go:fix inline` Forwarding
+
+**Pattern:** Every compatibility wrapper, type alias, and retained
+constant is annotated with `//go:fix inline`. This makes the
+compatibility layer self-documenting AND machine-executable: the
+Go 1.26+ `go fix` command automatically replaces calls to deprecated
+functions with their forwarding bodies.
+
+**Two purposes simultaneously:**
+1. **API compatibility** — the wrapper compiles and works at runtime
+2. **Migration path** — `go fix ./...` rewrites callers to the modern API
+
+```go
+// Deprecated: use WithDefaultServiceConfig instead.
+//go:fix inline
+func WithBalancerName(name string) DialOption {
+    return WithDefaultServiceConfig(
+        fmt.Sprintf(`{"loadBalancingPolicy":"%s"}`, name))
+}
+
+// Deprecated: use InvalidSecurityLevel.
+//go:fix inline
+const Invalid = InvalidSecurityLevel
+
+// Deprecated: use mem.BufferPool.
+//go:fix inline
+type SharedBufferPool = mem.BufferPool
+```
+
+**How it works:** Go 1.26's `go fix` includes a source-level inliner
+(https://go.dev/blog/inliner). When it encounters a call to a function
+annotated with `//go:fix inline`, it replaces the call site with the
+function body, handling parameter substitution, import management,
+side-effect safety, and all other correctness concerns. Works for
+functions, type aliases, and constants.
+
+**When to use:** On every compatibility wrapper in stablerpc-go.
+This is not optional — it is the migration mechanism. The compatibility
+patches ARE the migration instructions expressed as Go code.
+
+**Migration workflow for users:**
+```bash
+# Switch imports from grpc-go to stablerpc-go
+# (import rewriting tool or manual)
+go get go.stablerpc.io/grpc@v1.X.Y
+
+# Modernize deprecated API usage — the Go toolchain does this
+go fix ./...
+```
+
+**Architecture:** stablerpc-go's compatibility layer serves both the
+internal convergence process (Problem 1: transform grpc-go → stablerpc-go)
+and external user migration (Problem 2: transform user code). The AST
+toolkit handles Problem 1. `go fix` with `//go:fix inline` handles
+Problem 2, using the Go team's toolchain — no custom migration binary.
+
 ---
 
 ## 8. Decision Tree
