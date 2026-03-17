@@ -1,0 +1,19 @@
+# go.stablerpc.io/grpc/balancer
+## incompatible changes
+BuildOptions.ChannelzParentID: changed from int64 to *go.stablerpc.io/grpc/channelz.Identifier
+
+# go.stablerpc.io/grpc/channelz
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/resolver
+## compatible changes
+Address.Equal: added
+Address.String: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.46.0 is not a valid semantic version for this release.
+There are incompatible changes.

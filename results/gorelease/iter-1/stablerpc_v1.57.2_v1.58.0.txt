@@ -1,0 +1,88 @@
+# go.stablerpc.io/grpc
+## compatible changes
+SharedWriteBuffer: added
+WithSharedWriteBuffer: added
+
+# go.stablerpc.io/grpc/balancer
+## incompatible changes
+SubConn.Shutdown: added
+## compatible changes
+NewSubConnOptions.StateListener: added
+
+# go.stablerpc.io/grpc/balancer/leastrequest
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/benchmark/stats
+## incompatible changes
+MaxFeatureIndex: value changed from 18 to 19
+## compatible changes
+Features.SharedWriteBuffer: added
+SharedWriteBuffer: added
+
+# go.stablerpc.io/grpc/interop
+## incompatible changes
+DoSoakTest: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, []go.stablerpc.io/grpc.DialOption, bool, int, int, time.Duration, time.Duration, time.Time) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, string, []go.stablerpc.io/grpc.DialOption, bool, int, int, int, int, time.Duration, time.Duration, time.Time)
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## incompatible changes
+XdsUpdateHealthServiceClient.SendHookRequest: added
+## compatible changes
+(*LoadBalancerStatsRequest).GetMetadataKeys: added
+(*LoadBalancerStatsResponse).GetMetadatasByPeer: added
+HookRequest: added
+HookRequestCommand: added
+HookRequestCommand_RETURN: added
+HookRequestCommand_START: added
+HookRequestCommand_STOP: added
+HookRequestCommand_name: added
+HookRequestCommand_value: added
+HookResponse: added
+HookServiceClient: added
+HookServiceServer: added
+HookService_Hook_FullMethodName: added
+HookService_ServiceDesc: added
+LoadBalancerStatsRequest.MetadataKeys: added
+LoadBalancerStatsResponse.MetadatasByPeer: added
+LoadBalancerStatsResponse_Initial: added
+LoadBalancerStatsResponse_MetadataByPeer: added
+LoadBalancerStatsResponse_MetadataEntry: added
+LoadBalancerStatsResponse_MetadataType: added
+LoadBalancerStatsResponse_MetadataType_name: added
+LoadBalancerStatsResponse_MetadataType_value: added
+LoadBalancerStatsResponse_RpcMetadata: added
+LoadBalancerStatsResponse_Trailing: added
+MemorySize: added
+NewHookServiceClient: added
+RegisterHookServiceServer: added
+UnimplementedHookServiceServer: added
+UnimplementedXdsUpdateHealthServiceServer.SendHookRequest: added
+UnsafeHookServiceServer: added
+XdsUpdateHealthServiceServer.SendHookRequest: added
+XdsUpdateHealthService_SendHookRequest_FullMethodName: added
+
+# go.stablerpc.io/grpc/resolver
+## incompatible changes
+Address.Type: removed
+## compatible changes
+Endpoint: added
+State.Endpoints: added
+
+# go.stablerpc.io/grpc/resolver/manual
+## compatible changes
+Resolver.UpdateStateCallback: added
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+PickerUpdated: added
+
+# go.stablerpc.io/grpc/xds
+## incompatible changes
+NewGRPCServer: changed from func(...go.stablerpc.io/grpc.ServerOption) *GRPCServer to func(...go.stablerpc.io/grpc.ServerOption) (*GRPCServer, error)
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.58.0 is not a valid semantic version for this release.
+There are incompatible changes.

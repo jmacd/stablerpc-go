@@ -1,0 +1,90 @@
+# go.stablerpc.io/grpc
+## compatible changes
+ForceCodecV2: added
+ForceCodecV2CallOption: added
+ForceServerCodecV2: added
+
+# go.stablerpc.io/grpc/balancer
+## compatible changes
+BuildOptions.MetricsRecorder: added
+
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+LoadBalancerClient.BalanceLoad: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (LoadBalancer_BalanceLoadClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.BidiStreamingClient[LoadBalanceRequest, LoadBalanceResponse], error)
+LoadBalancerServer.BalanceLoad: changed from func(LoadBalancer_BalanceLoadServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[LoadBalanceRequest, LoadBalanceResponse]) error
+LoadBalancer_BalanceLoadClient: changed from LoadBalancer_BalanceLoadClient to go.stablerpc.io/grpc.BidiStreamingClient[LoadBalanceRequest, LoadBalanceResponse]
+LoadBalancer_BalanceLoadServer: changed from LoadBalancer_BalanceLoadServer to go.stablerpc.io/grpc.BidiStreamingServer[LoadBalanceRequest, LoadBalanceResponse]
+UnimplementedLoadBalancerServer.BalanceLoad: changed from func(LoadBalancer_BalanceLoadServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[LoadBalanceRequest, LoadBalanceResponse]) error
+
+# go.stablerpc.io/grpc/balancer/weightedtarget
+## compatible changes
+LocalityFromResolverState: added
+
+# go.stablerpc.io/grpc/encoding
+## compatible changes
+CodecV2: added
+GetCodecV2: added
+RegisterCodecV2: added
+
+# go.stablerpc.io/grpc/experimental
+## incompatible changes
+RecvBufferPool: removed
+WithRecvBufferPool: removed
+## compatible changes
+BufferPool: added
+WithBufferPool: added
+
+# go.stablerpc.io/grpc/experimental/stats
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/grpclog
+## compatible changes
+ErrorDepth: added
+FatalDepth: added
+InfoDepth: added
+WarningDepth: added
+
+# go.stablerpc.io/grpc/health
+## incompatible changes
+(*Server).Watch: changed from func(*go.stablerpc.io/grpc/health/grpc_health_v1.HealthCheckRequest, go.stablerpc.io/grpc/health/grpc_health_v1.Health_WatchServer) error to func(*go.stablerpc.io/grpc/health/grpc_health_v1.HealthCheckRequest, go.stablerpc.io/grpc/health/grpc_health_v1.Health_WatchServer) error
+
+# go.stablerpc.io/grpc/health/grpc_health_v1
+## incompatible changes
+HealthClient.Watch: changed from func(context.Context, *HealthCheckRequest, ...go.stablerpc.io/grpc.CallOption) (Health_WatchClient, error) to func(context.Context, *HealthCheckRequest, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.ServerStreamingClient[HealthCheckResponse], error)
+HealthServer.Watch: changed from func(*HealthCheckRequest, Health_WatchServer) error to func(*HealthCheckRequest, go.stablerpc.io/grpc.ServerStreamingServer[HealthCheckResponse]) error
+Health_WatchClient: changed from Health_WatchClient to go.stablerpc.io/grpc.ServerStreamingClient[HealthCheckResponse]
+Health_WatchServer: changed from Health_WatchServer to go.stablerpc.io/grpc.ServerStreamingServer[HealthCheckResponse]
+UnimplementedHealthServer.Watch: changed from func(*HealthCheckRequest, Health_WatchServer) error to func(*HealthCheckRequest, go.stablerpc.io/grpc.ServerStreamingServer[HealthCheckResponse]) error
+
+# go.stablerpc.io/grpc/mem
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1
+## incompatible changes
+ServerReflectionClient.ServerReflectionInfo: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (ServerReflection_ServerReflectionInfoClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.BidiStreamingClient[ServerReflectionRequest, ServerReflectionResponse], error)
+ServerReflectionServer.ServerReflectionInfo: changed from func(ServerReflection_ServerReflectionInfoServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[ServerReflectionRequest, ServerReflectionResponse]) error
+ServerReflection_ServerReflectionInfoClient: changed from ServerReflection_ServerReflectionInfoClient to go.stablerpc.io/grpc.BidiStreamingClient[ServerReflectionRequest, ServerReflectionResponse]
+ServerReflection_ServerReflectionInfoServer: changed from ServerReflection_ServerReflectionInfoServer to go.stablerpc.io/grpc.BidiStreamingServer[ServerReflectionRequest, ServerReflectionResponse]
+UnimplementedServerReflectionServer.ServerReflectionInfo: changed from func(ServerReflection_ServerReflectionInfoServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[ServerReflectionRequest, ServerReflectionResponse]) error
+
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
+## incompatible changes
+ServerReflectionClient.ServerReflectionInfo: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (ServerReflection_ServerReflectionInfoClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.BidiStreamingClient[ServerReflectionRequest, ServerReflectionResponse], error)
+ServerReflectionServer.ServerReflectionInfo: changed from func(ServerReflection_ServerReflectionInfoServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[ServerReflectionRequest, ServerReflectionResponse]) error
+ServerReflection_ServerReflectionInfoClient: changed from ServerReflection_ServerReflectionInfoClient to go.stablerpc.io/grpc.BidiStreamingClient[ServerReflectionRequest, ServerReflectionResponse]
+ServerReflection_ServerReflectionInfoServer: changed from ServerReflection_ServerReflectionInfoServer to go.stablerpc.io/grpc.BidiStreamingServer[ServerReflectionRequest, ServerReflectionResponse]
+UnimplementedServerReflectionServer.ServerReflectionInfo: changed from func(ServerReflection_ServerReflectionInfoServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[ServerReflectionRequest, ServerReflectionResponse]) error
+
+# go.stablerpc.io/grpc/stats
+## incompatible changes
+InPayload.Data: removed
+OutPayload.Data: removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.66.0 is not a valid semantic version for this release.
+There are incompatible changes.

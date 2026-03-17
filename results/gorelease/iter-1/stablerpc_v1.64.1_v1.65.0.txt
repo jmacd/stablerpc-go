@@ -1,0 +1,26 @@
+# go.stablerpc.io/grpc
+## compatible changes
+WithMaxCallAttempts: added
+
+# go.stablerpc.io/grpc/balancer/pickfirst
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/interop/xds
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/interop/xds/client
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/interop/xds/server
+## incompatible changes
+package removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.65.0 is not a valid semantic version for this release.
+There are incompatible changes.

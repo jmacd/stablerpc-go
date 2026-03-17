@@ -1,0 +1,14 @@
+# go.stablerpc.io/grpc/balancer/weightedtarget/weightedaggregator
+## compatible changes
+(*Aggregator).PauseStateUpdates: added
+(*Aggregator).ResumeStateUpdates: added
+
+# go.stablerpc.io/grpc/xds
+## compatible changes
+NewXDSResolverWithConfigForTesting: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.49.0 is a valid semantic version for this release.
