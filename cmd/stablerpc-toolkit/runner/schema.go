@@ -65,6 +65,9 @@ type Step struct {
 	ImportPath  string `yaml:"import_path"`
 	ImportAlias string `yaml:"import_alias"`
 
+	// relocate-type: where to write the forwarding file (if different from source dir)
+	ForwardingDir string `yaml:"forwarding_dir"`
+
 	// rewrite-value-to-call
 	PkgName string `yaml:"pkg_name"` // Go package name (e.g., "grpc")
 

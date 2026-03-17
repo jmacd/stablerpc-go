@@ -461,6 +461,74 @@ steps:
         replace: "// WithChannelzParentID removed (stablerpc: no-op)"
         files: [balancer/grpclb/grpclb_remote_balancer.go]
 
+  # ── Fix W: status.Status type identity ──────────────────────────
+
+  # W.1: Relocate Status from status/status.go (pre-v1.29.0)
+  - action: relocate-type
+    description: >
+      Move Status type + methods to internal/statusimpl (pre-v1.29.0).
+    condition: "file_contains status/status.go type Status struct"
+    target:
+      file: status/status.go
+      symbol: Status
+    target_dir: internal/statusimpl
+    target_pkg: statusimpl
+    target_file: status_impl.go
+    import_path: go.stablerpc.io/grpc/internal/statusimpl
+    skip_if_missing: true
+
+  # W.2: v1.29.0+ — rewrite status/status.go alias to point to statusimpl
+  # instead of internal/status. The wrapper functions stay in place.
+  # internal/status/status.go gets the same alias via surgical rewrite.
+  - action: text-fixups
+    description: >
+      At v1.29.0+, rewrite status/status.go to use statusimpl.
+    condition: "file_contains status/status.go type Status = status.Status"
+    text_fixups:
+      - pattern: "type Status = status.Status"
+        replace: "type Status = statusimpl.Status"
+        files: [status/status.go]
+      - pattern: "\"go.stablerpc.io/grpc/internal/status\""
+        replace: "statusimpl \"go.stablerpc.io/grpc/internal/statusimpl\""
+        files: [status/status.go]
+      - pattern: "\tstatus."
+        replace: "\tstatusimpl."
+        files: [status/status.go]
+      - pattern: "return status."
+        replace: "return statusimpl."
+        files: [status/status.go]
+      - pattern: "(status."
+        replace: "(statusimpl."
+        files: [status/status.go]
+
+  - action: relocate-type
+    description: >
+      Move Status type from internal/status to internal/statusimpl.
+      Source file is surgically rewritten (type removed, alias added).
+    condition: "file_contains internal/status/status.go type Status struct"
+    target:
+      file: internal/status/status.go
+      symbol: Status
+    target_dir: internal/statusimpl
+    target_pkg: statusimpl
+    target_file: status_impl.go
+    import_path: go.stablerpc.io/grpc/internal/statusimpl
+    forwarding_dir: ""
+    skip_if_missing: true
+
+  # W.3: Build-tag only pre-v1.29 status/status.go (where struct was)
+  - action: text-fixups
+    description: >
+      Build-tag out status/status.go + go16/go17 variants (pre-v1.29 only).
+    condition: "not_file_contains status/status.go //go:build ignore"
+    text_fixups:
+      - pattern: "package status"
+        replace: "//go:build ignore\n\npackage status"
+        files: [status/go17.go, status/go16.go]
+
+  # W.3 removed — W.1 already build-tags status/status.go when
+  # status_forwarding.go exists (covers both pre-v1.29 and v1.29+).
+
   # ── Fix R: MethodConfig type identity ─────────────────────────────
   # MethodConfig moves from root to internal/serviceconfig at v1.34.0.
   # Fix: define MethodConfig + RetryPolicy in shared internal/methodconfig

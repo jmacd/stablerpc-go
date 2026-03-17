@@ -84,6 +84,8 @@ func (r *Runner) runStep(step *Step) error {
 		return r.doRemoveType(step)
 	case "struct-to-alias":
 		return r.doStructToAlias(step)
+	case "relocate-type":
+		return r.doRelocateType(step)
 	default:
 		return fmt.Errorf("unknown action: %s", step.Action)
 	}
@@ -865,4 +867,120 @@ func (r *Runner) log(format string, args ...any) {
 	if r.Verbose {
 		fmt.Printf(format+"\n", args...)
 	}
+}
+
+func (r *Runner) doRelocateType(step *Step) error {
+	srcFile := step.Target.File
+	symbol := step.Target.Symbol
+	dstDir := step.TargetDir
+	dstPkg := step.TargetPkg
+	dstFile := step.TargetFile
+
+	if srcFile == "" || symbol == "" || dstDir == "" || dstPkg == "" || dstFile == "" {
+		return fmt.Errorf("relocate-type requires target.file, target.symbol, target_dir, target_pkg, target_file")
+	}
+
+	srcPath := filepath.Join(r.Dir, srcFile)
+	gf, err := toolkit.ParseFile(srcPath)
+	if err != nil {
+		if step.SkipIfMissing {
+			r.log("  %s not found, skipping", srcFile)
+			return nil
+		}
+		return err
+	}
+
+	dstDirAbs := filepath.Join(r.Dir, dstDir)
+	renames, err := toolkit.RelocateType(gf, symbol, dstDirAbs, dstPkg, dstFile)
+	if err != nil {
+		return fmt.Errorf("relocate-type: %w", err)
+	}
+
+	r.log("  relocated type %s from %s to %s/%s", symbol, srcFile, dstDir, dstFile)
+	for old, new := range renames {
+		r.log("    exported field: %s → %s", old, new)
+	}
+
+	// Build-tag out the original source file so the forwarding file takes over
+	data, err := os.ReadFile(srcPath)
+	if err != nil {
+		return err
+	}
+	content := string(data)
+	if !strings.Contains(content, "//go:build ignore") {
+		content = "//go:build ignore\n\n" + content
+		if err := os.WriteFile(srcPath, []byte(content), 0o644); err != nil {
+			return err
+		}
+		r.log("  build-tagged out %s", srcFile)
+	}
+
+	// Generate forwarding file — in forwarding_dir if specified, else source dir
+	fwdDir := filepath.Dir(srcPath)
+	fwdPkgName := gf.AST.Name.Name
+	if step.ForwardingDir != "" {
+		fwdDir = filepath.Join(r.Dir, step.ForwardingDir)
+		os.MkdirAll(fwdDir, 0o755)
+		// Derive package name from the forwarding dir's existing files or the dir name
+		fwdPkgName = filepath.Base(step.ForwardingDir)
+	}
+	fwdPath := filepath.Join(fwdDir, strings.TrimSuffix(filepath.Base(srcFile), ".go")+"_forwarding.go")
+
+	if err := toolkit.GenerateForwardingFile(gf, symbol, dstPkg, step.ImportPath, fwdPath, fwdPkgName, renames); err != nil {
+		return fmt.Errorf("generate forwarding: %w", err)
+	}
+	r.log("  generated forwarding file: %s", filepath.Base(fwdPath))
+
+	// If forwarding_dir differs from source dir, handle the source dir:
+	// Don't build-tag — other code may depend on functions there.
+	// Instead, remove the type definition and rewrite field references
+	// to use the exported names from the shared package.
+	if step.ForwardingDir != "" {
+		// Remove the type from source (alias from the shared package covers it)
+		if err := toolkit.RemoveTypeDecl(gf, symbol); err != nil {
+			r.log("  warning: could not remove type %s from source: %v", symbol, err)
+		} else {
+			r.log("  removed type %s from %s", symbol, srcFile)
+		}
+		// Remove associated types too
+		assocTypes := toolkit.FindAssociatedTypes(gf, symbol)
+		for _, at := range assocTypes {
+			toolkit.RemoveTypeDecl(gf, at)
+		}
+		// Add import for the shared package and type alias
+		toolkit.AddImport(gf, "si", step.ImportPath)
+		toolkit.AddTypeAlias(gf, symbol, "si", symbol)
+		// Rewrite field references
+		for _, decl := range gf.AST.Decls {
+			fd, ok := decl.(*ast.FuncDecl)
+			if !ok {
+				continue
+			}
+			toolkit.ExportFieldRefs(fd, renames)
+		}
+		if err := gf.WriteFile(); err != nil {
+			return fmt.Errorf("write source: %w", err)
+		}
+		// Also build-tag out the original status/status.go if it has an alias
+		fwdDir := filepath.Join(r.Dir, step.ForwardingDir)
+		entries, _ := os.ReadDir(fwdDir)
+		for _, e := range entries {
+			if e.IsDir() || strings.Contains(e.Name(), "_forwarding.go") {
+				continue
+			}
+			if !strings.HasSuffix(e.Name(), ".go") || strings.HasSuffix(e.Name(), "_test.go") {
+				continue
+			}
+			filePath := filepath.Join(fwdDir, e.Name())
+			data, _ := os.ReadFile(filePath)
+			content := string(data)
+			if !strings.Contains(content, "//go:build ignore") {
+				content = "//go:build ignore\n\n" + content
+				os.WriteFile(filePath, []byte(content), 0o644)
+				r.log("  build-tagged out %s", filepath.Join(step.ForwardingDir, e.Name()))
+			}
+		}
+	}
+
+	return nil
 }
