@@ -1,0 +1,23 @@
+# go.stablerpc.io/grpc/balancer/randomsubsetting
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/experimental
+## compatible changes
+SetDefaultBufferPool: added
+
+# go.stablerpc.io/grpc/experimental/stats
+## incompatible changes
+MetricsRecorder.RegisterAsyncReporter: added
+MetricsRecorder.enforceMetricsRecorderEmbedding: added unexported method
+## compatible changes
+AsyncMetricReporter: added
+AsyncMetricReporterFunc: added
+UnimplementedMetricsRecorder: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.79.0 is not a valid semantic version for this release.
+There are incompatible changes.

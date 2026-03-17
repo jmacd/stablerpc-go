@@ -835,6 +835,78 @@ subpackage stability (balancer, resolver, credentials, health).
 
 ---
 
+## Iteration 13: Subpackage Compat — metadata, resolver, balancer, connectivity
+
+**Fixes**: Retained removed symbols in v1.x subpackages:
+- `metadata`: FromContext, NewContext (v1.6.0), FromOutgoingContextRaw (v1.61.0), MD.String (v1.64.1)
+- `resolver`: BuildOption, ResolveNowOption aliases (v1.27.0)
+- `balancer`: PickOptions alias (v1.27.0)
+- `connectivity`: Reporter interface (v1.33.1)
+
+Added `check-v1x-results.sh` — filters gorelease results to the 21 packages
+OTel repos actually import. Defines the v1.x stability surface.
+
+**Result**: 39 → 36 v1.x sub-incompatible.
+
+---
+
+## Iteration 14: Forwarding Audit + SharedBufferPool + v1.66.0 Fix
+
+**Audit**: Replaced no-op stubs with forwarding adapters:
+- `WithBalancerName` → `WithDefaultServiceConfig` (JSON service config)
+- `WithBalancer(RoundRobin/grpclb)` → type-switch forwarding
+- `SharedBufferPool` → `mem.BufferPool` via adapter + internal hooks
+- `credentials.Invalid` → alias to `InvalidSecurityLevel`
+- `stats` v1 handler functions → retained with working implementation
+
+Fixed v1.66.0 build: `SharedBufferPool` uses `internal.WithBufferPool` hooks.
+ServiceConfig test file added to sealed-interface affected_files.
+
+**Architecture updates**: Absolute zero-breakage standard in AGENT_DESIGN.md.
+Two-tool architecture: AST toolkit + `go fix` with `//go:fix inline`.
+Fix Catalog started (`docs/FIX_CATALOG.md`).
+
+**Result**: 36 → 35 v1.x sub-incompatible.
+
+---
+
+## Iteration 15: Comparability Guards ✅
+
+**Fix V**: Added `_ [0]func()` comparability guards to 10 structs that gain
+non-comparable fields later (PLAYBOOK §7.7):
+- `balancer`: DoneInfo, PickOptions, NewSubConnOptions
+- `stats`: InHeader, InTrailer, OutHeader, OutTrailer
+- `resolver`: BuildOption
+- `health/grpc_health_v1`: HealthCheckRequest, HealthCheckResponse
+
+**Result**: 35 → 33 v1.x sub-incompatible.
+
+---
+
+## Iteration 16: status.Status via relocate-type Toolkit Action ✅
+
+**New toolkit action**: `relocate-type` — dynamically moves a named type + all
+its methods + constructors + associated types from one package to another using
+`go/ast`. Reads actual source at each version (no static patches). Exports
+unexported fields, rewrites struct literal keys and selector expressions,
+generates forwarding files with type aliases + function wrappers.
+
+**Fix W**: `status.Status` type identity preserved across v1.28.1→v1.29.0:
+- W.1 (pre-v1.29.0): `relocate-type` moves Status from `status/status.go` to
+  `internal/statusimpl/`. Forwarding file replaces the original.
+- W.2 (v1.29.0+): `relocate-type` moves Status from `internal/status/status.go`
+  to `internal/statusimpl/`. Text-fixups rewrite `status/status.go` alias to
+  point to `internal/statusimpl` instead of `internal/status`.
+- W.3: Build-tag out `go16.go`/`go17.go` variants.
+
+New toolkit helpers: `AddImport`, `AddTypeAlias`, `FindAssociatedTypes`.
+
+New gorelease failure at v1.33.1→v1.33.2 (under investigation).
+
+**Result**: 33 → 32 v1.x sub-incompatible.
+
+---
+
 ## Iteration Process (repeatable)
 
 Each iteration follows these steps:
