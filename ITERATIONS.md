@@ -25,6 +25,7 @@ root package. The goal is convergence: zero root-package breaks.
 | 13 | **0** | **0** | **66** / **36 v1.x** | **1** | metadata, resolver, balancer, connectivity compat |
 | 14 | **0** | **0** | **66** / **35 v1.x** | **1** | Audit: forwarding adapters, SharedBufferPool, stats, v1.66.0 fix |
 | 15 | **0** | **0** | **66** / **33 v1.x** | **1** | Comparability guards (10 structs), Fix Catalog started |
+| 16 | **0** | **0** | **65** / **32 v1.x** | **2** | Fix W: status.Status via relocate-type toolkit action |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 
