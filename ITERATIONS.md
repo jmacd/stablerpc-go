@@ -27,6 +27,7 @@ root package. The goal is convergence: zero root-package breaks.
 | 15 | **0** | **0** | **66** / **33 v1.x** | **1** | Comparability guards (10 structs), Fix Catalog started |
 | 16 | **0** | **0** | **65** / **32 v1.x** | **2** | Fix W: status.Status via relocate-type toolkit action |
 | 17 | **0** | **0** | **66** / **27 v1.x** | **1** | Struct field retention, NewServiceConfig, toolkit conditions |
+| 18 | **0** | **0** | **65** / **25 v1.x** | **1** | TLSInfo, V2Balancer/V2Picker, BuildOptions fields |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 
@@ -950,6 +951,40 @@ interface at v1.60.0. Re-added via text-fixup with stub implementations:
 - v1.65.1→v1.66.0: stats Data fields fixed, only health breaks remain
 
 **Result**: 32 → 27 v1.x sub-incompatible.
+
+---
+
+## Iteration 18: TLSInfo, V2Balancer/V2Picker, BuildOptions Fields ✅
+
+**credentials.TLSInfo.GetChannelzSecurityValue retention**: Method renamed to
+GetSecurityValue at v1.17.0. Forwarding wrapper added via patch at v1.17.0
+and merged into v1.34.0 credentials patch (to avoid filename collision).
+
+**V2Balancer/V2Picker alias retention**: Types removed at v1.31.0 (were aliases
+since v1.30.0). Retained as `type V2Balancer = Balancer` and `type V2Picker = Picker`
+via patch at v1.31.0. Also retained `NewBalancerBuilderV2 = NewBalancerBuilder` and
+`V2PickerBuilder = PickerBuilder` in balancer/base.
+
+**BuildOptions.ChannelzParentID retention**: Field removed at v1.63.0 (replaced by
+ChannelzParent with different type). Retained as deprecated `*channelz.Identifier`
+field via text-fixup conditioned on replacement presence.
+
+**BuildOptions.MetricsRecorder retention**: Field removed at v1.71.0 (moved to
+ClientConn interface method). Retained as deprecated struct field via text-fixup
+conditioned on `MetricsRecorder() estats.MetricsRecorder` method presence.
+
+**Patch collision fix**: v1.34.0/credentials/credentials_compat.go overwrites
+v1.17.0 version (same relative path). Merged TLSInfo wrapper into v1.34.0 file.
+
+**Transitions fixed** (now clean on v1.x):
+- v1.16.0→v1.17.0 (TLSInfo.GetChannelzSecurityValue)
+- v1.62.2→v1.63.0 (BuildOptions.ChannelzParentID)
+
+**Breaks reduced**:
+- v1.30.1→v1.31.0: V2Balancer/V2Picker fixed (only grpclog remains)
+- v1.70.0→v1.71.0: BuildOptions.MetricsRecorder fixed (ClientConn breaks remain)
+
+**Result**: 27 → 25 v1.x sub-incompatible.
 
 ---
 
