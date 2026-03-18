@@ -482,6 +482,30 @@ func (r *Runner) evaluateCondition(cond string) bool {
 		pattern = strings.Trim(pattern, "'\"")
 		return !strings.Contains(string(data), pattern)
 
+	case "not_struct_field":
+		// not_struct_field <file> <struct> <field>
+		if len(parts) < 4 {
+			return true
+		}
+		path := filepath.Join(r.Dir, parts[1])
+		gf, err := toolkit.ParseFile(path)
+		if err != nil {
+			return true // file doesn't parse = field absent
+		}
+		return !toolkit.HasStructField(gf, parts[2], parts[3])
+
+	case "struct_field":
+		// struct_field <file> <struct> <field>
+		if len(parts) < 4 {
+			return true
+		}
+		path := filepath.Join(r.Dir, parts[1])
+		gf, err := toolkit.ParseFile(path)
+		if err != nil {
+			return false
+		}
+		return toolkit.HasStructField(gf, parts[2], parts[3])
+
 	default:
 		// Check for "X embeds Y" pattern.
 		for i, p := range parts {

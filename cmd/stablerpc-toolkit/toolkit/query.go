@@ -137,6 +137,22 @@ func FindVarDecl(gf *GoFile, name string) (*ast.GenDecl, *ast.ValueSpec) {
 	return nil, nil
 }
 
+// HasStructField checks if a struct has a field with the given name.
+func HasStructField(gf *GoFile, structName, fieldName string) bool {
+	_, st := FindStruct(gf, structName)
+	if st == nil {
+		return false
+	}
+	for _, f := range st.Fields.List {
+		for _, id := range f.Names {
+			if id.Name == fieldName {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // HasEmbedded checks if an interface embeds another interface by name.
 // Checks for both bare identifiers (e.g., "Stream") and selector
 // expressions (e.g., "pkg.Stream").

@@ -374,6 +374,110 @@ steps:
       - pattern: "type HealthCheckResponse struct {"
         replace: "type HealthCheckResponse struct {\n\t_ [0]func() // non-comparable"
         files: [health/grpc_health_v1/health.pb.go]
+
+  # ── Fix X: stats struct field retention ──────────────────────────
+  # Retain struct fields removed by upstream across versions.
+
+  - action: text-fixups
+    description: >
+      Retain OutHeader.WireLength field (removed at v1.7.0).
+    condition: "not_struct_field stats/stats.go OutHeader WireLength"
+    text_fixups:
+      - pattern: "type OutHeader struct {\n\t_ [0]func() // non-comparable"
+        replace: "type OutHeader struct {\n\t_ [0]func() // non-comparable\n\t// WireLength is the wire length of header.\n\t// Deprecated: removed upstream at v1.7.0.\n\tWireLength int"
+        files: [stats/stats.go]
+
+  - action: text-fixups
+    description: >
+      Retain InPayload.Data field (removed at v1.66.0).
+    condition: "not_struct_field stats/stats.go InPayload Data"
+    text_fixups:
+      - pattern: "type InPayload struct {"
+        replace: "type InPayload struct {\n\t// Data is the serialized message payload.\n\t// Deprecated: removed upstream at v1.66.0.\n\tData []byte"
+        files: [stats/stats.go]
+
+  - action: text-fixups
+    description: >
+      Retain OutPayload.Data field (removed at v1.66.0).
+    condition: "not_struct_field stats/stats.go OutPayload Data"
+    text_fixups:
+      - pattern: "type OutPayload struct {"
+        replace: "type OutPayload struct {\n\t// Data is the serialized message payload.\n\t// Deprecated: removed upstream at v1.66.0.\n\tData []byte"
+        files: [stats/stats.go]
+
+  # ── Fix Y: resolver struct field retention ───────────────────────
+
+  - action: text-fixups
+    description: >
+      Retain BuildOption.UserOptions field (removed at v1.10.0).
+    condition: "not_struct_field resolver/resolver.go BuildOption UserOptions"
+    text_fixups:
+      - pattern: "type BuildOption struct {\n\t_ [0]func() // non-comparable"
+        replace: "type BuildOption struct {\n\t_ [0]func() // non-comparable\n\t// UserOptions can be used to pass configuration between DialOptions and the resolver.\n\t// Deprecated: removed upstream at v1.10.0.\n\tUserOptions interface{}"
+        files: [resolver/resolver.go]
+      - pattern: "type BuildOption struct{ _ [0]func() }"
+        replace: "type BuildOption struct{ _ [0]func(); UserOptions interface{} }"
+        files: [resolver/resolver.go]
+      - pattern: "type BuildOptions struct {\n\t_ [0]func() // non-comparable"
+        replace: "type BuildOptions struct {\n\t_ [0]func() // non-comparable\n\t// UserOptions can be used to pass configuration between DialOptions and the resolver.\n\t// Deprecated: removed upstream at v1.10.0.\n\tUserOptions interface{}"
+        files: [resolver/resolver.go]
+      - pattern: "type BuildOptions struct{ _ [0]func() }"
+        replace: "type BuildOptions struct{ _ [0]func(); UserOptions interface{} }"
+        files: [resolver/resolver.go]
+      - pattern: "type BuildOptions struct {"
+        replace: "type BuildOptions struct {\n\t// UserOptions can be used to pass configuration between DialOptions and the resolver.\n\t// Deprecated: removed upstream at v1.10.0.\n\tUserOptions interface{}"
+        files: [resolver/resolver.go]
+
+  - action: text-fixups
+    description: >
+      Retain Target.Scheme and Target.Authority fields (removed at v1.57.0).
+    condition: "not_struct_field resolver/resolver.go Target Scheme"
+    text_fixups:
+      - pattern: "type Target struct {"
+        replace: "type Target struct {\n\t// Deprecated: use URL.Scheme instead. Removed upstream at v1.57.0.\n\tScheme string\n\t// Deprecated: use URL.Host instead. Removed upstream at v1.57.0.\n\tAuthority string"
+        files: [resolver/resolver.go]
+
+  - action: text-fixups
+    description: >
+      Retain Address.Type field and AddressType type (removed at v1.58.0).
+    condition: "not_struct_field resolver/resolver.go Address Type"
+    text_fixups:
+      - pattern: "type Address struct {"
+        replace: "type Address struct {\n\t// Type is the type of this address.\n\t// Deprecated: use Attributes instead. Removed upstream at v1.58.0.\n\tType AddressType"
+        files: [resolver/resolver.go]
+
+  # ── Fix Z: balancer.PickResult.Metatada retention ────────────────
+
+  - action: text-fixups
+    description: >
+      Retain PickResult.Metatada typo field (renamed to Metadata at v1.56.0).
+    condition: "not_struct_field balancer/balancer.go PickResult Metatada"
+    text_fixups:
+      - pattern: "Metadata metadata.MD"
+        replace: "Metadata metadata.MD\n\t// Metatada is a deprecated misspelling of Metadata.\n\t// Deprecated: use Metadata instead.\n\tMetatada metadata.MD"
+        files: [balancer/balancer.go]
+
+  # ── resolver.ClientConn.NewServiceConfig retention ───────────────
+
+  - action: text-fixups
+    description: >
+      Retain NewServiceConfig method in resolver.ClientConn interface
+      (removed at v1.60.0). Stub implementations for internal types.
+    condition: "not_file_contains resolver/resolver.go NewServiceConfig"
+    text_fixups:
+      - pattern: "\tNewAddress(addresses []Address)"
+        replace: "\t// NewServiceConfig is called by resolver to notify ClientConn a new\n\t// service config. The service config should be provided as a JSON string.\n\t//\n\t// Deprecated: Use UpdateState instead. Removed upstream at v1.60.0.\n\tNewServiceConfig(serviceConfig string)\n\tNewAddress(addresses []Address)"
+        files: [resolver/resolver.go]
+      - pattern: "func (dr *dnsDiscoveryMechanism) ParseServiceConfig"
+        replace: "// NewServiceConfig is a no-op retained for interface compatibility.\nfunc (dr *dnsDiscoveryMechanism) NewServiceConfig(string) {}\n\nfunc (dr *dnsDiscoveryMechanism) ParseServiceConfig"
+        files:
+          - xds/internal/balancer/clusterresolver/resource_resolver_dns.go
+          - internal/xds/balancer/clusterresolver/resource_resolver_dns.go
+      - pattern: "func (wcc *wrappingClientConn) NewAddress"
+        replace: "// NewServiceConfig is a no-op retained for interface compatibility.\nfunc (wcc *wrappingClientConn) NewServiceConfig(string) {}\n\nfunc (wcc *wrappingClientConn) NewAddress"
+        files: [internal/resolver/delegatingresolver/delegatingresolver.go]
+    skip_if_missing: true
+
   # ChannelzMetric methods on ClientConn/Server existed v1.12.0-v1.14.0
   # with return types that change package path at v1.13.0
   # (channelz → internal/channelz), then removed at v1.15.0.
