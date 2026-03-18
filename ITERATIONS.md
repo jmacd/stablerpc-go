@@ -26,6 +26,7 @@ root package. The goal is convergence: zero root-package breaks.
 | 14 | **0** | **0** | **66** / **35 v1.x** | **1** | Audit: forwarding adapters, SharedBufferPool, stats, v1.66.0 fix |
 | 15 | **0** | **0** | **66** / **33 v1.x** | **1** | Comparability guards (10 structs), Fix Catalog started |
 | 16 | **0** | **0** | **65** / **32 v1.x** | **2** | Fix W: status.Status via relocate-type toolkit action |
+| 17 | **0** | **0** | **66** / **27 v1.x** | **1** | Struct field retention, NewServiceConfig, toolkit conditions |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 
@@ -904,6 +905,51 @@ New toolkit helpers: `AddImport`, `AddTypeAlias`, `FindAssociatedTypes`.
 New gorelease failure at v1.33.1→v1.33.2 (under investigation).
 
 **Result**: 33 → 32 v1.x sub-incompatible.
+
+---
+
+## Iteration 17: Struct Field Retention + NewServiceConfig ✅
+
+**Toolkit enhancement**: Added `not_struct_field` and `struct_field` AST-based
+conditions to the runner. Uses `go/ast` to check if a struct has a specific
+field, enabling per-struct field-level gating in stability-fixes.yaml. This
+was needed because file-level `not_file_contains` couldn't distinguish between
+the same field name appearing in different structs (e.g., WireLength in
+OutHeader vs InPayload).
+
+**Fix X**: stats struct field retention:
+- `OutHeader.WireLength` (int): removed at v1.7.0 → retained
+- `InPayload.Data` ([]byte): removed at v1.66.0 → retained
+- `OutPayload.Data` ([]byte): removed at v1.66.0 → retained
+
+**Fix Y**: resolver struct field retention:
+- `BuildOption.UserOptions` (interface{}): removed at v1.10.0 → retained
+  (handles both `BuildOption` and `BuildOptions` plural after v1.26.0 rename)
+- `Target.Scheme` (string), `Target.Authority` (string): removed at v1.57.0 → retained
+- `Address.Type` (AddressType): removed at v1.58.0 → retained (AddressType
+  type already provided by `patches/v1.58.0/resolver/resolver_compat.go`)
+
+**Fix Z**: `balancer.PickResult.Metatada` typo field retained alongside
+corrected `Metadata` at v1.56.0+.
+
+**resolver.ClientConn.NewServiceConfig retention**: Method removed from
+interface at v1.60.0. Re-added via text-fixup with stub implementations:
+- `ccResolverWrapper` (root package) via patch file
+- `dnsDiscoveryMechanism` (xds + internal/xds paths) via text-fixup
+- `wrappingClientConn` (internal/resolver/delegatingresolver, v1.70.0+) via text-fixup
+
+**Transitions fixed** (now fully clean on v1.x):
+- v1.6.0→v1.7.0 (OutHeader.WireLength)
+- v1.9.2→v1.10.0 (BuildOption.UserOptions)
+- v1.55.1→v1.56.0 (PickResult.Metatada)
+- v1.56.3→v1.57.0 (Target.Scheme/Authority)
+- v1.59.0→v1.60.0 (resolver.ClientConn.NewServiceConfig)
+
+**Breaks reduced** (partial fixes within still-broken transitions):
+- v1.57.2→v1.58.0: Address.Type fixed, only balancer.SubConn.Shutdown remains
+- v1.65.1→v1.66.0: stats Data fields fixed, only health breaks remain
+
+**Result**: 32 → 27 v1.x sub-incompatible.
 
 ---
 
