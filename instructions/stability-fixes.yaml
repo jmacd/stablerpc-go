@@ -457,6 +457,28 @@ steps:
         replace: "Metadata metadata.MD\n\t// Metatada is a deprecated misspelling of Metadata.\n\t// Deprecated: use Metadata instead.\n\tMetatada metadata.MD"
         files: [balancer/balancer.go]
 
+  # ── BuildOptions field retention ─────────────────────────────────
+
+  - action: text-fixups
+    description: >
+      Retain BuildOptions.ChannelzParentID field (removed at v1.63.0,
+      replaced by ChannelzParent).
+    condition: "file_contains balancer/balancer.go ChannelzParent channelz.Identifier"
+    text_fixups:
+      - pattern: "type BuildOptions struct {"
+        replace: "type BuildOptions struct {\n\t// ChannelzParentID is the parent ClientConn's channelz ID.\n\t// Deprecated: use ChannelzParent instead. Removed upstream at v1.63.0.\n\tChannelzParentID *channelz.Identifier"
+        files: [balancer/balancer.go]
+
+  - action: text-fixups
+    description: >
+      Retain BuildOptions.MetricsRecorder field (removed at v1.71.0,
+      moved to ClientConn method).
+    condition: "file_contains balancer/balancer.go MetricsRecorder() estats.MetricsRecorder"
+    text_fixups:
+      - pattern: "type BuildOptions struct {"
+        replace: "type BuildOptions struct {\n\t// MetricsRecorder is the metrics recorder for balancer metrics.\n\t// Deprecated: use ClientConn.MetricsRecorder() instead. Removed upstream at v1.71.0.\n\tMetricsRecorder estats.MetricsRecorder"
+        files: [balancer/balancer.go]
+
   # ── resolver.ClientConn.NewServiceConfig retention ───────────────
 
   - action: text-fixups
