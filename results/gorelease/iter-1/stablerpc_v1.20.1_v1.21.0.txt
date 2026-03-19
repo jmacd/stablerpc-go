@@ -1,0 +1,48 @@
+# go.stablerpc.io/grpc
+## compatible changes
+PreparedMsg: added
+WithChainStreamInterceptor: added
+WithChainUnaryInterceptor: added
+
+# go.stablerpc.io/grpc/balancer
+## compatible changes
+BuildOptions.Target: added
+
+# go.stablerpc.io/grpc/balancer/xds/edsbalancer
+## incompatible changes
+NewXDSBalancer: changed from func(go.stablerpc.io/grpc/balancer.ClientConn) *EDSBalancer to func(go.stablerpc.io/grpc/balancer.ClientConn, go.stablerpc.io/grpc/balancer/xds/lrs.Store) *EDSBalancer
+
+# go.stablerpc.io/grpc/balancer/xds/lrs
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/benchmark
+## incompatible changes
+AddOne: removed
+
+# go.stablerpc.io/grpc/benchmark/flags
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/benchmark/stats
+## incompatible changes
+Features.EnableCompressor: removed
+## compatible changes
+Features.EnablePreloader: added
+Features.ModeCompressor: added
+Features.UseBufConn: added
+
+# go.stablerpc.io/grpc/interop
+## compatible changes
+DoPickFirstUnary: added
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## compatible changes
+(*SimpleRequest).GetFillServerId: added
+(*SimpleResponse).GetServerId: added
+SimpleRequest.FillServerId: added
+SimpleResponse.ServerId: added
+
+# summary
+v1.21.0 is not a valid semantic version for this release.
+There are incompatible changes.

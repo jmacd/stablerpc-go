@@ -1,0 +1,83 @@
+# go.stablerpc.io/grpc/balancer
+## incompatible changes
+V2Balancer.UpdateClientConnState: added
+V2Balancer.UpdateResolverState: removed
+## compatible changes
+ClientConnState: added
+ConfigParser: added
+
+# go.stablerpc.io/grpc/balancer/xds/lrs
+## incompatible changes
+Store.CallFinished: added
+Store.CallServerLoad: added
+Store.CallStarted: added
+
+# go.stablerpc.io/grpc/balancer/xds/orca
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/benchmark/stats
+## incompatible changes
+(*Stats).Add: removed
+(*Stats).BenchString: removed
+(*Stats).Clear: removed
+(*Stats).GetBenchmarkResults: removed
+(*Stats).Print: removed
+(*Stats).SetBenchmarkResult: removed
+(*Stats).SortLatency: removed
+(*Stats).String: removed
+AddStats: removed
+AddStatsWithName: removed
+BenchResults.AllocedBytesPerOp: removed
+BenchResults.AllocsPerOp: removed
+BenchResults.Latency: removed
+BenchResults.NsPerOp: removed
+BenchResults.Operations: removed
+BenchResults.SharedPosion: removed
+Features.ConciseString: removed
+Features.Mtu: removed
+PartialPrintString: removed
+RunTestMain: removed
+## compatible changes
+(*Stats).AddDuration: added
+(*Stats).EndRun: added
+(*Stats).EndUnconstrainedRun: added
+(*Stats).GetResults: added
+(*Stats).StartRun: added
+BenchResults.Data: added
+BenchResults.SharedFeatures: added
+CompModesIndex: added
+EnableChannelzIndex: added
+EnablePreloaderIndex: added
+EnableTraceIndex: added
+FeatureIndex: added
+Features.BenchTime: added
+Features.EnableKeepalive: added
+Features.MTU: added
+Features.PrintableName: added
+Features.SharedFeatures: added
+MaxConcurrentCallsIndex: added
+MaxFeatureIndex: added
+ReadKbpsIndex: added
+ReadLatenciesIndex: added
+ReadMTUIndex: added
+ReqSizeBytesIndex: added
+RespSizeBytesIndex: added
+RunData: added
+
+# go.stablerpc.io/grpc/credentials
+## compatible changes
+OtherChannelzSecurityValue.ChannelzSecurityValue: added
+TLSChannelzSecurityValue.ChannelzSecurityValue: added
+
+# go.stablerpc.io/grpc/resolver
+## incompatible changes
+State.ServiceConfig: changed from string to go.stablerpc.io/grpc/serviceconfig.Config
+
+# go.stablerpc.io/grpc/serviceconfig
+## compatible changes
+package added
+
+# summary
+v1.22.0 is not a valid semantic version for this release.
+There are incompatible changes.

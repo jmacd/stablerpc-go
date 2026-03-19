@@ -497,6 +497,10 @@ steps:
       - pattern: "\"go.stablerpc.io/grpc/connectivity\""
         replace: "\"go.stablerpc.io/grpc/connectivity\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
         files: [balancer/balancer.go]
+      # Add import to root-package implementor files
+      - pattern: "\"go.stablerpc.io/grpc/balancer\""
+        replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
+        files: [balancer_conn_wrappers.go, balancer_wrapper.go]
       # Seal SubConn interface
       - pattern: "type SubConn interface {"
         replace: "type SubConn interface {\n\tbalancerseal.SubConn"
@@ -521,6 +525,12 @@ steps:
       Add ClientConn seal to gracefulswitch and cds wrappers.
     condition: "file_exists internal/balancerseal/seal.go"
     text_fixups:
+      - pattern: "\"go.stablerpc.io/grpc/balancer\""
+        replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
+        files:
+          - internal/balancer/gracefulswitch/gracefulswitch.go
+          - xds/internal/balancer/cdsbalancer/cdsbalancer.go
+          - internal/xds/balancer/cdsbalancer/cdsbalancer.go
       - pattern: "type balancerWrapper struct {"
         replace: "type balancerWrapper struct {\n\tbalancerseal.ClientConnImpl"
         files: [internal/balancer/gracefulswitch/gracefulswitch.go]
