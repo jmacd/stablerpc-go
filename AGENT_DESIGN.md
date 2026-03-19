@@ -66,7 +66,17 @@ The module path is `go.stablerpc.io/grpc` with `package grpc` retained.
 
 4. **The moral high ground.** Every technique used must be one that
    reasonable engineers with perfect hindsight would agree is the right
-   design. We are not just making grpc-go compile without breaks — we
+   design.
+
+5. **Interfaces at the API boundary.** Any type that crosses the
+   boundary between library and user should be an interface, not a
+   concrete type — unless the concrete type is provably stable (string,
+   int, error, standard library types). Concrete library-defined types
+   in public struct fields or function signatures lock the API to that
+   exact type forever. An interface absorbs evolution: the concrete
+   implementation can change without changing the API surface. This
+   follows the OTel Collector rule: public interfaces must refer to
+   other public interfaces, not concrete types. We are not just making grpc-go compile without breaks — we
    are demonstrating how it should have been done.
 
 ### Deliverables

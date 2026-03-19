@@ -326,7 +326,47 @@ comparability loss.
 | Exported struct `S` with field `F T` | Change `F`'s type to `T2` | **New field.** Add `F2 T2`. Deprecate `F`. Internal code uses `F2`. If `F` and `F2` are both set, `F2` wins. See [§7.8](#78-field-type-migration). |
 | Exported struct `S` with field `F T` | Make `S` opaque (all fields unexported) | **Major migration.** Add accessor methods. Deprecate direct field access. This is a multi-release transition. See [§7.9](#79-opaque-struct-migration). |
 
-### Key Principle
+### Key Principle: Interfaces at the API Boundary
+
+> *Struct fields that cross the boundary between library and user should
+> be interface types, not concrete types.* A concrete type in a public
+> struct field locks the API to that exact type forever — changing it is
+> always a breaking change. An interface type absorbs evolution: the
+> library can change the concrete implementation behind the interface
+> without changing the field's type.
+
+This applies especially to types whose concrete representation is
+still evolving internally. For example, a channelz identifier that
+starts as `int64` and later becomes a struct should be exposed as
+`interface{}` (or a purpose-built interface) from introduction:
+
+```go
+// BAD: field type locks to int64 forever
+type BuildOptions struct {
+    ChannelzParentID int64  // breaks when changed to *Identifier
+}
+
+// GOOD: interface absorbs type evolution
+type BuildOptions struct {
+    ChannelzParentID interface{}  // int64, *Identifier, Identifier all work
+}
+```
+
+Internal code type-asserts to get the concrete value. Users pass
+whatever the current version expects. The field type never changes.
+
+This principle generalizes beyond structs: **any type that crosses
+the library/user boundary should be an interface unless the concrete
+type is provably stable.** Concrete types are appropriate for simple
+values (string, int, bool, error) and types defined in the standard
+library. For library-defined types that may evolve, use interfaces.
+
+This is consistent with the [OTel Collector Component Interface
+Guidelines](https://github.com/open-telemetry/opentelemetry-collector/pull/14532):
+public interfaces must refer to other public interfaces, not concrete
+types.
+
+### Comparability Principle
 
 > *"If all the field types in a struct are comparable, then the overall
 > struct type is comparable too. Adding a new field of uncomparable type
