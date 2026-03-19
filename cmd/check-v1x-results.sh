@@ -45,6 +45,13 @@ V1X_PKGS=(
     "go.stablerpc.io/grpc/test/bufconn"
 )
 
+# Experimental graduation versions: packages that were experimental (v0.x)
+# before a certain version. Breaks before this version don't count.
+V1X_GRADUATION=(
+    "go.stablerpc.io/grpc/balancer=v1.31.0"
+    "go.stablerpc.io/grpc/resolver=v1.38.0"
+)
+
 is_v1x() {
     local pkg="$1"
     for v1 in "${V1X_PKGS[@]}"; do
@@ -53,6 +60,26 @@ is_v1x() {
         fi
     done
     return 1
+}
+
+is_v1x_at_version() {
+    local pkg="$1"
+    local version="$2"
+    is_v1x "$pkg" || return 1
+    for entry in "${V1X_GRADUATION[@]}"; do
+        local grad_pkg="${entry%%=*}"
+        local grad_ver="${entry##*=}"
+        if [ "$pkg" = "$grad_pkg" ]; then
+            local first
+            first=$(printf '%s\n%s\n' "$grad_ver" "$version" | sort -V | head -1)
+            if [ "$first" = "$grad_ver" ]; then
+                return 0
+            else
+                return 1
+            fi
+        fi
+    done
+    return 0
 }
 
 total=0
@@ -67,6 +94,7 @@ for result_file in "$RESULTS_DIR"/stablerpc_*.txt; do
     [ -f "$result_file" ] || continue
     total=$((total + 1))
     base=$(basename "$result_file" .txt)
+    next_ver="${base##*_}"
 
     has_v1x_incompat=false
 
@@ -90,7 +118,7 @@ for result_file in "$RESULTS_DIR"/stablerpc_*.txt; do
                 if $in_incompat && [ -n "$line" ] && [ -n "$current_pkg" ]; then
                     if [ "$current_pkg" = "go.stablerpc.io/grpc" ]; then
                         root_incompat=$((root_incompat + 1))
-                    elif is_v1x "$current_pkg"; then
+                    elif is_v1x_at_version "$current_pkg" "$next_ver"; then
                         has_v1x_incompat=true
                         v1x_details="$v1x_details\n  $base: $current_pkg: $line"
                     fi

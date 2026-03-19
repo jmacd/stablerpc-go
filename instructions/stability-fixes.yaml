@@ -479,6 +479,89 @@ steps:
         replace: "type BuildOptions struct {\n\t// MetricsRecorder is the metrics recorder for balancer metrics.\n\t// Deprecated: use ClientConn.MetricsRecorder() instead. Removed upstream at v1.71.0.\n\tMetricsRecorder estats.MetricsRecorder"
         files: [balancer/balancer.go]
 
+  # ── Post-v1.31 balancer interface sealing ────────────────────────
+  # SubConn and ClientConn are gRPC-internal (users receive, never implement).
+  # Seal them via internal/balancerseal embedding. Once sealed, gorelease
+  # treats method additions as compatible. Uses internal/ visibility rule
+  # to prevent external packages from satisfying the seal.
+  #
+  # Gate: file_exists internal/balancerseal/seal.go (v1.31.0+ patch)
+
+  - action: text-fixups
+    description: >
+      Seal balancer.SubConn and balancer.ClientConn via internal/balancerseal
+      embedding. Add seal impl to acBalancerWrapper and ccBalancerWrapper.
+    condition: "file_exists internal/balancerseal/seal.go"
+    text_fixups:
+      # Add import to balancer/balancer.go
+      - pattern: "\"go.stablerpc.io/grpc/connectivity\""
+        replace: "\"go.stablerpc.io/grpc/connectivity\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
+        files: [balancer/balancer.go]
+      # Seal SubConn interface
+      - pattern: "type SubConn interface {"
+        replace: "type SubConn interface {\n\tbalancerseal.SubConn"
+        files: [balancer/balancer.go]
+      # Seal ClientConn interface
+      - pattern: "type ClientConn interface {"
+        replace: "type ClientConn interface {\n\tbalancerseal.ClientConn"
+        files: [balancer/balancer.go]
+      # Embed seal impl in acBalancerWrapper (SubConn implementor)
+      - pattern: "type acBalancerWrapper struct {"
+        replace: "type acBalancerWrapper struct {\n\tbalancerseal.SubConnImpl"
+        files: [balancer_conn_wrappers.go, balancer_wrapper.go]
+      # Embed seal impl in ccBalancerWrapper (ClientConn implementor)
+      - pattern: "type ccBalancerWrapper struct {"
+        replace: "type ccBalancerWrapper struct {\n\tbalancerseal.ClientConnImpl"
+        files: [balancer_conn_wrappers.go, balancer_wrapper.go]
+    skip_if_missing: true
+
+  # Also seal in gracefulswitch and xds/cds wrappers (ClientConn implementors)
+  - action: text-fixups
+    description: >
+      Add ClientConn seal to gracefulswitch and cds wrappers.
+    condition: "file_exists internal/balancerseal/seal.go"
+    text_fixups:
+      - pattern: "type balancerWrapper struct {"
+        replace: "type balancerWrapper struct {\n\tbalancerseal.ClientConnImpl"
+        files: [internal/balancer/gracefulswitch/gracefulswitch.go]
+      - pattern: "type ccWrapper struct {"
+        replace: "type ccWrapper struct {\n\tbalancerseal.ClientConnImpl"
+        files:
+          - xds/internal/balancer/cdsbalancer/cdsbalancer.go
+          - internal/xds/balancer/cdsbalancer/cdsbalancer.go
+    skip_if_missing: true
+
+  # ── Balancer.ExitIdle: companion interface ───────────────────────
+  # Balancer IS user-implemented (open interface). ExitIdle at v1.74.0
+  # uses the embedded no-op base pattern (PLAYBOOK §7.5).
+  # BaseBalancer patch at v1.8.0 provides ExitIdle() default.
+
+  - action: text-fixups
+    description: >
+      Add ExitIdle() to Balancer interface and embed BaseBalancer in
+      all Balancer implementations.
+    condition: "file_exists balancer/balancer_base.go"
+    text_fixups:
+      - pattern: "\tClose()\n}"
+        replace: "\tClose()\n\tExitIdle()\n}"
+        files: [balancer/balancer.go]
+      - pattern: "type baseBalancer struct {"
+        replace: "type baseBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [balancer/base/balancer.go]
+      - pattern: "type pickfirstBalancer struct {"
+        replace: "type pickfirstBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [pickfirst.go, balancer/pickfirst/pickfirst.go, balancer/pickfirst/pickfirstleaf/pickfirstleaf.go]
+      - pattern: "type lbBalancer struct {"
+        replace: "type lbBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [balancer/grpclb/grpclb.go]
+      - pattern: "type rlsBalancer struct {"
+        replace: "type rlsBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [balancer/rls/internal/balancer.go, internal/balancer/rls/balancer.go]
+      - pattern: "type orcab struct {"
+        replace: "type orcab struct {\n\tbalancer.BaseBalancer"
+        files: [interop/orcalb.go]
+    skip_if_missing: true
+
   # ── resolver.ClientConn.NewServiceConfig retention ───────────────
 
   - action: text-fixups
