@@ -550,7 +550,7 @@ steps:
     description: >
       Add ExitIdle() to Balancer interface and embed BaseBalancer in
       all Balancer implementations.
-    condition: "file_exists grpclog/component.go"
+    condition: "file_exists internal/balancerseal/seal.go"
     text_fixups:
       - pattern: "\tClose()\n}"
         replace: "\tClose()\n\tExitIdle()\n}"

@@ -1,0 +1,54 @@
+# go.stablerpc.io/grpc/balancer
+## incompatible changes
+Balancer.ExitIdle: added
+ClientConn.sealClientConn: added unexported method
+SubConn.sealSubConn: added unexported method
+## compatible changes
+BaseBalancer: added
+
+# go.stablerpc.io/grpc/credentials
+## compatible changes
+TLSInfo.SPIFFEID: added
+
+# go.stablerpc.io/grpc/credentials/sts
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/credentials/tls/certprovider
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/grpclog
+## incompatible changes
+LoggerV2.Error: added
+LoggerV2.Errorf: added
+LoggerV2.Errorln: added
+LoggerV2.Fatal: added
+LoggerV2.Fatalf: added
+LoggerV2.Fatalln: added
+LoggerV2.Info: added
+LoggerV2.Infof: added
+LoggerV2.Infoln: added
+LoggerV2.V: added
+LoggerV2.Warning: added
+LoggerV2.Warningf: added
+LoggerV2.Warningln: added
+## compatible changes
+Component: added
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## compatible changes
+(*LoadBalancerStatsResponse).GetRpcsByMethod: added
+LoadBalancerStatsResponse.RpcsByMethod: added
+LoadBalancerStatsResponse_RpcsByPeer: added
+
+# go.stablerpc.io/grpc/xds/experimental
+## incompatible changes
+package removed
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.31.0 is not a valid semantic version for this release.
+There are incompatible changes.
