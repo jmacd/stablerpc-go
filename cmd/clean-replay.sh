@@ -17,9 +17,21 @@ echo "Cleaning replay state..."
 rm -rf "$BASE/output"
 echo "  removed output/"
 
-chmod -R u+w /tmp/stablerpc-replay 2>/dev/null || true
-rm -rf /tmp/stablerpc-replay
-echo "  removed /tmp/stablerpc-replay/"
+# Clean only our module paths from the modcache, preserving third-party deps.
+# This avoids re-downloading cloud.google.com, protobuf, etc. on every run.
+MODCACHE="/tmp/stablerpc-replay/modcache"
+if [ -d "$MODCACHE" ]; then
+    chmod -R u+w "$MODCACHE/go.stablerpc.io" 2>/dev/null || true
+    rm -rf "$MODCACHE/go.stablerpc.io" 2>/dev/null || true
+    rm -rf "$MODCACHE/cache/download/go.stablerpc.io" 2>/dev/null || true
+    rm -rf "$MODCACHE/cache/download/google.golang.org/grpc" 2>/dev/null || true
+    echo "  cleaned stablerpc + grpc from modcache (third-party deps preserved)"
+fi
+# Clean proxy and GOPATH but keep modcache
+rm -rf /tmp/stablerpc-replay/proxy 2>/dev/null || true
+rm -rf /tmp/stablerpc-replay/gopath 2>/dev/null || true
+rm -rf /tmp/stablerpc-replay/gocache 2>/dev/null || true
+echo "  cleaned proxy/gopath/gocache"
 
 rm -rf "$BASE/results/gorelease"
 mkdir -p "$BASE/results/gorelease"
