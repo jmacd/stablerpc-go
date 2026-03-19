@@ -95,6 +95,59 @@ The `unexportedSeal()` method makes it impossible for code outside
 the package to satisfy the interface. All instances come through
 package-provided constructors.
 
+#### Evolving Sealed Interfaces: Constructors and Functional Options
+
+The preferred mechanism for evolving a sealed interface is through
+**constructors with functional options**, not by adding methods directly
+to the interface (even though gorelease permits it). This is because:
+
+1. **Deprecation.** A functional option like `WithExitIdle(func())` can
+   be marked `// Deprecated:` and users can migrate away with `go fix`.
+   An embedded struct field or directly-added interface method cannot be
+   deprecated in a way that allows clean migration.
+
+2. **Visibility.** New constructor options are visible in the constructor
+   signature and documentation. Methods added to a sealed interface are
+   less visible — users may not notice the new capability.
+
+3. **Composability.** Each `MethodFunc` type corresponds to exactly one
+   method. Users can compose implementations by passing individual
+   functions, embedding `MethodFunc` types for no-op defaults, or
+   using `nil` for explicit no-op behavior.
+
+The pattern, modeled after the [OTel Collector Component Interface
+Guidelines](https://github.com/open-telemetry/opentelemetry-collector/pull/14532):
+
+```go
+// Each method has a corresponding function type.
+type CreateWidgetFunc func(ctx context.Context) (Widget, error)
+
+// The function type satisfies the method via a method implementation.
+// nil means no-op.
+func (f CreateWidgetFunc) CreateWidget(ctx context.Context) (Widget, error) {
+    if f == nil {
+        return defaultWidget, nil
+    }
+    return f(ctx)
+}
+
+// Constructor uses functional options.
+func NewFactory(opts ...FactoryOption) Factory
+
+// New capabilities are added as new options + new function types.
+type CreateGadgetFunc func(ctx context.Context) (Gadget, error)
+func WithGadget(f CreateGadgetFunc) FactoryOption
+```
+
+This is superior to embedding a base type (`BaseFactory`) because:
+- Functions can be deprecated; embedded fields cannot.
+- `nil` function types provide automatic no-op behavior.
+- New capabilities are explicit opt-in via constructor options.
+
+**Source:** [OTel Collector Component Interface Guidelines](https://github.com/open-telemetry/opentelemetry-collector/pull/14532),
+[`net/http.HandlerFunc`](https://pkg.go.dev/net/http#HandlerFunc),
+[Functional Options Pattern](https://commandcenter.blogspot.com/2014/01/self-referential-functions-and-design.html).
+
 **Important:** Sealing does **not** prevent embedding. A struct that
 embeds a sealed interface value still satisfies the interface — the
 embedded value provides the unexported method. This is why sealing is
@@ -148,12 +201,37 @@ These are interfaces that external code is expected to implement:
 custom resolvers, custom balancers, stats handlers, credentials.
 We cannot seal them — users need to provide their own implementations.
 
+**Design preference:** An interface that users implement should
+ideally have been a **sealed interface with a constructor** from the
+start. If the package controls the construction (e.g., a builder
+pattern), sealing is possible and preferred. Open interfaces are a
+last resort for cases where external construction is genuinely needed.
+
+When an open interface must exist, evolution uses **companion
+interfaces** for new capabilities. The embedded no-op base pattern
+(§7.5) is a pragmatic fallback but has a significant limitation:
+**embedded struct fields cannot be deprecated.** A function like
+`WithExitIdle(func())` can be deprecated and migrated away from;
+an embedded `BaseBalancer` field is permanent.
+
 | I have a … | Upstream wants to … | Technique |
 |---|---|---|
 | Open interface `I` with method `M` | Add method `N` to `I` | **Companion interface.** Define `I2` with method `N`. Consumers type-assert `I` to `I2` at runtime. Old implementations continue to work — they just don't satisfy `I2`. See [§7.4](#74-companion-interface). |
-| Open interface `I` with method `M` | Add method `N` to `I` (and all implementations *must* have it) | **Embedded no-op base.** Add an `embedded.I` type that provides a no-op `N`. Existing implementations that embed the base type automatically gain `N`. See [§7.5](#75-embedded-no-op-base). |
+| Open interface `I` with method `M` | Add method `N` to `I` (and all implementations *must* have it) | **Embedded no-op base** (pragmatic) or **sealed constructor** (preferred, if feasible). See [§7.5](#75-embedded-no-op-base). |
 | Open interface `I` with method `M` | Change `M`'s signature | **Companion interface** `I2` with `MV2(newSig)`. Consumers try `I2` first, fall back to `I`. See [§7.4](#74-companion-interface). |
 | Open interface `I` with method `M` | Remove `M` from `I` | **Never remove from an open interface.** Keep `M`. If upstream removed it, we diverge. Mark `M` as `// Deprecated:` but retain it. |
+
+#### Hindsight: Should This Have Been Sealed?
+
+When reviewing an open interface that has undergone breaking changes,
+ask: *could this have been a sealed interface with a constructor?*
+
+For example, gRPC's `balancer.Balancer` is implemented by users —
+but only through a `Builder.Build()` factory. If `Balancer` had been
+sealed from the start with `NewBalancer(opts ...BalancerOption)`,
+every evolution (V2 methods, ExitIdle) would have been a new option,
+not a breaking interface change. The constructor/options pattern
+is always preferable when the package controls the construction path.
 
 #### The Companion Interface Pattern
 

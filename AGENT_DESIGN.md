@@ -41,6 +41,34 @@ still exists at a different call site.
 
 The module path is `go.stablerpc.io/grpc` with `package grpc` retained.
 
+### Design Principles
+
+1. **Nothing is ever removed.** APIs are deprecated, never deleted.
+   gorelease treats any removal as incompatible. Deprecated APIs remain
+   forever, compiling and working. `go fix` migrates users to replacements.
+
+2. **Functions over embedding for evolution.** When evolving an API,
+   prefer functional options and constructor parameters over embedded
+   struct fields. A function like `WithExitIdle(func())` can be
+   deprecated — marked `// Deprecated:`, migrated with `go fix`, and
+   understood clearly by users. An embedded struct field like
+   `BaseBalancer` cannot be deprecated and is permanent. Functions are
+   the better evolution primitive.
+
+3. **Sealed interfaces with constructors.** Interfaces that the package
+   provides (not user-implemented) should be sealed with an unexported
+   method and constructed via `NewX(opts ...Option)`. New capabilities
+   are added as new options — never as direct method additions, even
+   though gorelease permits it on sealed interfaces. This maximizes
+   visibility and deprecation flexibility. See the [OTel Collector
+   Component Interface Guidelines](https://github.com/open-telemetry/opentelemetry-collector/pull/14532)
+   for the canonical pattern.
+
+4. **The moral high ground.** Every technique used must be one that
+   reasonable engineers with perfect hindsight would agree is the right
+   design. We are not just making grpc-go compile without breaks — we
+   are demonstrating how it should have been done.
+
 ### Deliverables
 
 1. **The Playbook** (PLAYBOOK.md): The most valuable output of this
