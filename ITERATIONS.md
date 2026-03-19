@@ -28,8 +28,12 @@ root package. The goal is convergence: zero root-package breaks.
 | 16 | **0** | **0** | **65** / **32 v1.x** | **2** | Fix W: status.Status via relocate-type toolkit action |
 | 17 | **0** | **0** | **66** / **27 v1.x** | **1** | Struct field retention, NewServiceConfig, toolkit conditions |
 | 18 | **0** | **0** | **65** / **25 v1.x** | **1** | TLSInfo, V2Balancer/V2Picker, BuildOptions fields |
+| 19 | **0** | **0** | **48** / **9 v1.x** | **37**† | Seal SubConn/ClientConn, ExitIdle base, v0.x graduation |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
+
+† Iteration 19 analysis failures are Google Cloud rate limiting (cloud.google.com/go),
+not code issues. All affected transitions are v0.x xDS packages.
 
 **Measurement note**: Iterations 1–7 had no validation of gorelease output
 quality. Gorelease could fail silently (e.g., go.sum diagnostics preventing
