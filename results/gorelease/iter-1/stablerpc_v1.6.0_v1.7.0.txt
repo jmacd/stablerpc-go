@@ -59,10 +59,6 @@ package added
 ## compatible changes
 package added
 
-# go.stablerpc.io/grpc/stats
-## incompatible changes
-OutHeader.WireLength: removed
-
 # go.stablerpc.io/grpc/test/leakcheck
 ## compatible changes
 package added

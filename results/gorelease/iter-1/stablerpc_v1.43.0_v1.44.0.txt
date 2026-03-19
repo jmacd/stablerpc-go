@@ -1,9 +1,0 @@
-# go.stablerpc.io/grpc/balancer/rls
-## compatible changes
-package added
-
-# diagnostics
-go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
-
-# summary
-v1.44.0 is a valid semantic version for this release.

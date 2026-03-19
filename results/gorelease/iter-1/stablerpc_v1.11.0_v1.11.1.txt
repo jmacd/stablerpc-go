@@ -1,2 +1,0 @@
-# summary
-v1.11.1 is a valid semantic version for this release.
