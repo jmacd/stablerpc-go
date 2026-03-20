@@ -1,11 +1,3 @@
-# go.stablerpc.io/grpc/balancer
-## incompatible changes
-Balancer.ExitIdle: added
-ClientConn.sealClientConn: added unexported method
-SubConn.sealSubConn: added unexported method
-## compatible changes
-BaseBalancer: added
-
 # go.stablerpc.io/grpc/credentials
 ## compatible changes
 TLSInfo.SPIFFEID: added

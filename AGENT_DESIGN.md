@@ -13,31 +13,33 @@ builds, and verifies with `gorelease` that **zero public API
 incompatibilities exist — in any package, at any version, with no
 exceptions**.
 
-The standard is absolute: a user on grpc-go v1.X.Y switches their
-import path to stablerpc-go v1.X.Y and their code compiles and works
-identically. They then upgrade to any later v1.X+N.Y and **nothing
+stablerpc-go presents the **stable API that grpc-go should have been**.
+It is not a drop-in replacement that compiles grpc-go code unchanged —
+it is a redesigned API surface that users migrate to **once**, and then
+never break again. The migration from grpc-go to stablerpc-go may
+require code changes. After migration, zero breaks forever.
+
+The standard for post-migration stability is absolute: a user on
+stablerpc-go v1.X.Y upgrades to any later v1.X+N.Y and **nothing
 breaks**. Not "almost nothing." Not "nothing important." Nothing.
 
-This means every API change in grpc-go's history must be absorbed:
-- If a function was **removed**, it is retained with forwarding to the
-  replacement (not a no-op stub, unless the feature was truly deleted).
-- If a type was **moved**, it is aliased from the original location.
-- If a struct field was **removed**, the struct is converted to a sealed
-  interface from its introduction so the field becomes a method that
-  can be retained independently of the implementation.
-- If an interface **gained methods**, the interface is sealed from its
-  introduction so method additions are compatible.
-- If a function **signature changed**, the old signature is retained as
-  a wrapper that adapts to the new one.
-- If a type's **identity changed** (moved to internal), it is defined in
-  a shared package that both locations alias.
+This means the API must be designed with hindsight:
+- If an interface was **eventually sealed** by upstream, it is sealed
+  from its introduction in stablerpc-go.
+- If a struct field's **type changed**, the field uses an interface
+  type (or purpose-built wrapper) from introduction.
+- If a function **signature changed**, the stable signature is used
+  from introduction. The old signature may never exist.
+- If a type was **moved**, it is defined in its final location from
+  the start, with aliases at the original location.
+- Anything that crosses the **library/user boundary** and may evolve
+  is an interface from introduction.
 
-There is no "acceptable breakage." gorelease reporting zero incompatible
-changes across every package in every transition is the minimum bar —
-but it is not sufficient. Beyond compilation, the retained APIs must
-**actually work**: forwarding to the correct implementation, not
-returning zero values or empty options where the upstream functionality
-still exists at a different call site.
+The migration experience should be:
+- Clear: the API surface is clean and intentional.
+- Toolable: prefer designs where callsites can be fixed with `go fix`.
+- Deprecation-friendly: prefer functions over embedding, so old APIs
+  can be marked `// Deprecated:` and migrated via standard Go tools.
 
 The module path is `go.stablerpc.io/grpc` with `package grpc` retained.
 
