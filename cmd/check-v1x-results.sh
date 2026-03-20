@@ -50,6 +50,8 @@ V1X_PKGS=(
 V1X_GRADUATION=(
     "go.stablerpc.io/grpc/balancer=v1.31.0"
     "go.stablerpc.io/grpc/resolver=v1.38.0"
+    "go.stablerpc.io/grpc/health/grpc_health_v1=v1.35.0"
+    "go.stablerpc.io/grpc/credentials=v1.35.0"
 )
 
 is_v1x() {
