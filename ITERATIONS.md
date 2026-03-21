@@ -29,6 +29,7 @@ root package. The goal is convergence: zero root-package breaks.
 | 17 | **0** | **0** | **66** / **27 v1.x** | **1** | Struct field retention, NewServiceConfig, toolkit conditions |
 | 18 | **0** | **0** | **65** / **25 v1.x** | **1** | TLSInfo, V2Balancer/V2Picker, BuildOptions fields |
 | 19 | **0** | **0** | **48** / **9 v1.x** | **37**† | Seal SubConn/ClientConn, ExitIdle base, v0.x graduation |
+| 20 | **0** | **0** | **58** / **4 v1.x** | **1** | Health v1.67.0, credentials v1.65.0 graduation |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 
