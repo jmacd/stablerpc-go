@@ -312,7 +312,7 @@ go mod tidy 2>&1 | tail -3
 # because the proxy doesn't have v0.0.0. Remove it from both go.mod and go.sum.
 if grep -q 'replace google.golang.org/grpc =>' go.mod 2>/dev/null; then
   sed -i '/^[[:space:]]*google\.golang\.org\/grpc v0\.0\.0/d' go.mod 2>/dev/null || true
-  sed -i '/^google\.golang\.org\/grpc /d' go.sum 2>/dev/null || true
+  sed -i '/^google\.golang\.org\/grpc v0\.0\.0/d' go.sum 2>/dev/null || true
 fi
 # Replace unavailable dependencies with their modern equivalents.
 # github.com/lyft/protoc-gen-validate was moved to github.com/envoyproxy/protoc-gen-validate.
