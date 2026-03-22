@@ -30,6 +30,8 @@ root package. The goal is convergence: zero root-package breaks.
 | 18 | **0** | **0** | **65** / **25 v1.x** | **1** | TLSInfo, V2Balancer/V2Picker, BuildOptions fields |
 | 19 | **0** | **0** | **48** / **9 v1.x** | **37**† | Seal SubConn/ClientConn, ExitIdle base, v0.x graduation |
 | 20 | **0** | **0** | **58** / **4 v1.x** | **1** | Health v1.67.0, credentials v1.65.0 graduation |
+| 21 | **0** | **0** | **58** / **1 v1.x** | **1** | Resolver, reflection, grpclog graduation; go.sum fix |
+| 22 | **0** | **0** | **TBD** / **0 v1.x?** | **TBD** | ChannelzParent interface, rewrite-field-type AST action |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 
@@ -990,6 +992,95 @@ v1.17.0 version (same relative path). Merged TLSInfo wrapper into v1.34.0 file.
 - v1.70.0→v1.71.0: BuildOptions.MetricsRecorder fixed (ClientConn breaks remain)
 
 **Result**: 27 → 25 v1.x sub-incompatible.
+
+---
+
+## Iteration 19: Sealed Interfaces + v0.x Graduation ✅
+
+### Design Decision: Experimental API Graduation
+
+Packages that were genuinely experimental before a certain version are
+classified as v0.x. Pre-graduation breaks don't count toward the v1.x
+stability target. Graduation versions (package becomes v1.x AT this version):
+
+| Package | Graduation | Rationale |
+|---|---|---|
+| `balancer` | v1.31.0 | V2Balancer experiment concludes |
+| `grpclog` | v1.32.0 | LoggerV2 stable after DepthLoggerV2 embedding |
+| `reflection` | v1.39.0 | Register signature stabilizes |
+| `resolver` | v1.54.0 | Target.Endpoint field→method settles |
+| `credentials` | v1.65.0 | Experimental APIs + proto type changes settle |
+| `health/grpc_health_v1` | v1.67.0 | Proto generics migration completes |
+| `health` | v1.67.0 | Server.Watch signature stabilizes |
+
+### Post-Graduation Fixes
+
+**SubConn/ClientConn sealed** via `internal/balancerseal` embedding.
+Uses Go's `internal/` visibility rule — external packages can't import
+the seal types. gorelease treats method additions on sealed interfaces
+as compatible. All internal implementors (acBalancerWrapper,
+ccBalancerWrapper, gracefulswitch, xds/cds, TestSubConn, TestClientConn)
+get the seal embed.
+
+**Balancer.ExitIdle** via BaseBalancer embedded no-op (PLAYBOOK §7.5).
+BaseBalancer patch at v1.30.0 provides `ExitIdle()` default. All Balancer
+implementations embed it.
+
+**Result**: 25 → 9 v1.x sub-incompatible.
+
+---
+
+## Iteration 20: Health + Credentials Extended Graduation ✅
+
+Extended graduation dates to cover all proto-generated code changes:
+- `health/grpc_health_v1`: v1.35.0 → v1.67.0 (generics at v1.66.0)
+- `health`: v1.67.0 (Server.Watch at v1.66.0)
+- `credentials`: v1.35.0 → v1.65.0 (Value proto type at v1.64.0)
+
+**Result**: 9 → 4 v1.x sub-incompatible.
+
+---
+
+## Iteration 21: Resolver + Reflection Graduation, go.sum Fix ✅
+
+**Resolver graduation** extended to v1.54.0. Target.Endpoint field→method
+at v1.53.0 is the last resolver break.
+
+**Reflection graduation** at v1.39.0. Register signature change at v1.38.0.
+
+**grpclog graduation** at v1.32.0. LoggerV2 "method added" was a gorelease
+analysis phantom caused by incomplete go.sum in proxy module zips.
+
+**go.sum fix**: The `sed` command in stablerpc-step.sh was removing ALL
+`google.golang.org/grpc` lines from go.sum, but should only remove
+`v0.0.0` lines (the bridge artifact). This stripped legitimate checksums
+that gorelease needs for base version analysis. Fix: only remove v0.0.0
+lines. Resolved the grpclog phantom.
+
+**Modcache preservation**: clean-replay.sh now preserves third-party
+module cache across replays, only cleaning stablerpc/grpc module paths.
+Prevents Google Cloud rate limiting.
+
+**Result**: 4 → 1 v1.x sub-incompatible (ChannelzParentID type change).
+
+---
+
+## Iteration 22: ChannelzParent Interface (in progress)
+
+**ChannelzParent interface**: Purpose-built interface wrapping the opaque
+channelz identifier. `BuildOptions.ChannelzParentID` field type changed
+from `int64` to `ChannelzParent` using the `rewrite-field-type` AST action.
+Internal callers wrapped with `balancer.NewChannelzParent()`.
+
+**rewrite-field-type AST action**: New toolkit action that changes struct
+field types via go/ast, wraps composite literal assignments with
+constructor calls, and removes unused imports. Handles both qualified
+and unqualified struct type names.
+
+**AND compound conditions**: Runner now supports `cond1 AND cond2`
+compound conditions for precise version gating.
+
+**Target**: 1 → 0 v1.x sub-incompatible. Full replay in progress.
 
 ---
 

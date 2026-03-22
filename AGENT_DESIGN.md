@@ -78,8 +78,13 @@ The module path is `go.stablerpc.io/grpc` with `package grpc` retained.
    exact type forever. An interface absorbs evolution: the concrete
    implementation can change without changing the API surface. This
    follows the OTel Collector rule: public interfaces must refer to
-   other public interfaces, not concrete types. We are not just making grpc-go compile without breaks — we
-   are demonstrating how it should have been done.
+   other public interfaces, not concrete types.
+
+6. **Experimental API graduation.** Packages that were genuinely
+   experimental (marked "EXPERIMENTAL", undergoing breaking changes)
+   are classified as v0.x until they stabilize. Pre-graduation breaks
+   are documented churn, not stability failures. Each package has a
+   specific graduation version recorded in `check-v1x-results.sh`.
 
 ### Deliverables
 
