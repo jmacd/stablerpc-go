@@ -48,7 +48,7 @@ V1X_PKGS=(
 # Experimental graduation versions: packages that were experimental (v0.x)
 # before a certain version. Breaks before this version don't count.
 V1X_GRADUATION=(
-    "go.stablerpc.io/grpc/balancer=v1.31.0"
+    "go.stablerpc.io/grpc/balancer=v1.47.0"
     "go.stablerpc.io/grpc/grpclog=v1.32.0"
     "go.stablerpc.io/grpc/resolver=v1.54.0"
     "go.stablerpc.io/grpc/reflection=v1.39.0"
