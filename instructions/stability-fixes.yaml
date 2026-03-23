@@ -519,21 +519,20 @@ steps:
         files: [balancer_conn_wrappers.go, balancer_wrapper.go]
     skip_if_missing: true
 
-  # Also seal in gracefulswitch and xds/cds wrappers (ClientConn implementors)
+  # Also seal in xds/cds wrappers (ClientConn implementors).
+  # NOTE: gracefulswitch.balancerWrapper already embeds balancer.ClientConn
+  # (which is sealed), so it inherits the seal. Adding ClientConnImpl would
+  # create an ambiguous sealClientConn selector.
   - action: text-fixups
     description: >
-      Add ClientConn seal to gracefulswitch and cds wrappers.
+      Add ClientConn seal to cds wrappers.
     condition: "file_exists internal/balancerseal/seal.go"
     text_fixups:
       - pattern: "\"go.stablerpc.io/grpc/balancer\""
         replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
         files:
-          - internal/balancer/gracefulswitch/gracefulswitch.go
           - xds/internal/balancer/cdsbalancer/cdsbalancer.go
           - internal/xds/balancer/cdsbalancer/cdsbalancer.go
-      - pattern: "type balancerWrapper struct {"
-        replace: "type balancerWrapper struct {\n\tbalancerseal.ClientConnImpl"
-        files: [internal/balancer/gracefulswitch/gracefulswitch.go]
       - pattern: "type ccWrapper struct {"
         replace: "type ccWrapper struct {\n\tbalancerseal.ClientConnImpl"
         files:
@@ -570,6 +569,18 @@ steps:
       - pattern: "type orcab struct {"
         replace: "type orcab struct {\n\tbalancer.BaseBalancer"
         files: [interop/orcalb.go]
+      - pattern: "type endpointSharding struct {"
+        replace: "type endpointSharding struct {\n\tbalancer.BaseBalancer"
+        files: [balancer/endpointsharding/endpointsharding.go]
+      - pattern: "type nopBalancer struct {"
+        replace: "type nopBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [internal/balancer/nop/nop.go]
+      - pattern: "type wrrLocalityBalancer struct {"
+        replace: "type wrrLocalityBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [xds/internal/balancer/wrrlocality/balancer.go]
+      - pattern: "type outlierDetectionBalancer struct {"
+        replace: "type outlierDetectionBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [xds/internal/balancer/outlierdetection/balancer.go, internal/xds/balancer/outlierdetection/balancer.go]
     skip_if_missing: true
 
   # ── resolver.ClientConn.NewServiceConfig retention ───────────────
