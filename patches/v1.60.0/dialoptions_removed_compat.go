@@ -17,6 +17,7 @@ func WithServiceConfig(_ <-chan ServiceConfig) DialOption {
 // with. Balancer registered with balancerName will be used.
 //
 // Deprecated: use WithDefaultServiceConfig with appropriate JSON instead.
+//go:fix inline
 func WithBalancerName(balancerName string) DialOption {
 	return WithDefaultServiceConfig(
 		fmt.Sprintf(`{"loadBalancingPolicy":"%s"}`, balancerName),
