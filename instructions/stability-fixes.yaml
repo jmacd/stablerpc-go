@@ -520,24 +520,34 @@ steps:
     skip_if_missing: true
 
   # Also seal in gracefulswitch and xds/cds wrappers (ClientConn implementors).
-  # gracefulswitch.balancerWrapper needs the seal at v1.31.0-v1.78.x where it
-  # doesn't embed balancer.ClientConn. At v1.79.0+ it embeds the sealed
-  # balancer.ClientConn directly, so adding ClientConnImpl would cause an
-  # ambiguous sealClientConn selector.
+  # gracefulswitch.balancerWrapper layout changes across versions:
+  # - v1.31.0-v1.70.0: embeds balancer.Balancer, needs ClientConnImpl
+  # - v1.71.0-v1.78.x: restructured, embeds balancer.ClientConn directly (no seal needed)
+  # - v1.79.0+: embeds balancer.ClientConn directly (no seal needed)
+  # Only add balancerseal import+embed when the pre-v1.71 pattern matches.
   - action: text-fixups
     description: >
-      Add ClientConn seal to gracefulswitch (pre-v1.79) and cds wrappers.
+      Add ClientConn seal to gracefulswitch (pre-v1.71 layout only).
+    condition: "file_contains internal/balancer/gracefulswitch/gracefulswitch.go balancer.Balancer"
+    text_fixups:
+      - pattern: "\"go.stablerpc.io/grpc/balancer\""
+        replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
+        files: [internal/balancer/gracefulswitch/gracefulswitch.go]
+      - pattern: "type balancerWrapper struct {\n\tbalancer.Balancer"
+        replace: "type balancerWrapper struct {\n\tbalancerseal.ClientConnImpl\n\tbalancer.Balancer"
+        files: [internal/balancer/gracefulswitch/gracefulswitch.go]
+    skip_if_missing: true
+
+  - action: text-fixups
+    description: >
+      Add ClientConn seal to cds wrappers.
     condition: "file_exists internal/balancerseal/seal.go"
     text_fixups:
       - pattern: "\"go.stablerpc.io/grpc/balancer\""
         replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
         files:
-          - internal/balancer/gracefulswitch/gracefulswitch.go
           - xds/internal/balancer/cdsbalancer/cdsbalancer.go
           - internal/xds/balancer/cdsbalancer/cdsbalancer.go
-      - pattern: "type balancerWrapper struct {\n\tbalancer.Balancer"
-        replace: "type balancerWrapper struct {\n\tbalancerseal.ClientConnImpl\n\tbalancer.Balancer"
-        files: [internal/balancer/gracefulswitch/gracefulswitch.go]
       - pattern: "type ccWrapper struct {"
         replace: "type ccWrapper struct {\n\tbalancerseal.ClientConnImpl"
         files:
