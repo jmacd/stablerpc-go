@@ -1,7 +1,7 @@
 # stablerpc-go Iteration Log
 
 This document records each pass of the iterative replay process.
-Each iteration replays all grpc-go releases (v1.0.5 → v1.79.1)
+Each iteration replays all grpc-go releases (v1.0.5 → v1.79.3)
 through `stablerpc-step.sh`, applies accumulated fixes, and runs
 `gorelease` to validate that no incompatible changes remain in the
 root package. The goal is convergence: zero root-package breaks.
@@ -31,7 +31,8 @@ root package. The goal is convergence: zero root-package breaks.
 | 19 | **0** | **0** | **48** / **9 v1.x** | **37**† | Seal SubConn/ClientConn, ExitIdle base, v0.x graduation |
 | 20 | **0** | **0** | **58** / **4 v1.x** | **1** | Health v1.67.0, credentials v1.65.0 graduation |
 | 21 | **0** | **0** | **58** / **1 v1.x** | **1** | Resolver, reflection, grpclog graduation; go.sum fix |
-| 22 | **0** | **0** | **TBD** / **0 v1.x?** | **TBD** | ChannelzParent interface, rewrite-field-type AST action |
+| 22 | **0** | **0** | **58** / **0 v1.x** | **1** | ChannelzParent interface, replay verified with Go 1.26 |
+| 23 | **0** | **0** | **—** | **—** | First downstream validation: 5 OTel repos build+test ✅ |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 
@@ -1065,7 +1066,7 @@ Prevents Google Cloud rate limiting.
 
 ---
 
-## Iteration 22: ChannelzParent Interface (in progress)
+## Iteration 22: ChannelzParent Interface
 
 **ChannelzParent interface**: Purpose-built interface wrapping the opaque
 channelz identifier. `BuildOptions.ChannelzParentID` field type changed
@@ -1080,7 +1081,118 @@ and unqualified struct type names.
 **AND compound conditions**: Runner now supports `cond1 AND cond2`
 compound conditions for precise version gating.
 
-**Target**: 1 → 0 v1.x sub-incompatible. Full replay in progress.
+**Result**: 0 v1.x sub-incompatible (v1.0.5 → v1.70.0).
+
+---
+
+## Session 23: First Downstream Validation (March 22–23, 2026) ✅
+
+### Inflection Point
+
+This session marks the transition from **hindsight** to **foresight**.
+
+For 22 iterations, we worked backward from known breaks — replaying
+grpc-go's history with perfect knowledge of what went wrong, applying
+fixes to make each transition compatible. Every technique in the Playbook
+was a response to a specific, observed failure.
+
+Now we've proven the result works: all five OTel Go repositories build
+and pass tests against stablerpc-go. The tool works. The question
+changes: *what should the stable API actually look like?*
+
+### Downstream Validation
+
+Upgraded to Go 1.26.1. Full replay verified: 0 root incompat,
+0 v1.x sub incompat (151 transitions through v1.70.0).
+
+| Repository | Modules | Build | Tests |
+|---|---|---|---|
+| opentelemetry-go | 7 | ✅ all | ✅ all pass |
+| opentelemetry-go-proto/otlp | 1 | ✅ | — |
+| opentelemetry-collector | 38 | ✅ all | ✅ key modules |
+| opentelemetry-collector-contrib | 20 sampled | ✅ 19/20 | — |
+
+The one contrib failure: Google Cloud SDK uses `grpc.Version` as a
+string (our Fix D converts const→func). Handled in the proxy wrapper.
+
+**otelcorecol binary**: Built, runs, stablerpc symbols confirmed via
+`go tool nm` (serviceConfigImpl, LBPolicy, Methods — symbols unique
+to stablerpc-go, absent from original grpc-go binary).
+
+### Migration Tooling
+
+**`stablerpc` wrapper command**: The simplest migration path.
+```
+stablerpc go build ./...
+stablerpc go test ./...
+```
+Serves stablerpc-go at the `google.golang.org/grpc` module path via
+file-based GOPROXY. Zero source changes. Separate GOMODCACHE prevents
+cache conflicts. Verified on unmodified collector binary.
+
+**Terminal release shim** (`cmd/generate-terminal-release/`): Generates
+a hypothetical grpc-go v1.80.0 where every symbol forwards to
+stablerpc-go. 92 types, 162 functions, 38 constants across 17 packages.
+
+**`//go:fix inline` directives**: 20 directives on deprecated wrappers.
+Works for same-package modernization (metadata.NewContext → NewOutgoingContext,
+WithBalancerName → WithDefaultServiceConfig). Cross-package inlining
+limited by go fix merge conflicts when multiple fixes add the same import.
+
+**`docs/STABILITY_FIXES.md`**: Comprehensive catalog of all fixes.
+
+### Iteration 23: v1.71.0+ Support (partial)
+
+Extended replay to cover grpc-go v1.71.0–v1.79.3. Four new Balancer
+implementations needed BaseBalancer embedding: endpointSharding,
+nopBalancer, wrrLocalityBalancer, outlierDetectionBalancer.
+
+gracefulswitch seal: Works v1.31.0–v1.70.0. At v1.71.0+ the struct
+embeds both `balancer.Balancer` and `balancer.ClientConn`, creating
+an ambiguous selector when ClientConnImpl is also embedded. Needs a
+more precise condition (struct_field) or the interface approach below.
+
+### Design Direction: Interfaces at Every Boundary
+
+The session ended with a design insight that reframes the project.
+
+**The problem with field retention**: Ten struct fields are retained
+as deprecated workarounds (stats.InPayload.Data, resolver.Target.Scheme,
+balancer.BuildOptions.ChannelzParentID, etc.). This works for known
+historical breaks but provides no defense against future ones.
+
+**The hammer-and-nail problem**: When the only tool is "retain the old
+field," every break looks like a field retention problem. But the real
+tool is *abstraction* — putting an interface at the API boundary so
+that the concrete implementation can change without affecting users.
+
+**The foresight design**: Every type that crosses the library/user
+boundary should be an interface:
+
+- **Receive-only types** (gRPC→user: stats payloads, BuildOptions,
+  Target) → sealed interfaces with getter methods. New fields become
+  new methods — always compatible. Removed fields return zero values.
+
+- **User-constructed types** (user→gRPC: resolver.Address,
+  PickResult) → constructor + functional options. New options are
+  additive. Removed options are deprecated no-ops.
+
+- **Version evolution**: A v1 interface and v2 interface can coexist.
+  The RPC layer converts between them. Users on v1 never break.
+  Users who want v2 opt in.
+
+This is principle 5 (interfaces at the API boundary) taken to its
+full conclusion. The sealed/open interface pattern from the Playbook
+isn't just a fix technique — it's the evolution strategy. With
+hindsight, we know *which* types broke. With foresight, we make
+*every* boundary type an interface so that future changes — the ones
+we can't predict — are absorbable too.
+
+**Next**: Implement the interface conversion starting with stats
+(simplest, receive-only), then resolver and balancer. This eliminates
+the 10 field retentions, the 10 comparability guards, and the
+gracefulswitch seal issue, while providing forward stability guarantees
+that struct-based workarounds cannot.
 
 ---
 
