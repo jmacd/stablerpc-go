@@ -519,20 +519,25 @@ steps:
         files: [balancer_conn_wrappers.go, balancer_wrapper.go]
     skip_if_missing: true
 
-  # Also seal in xds/cds wrappers (ClientConn implementors).
-  # NOTE: gracefulswitch.balancerWrapper already embeds balancer.ClientConn
-  # (which is sealed), so it inherits the seal. Adding ClientConnImpl would
-  # create an ambiguous sealClientConn selector.
+  # Also seal in gracefulswitch and xds/cds wrappers (ClientConn implementors).
+  # gracefulswitch.balancerWrapper needs the seal at v1.31.0-v1.78.x where it
+  # doesn't embed balancer.ClientConn. At v1.79.0+ it embeds the sealed
+  # balancer.ClientConn directly, so adding ClientConnImpl would cause an
+  # ambiguous sealClientConn selector.
   - action: text-fixups
     description: >
-      Add ClientConn seal to cds wrappers.
+      Add ClientConn seal to gracefulswitch (pre-v1.79) and cds wrappers.
     condition: "file_exists internal/balancerseal/seal.go"
     text_fixups:
       - pattern: "\"go.stablerpc.io/grpc/balancer\""
         replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
         files:
+          - internal/balancer/gracefulswitch/gracefulswitch.go
           - xds/internal/balancer/cdsbalancer/cdsbalancer.go
           - internal/xds/balancer/cdsbalancer/cdsbalancer.go
+      - pattern: "type balancerWrapper struct {\n\tbalancer.Balancer"
+        replace: "type balancerWrapper struct {\n\tbalancerseal.ClientConnImpl\n\tbalancer.Balancer"
+        files: [internal/balancer/gracefulswitch/gracefulswitch.go]
       - pattern: "type ccWrapper struct {"
         replace: "type ccWrapper struct {\n\tbalancerseal.ClientConnImpl"
         files:
