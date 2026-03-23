@@ -9,13 +9,10 @@ import (
 
 // Types
 
-//go:fix inline
 type Codec = stableencoding.Codec
 
-//go:fix inline
 type CodecV2 = stableencoding.CodecV2
 
-//go:fix inline
 type Compressor = stableencoding.Compressor
 
 // Constants

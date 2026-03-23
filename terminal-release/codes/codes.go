@@ -9,7 +9,6 @@ import (
 
 // Types
 
-//go:fix inline
 type Code = stablecodes.Code
 
 // Constants

@@ -10,7 +10,6 @@ import (
 
 // Types
 
-//go:fix inline
 type MD = stablemetadata.MD
 
 // Functions

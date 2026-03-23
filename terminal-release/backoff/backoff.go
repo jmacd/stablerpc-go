@@ -9,7 +9,6 @@ import (
 
 // Types
 
-//go:fix inline
 type Config = stablebackoff.Config
 
 // Variables (not inline-able)

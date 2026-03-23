@@ -12,46 +12,32 @@ import (
 
 // Types
 
-//go:fix inline
 type AuthInfo = stablecredentials.AuthInfo
 
-//go:fix inline
 type Bundle = stablecredentials.Bundle
 
-//go:fix inline
 type ChannelzSecurityInfo = stablecredentials.ChannelzSecurityInfo
 
-//go:fix inline
 type ChannelzSecurityValue = stablecredentials.ChannelzSecurityValue
 
-//go:fix inline
 type ClientHandshakeInfo = stablecredentials.ClientHandshakeInfo
 
-//go:fix inline
 type CommonAuthInfo = stablecredentials.CommonAuthInfo
 
-//go:fix inline
 type OtherChannelzSecurityValue = stablecredentials.OtherChannelzSecurityValue
 
-//go:fix inline
 type PerRPCCredentials = stablecredentials.PerRPCCredentials
 
-//go:fix inline
 type ProtocolInfo = stablecredentials.ProtocolInfo
 
-//go:fix inline
 type RequestInfo = stablecredentials.RequestInfo
 
-//go:fix inline
 type SecurityLevel = stablecredentials.SecurityLevel
 
-//go:fix inline
 type TLSChannelzSecurityValue = stablecredentials.TLSChannelzSecurityValue
 
-//go:fix inline
 type TLSInfo = stablecredentials.TLSInfo
 
-//go:fix inline
 type TransportCredentials = stablecredentials.TransportCredentials
 
 // Constants

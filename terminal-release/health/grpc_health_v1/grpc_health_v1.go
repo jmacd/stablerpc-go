@@ -10,31 +10,22 @@ import (
 
 // Types
 
-//go:fix inline
 type HealthCheckRequest = stablegrpc_health_v1.HealthCheckRequest
 
-//go:fix inline
 type HealthCheckResponse = stablegrpc_health_v1.HealthCheckResponse
 
-//go:fix inline
 type HealthCheckResponse_ServingStatus = stablegrpc_health_v1.HealthCheckResponse_ServingStatus
 
-//go:fix inline
 type HealthClient = stablegrpc_health_v1.HealthClient
 
-//go:fix inline
 type HealthServer = stablegrpc_health_v1.HealthServer
 
-//go:fix inline
 type Health_WatchClient = stablegrpc_health_v1.Health_WatchClient
 
-//go:fix inline
 type Health_WatchServer = stablegrpc_health_v1.Health_WatchServer
 
-//go:fix inline
 type UnimplementedHealthServer = stablegrpc_health_v1.UnimplementedHealthServer
 
-//go:fix inline
 type UnsafeHealthServer = stablegrpc_health_v1.UnsafeHealthServer
 
 // Constants

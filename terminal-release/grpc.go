@@ -23,220 +23,148 @@ import (
 
 // Types
 
-//go:fix inline
 type AddrMetadataGRPCLB = stablerpc.AddrMetadataGRPCLB
 
-//go:fix inline
 type Address = stablerpc.Address
 
-//go:fix inline
 type AddressType = stablerpc.AddressType
 
-//go:fix inline
 type BackoffConfig = stablerpc.BackoffConfig
 
-//go:fix inline
 type Balancer = stablerpc.Balancer
 
-//go:fix inline
 type BalancerConfig = stablerpc.BalancerConfig
 
-//go:fix inline
 type BalancerGetOptions = stablerpc.BalancerGetOptions
 
-//go:fix inline
 type BidiStreamingClient[Req any, Res any] = stablerpc.BidiStreamingClient[Req, Res]
 
-//go:fix inline
 type BidiStreamingServer[Req any, Res any] = stablerpc.BidiStreamingServer[Req, Res]
 
-//go:fix inline
 type CallOption = stablerpc.CallOption
 
-//go:fix inline
 type ClientConn = stablerpc.ClientConn
 
-//go:fix inline
 type ClientConnInterface = stablerpc.ClientConnInterface
 
-//go:fix inline
 type ClientStream = stablerpc.ClientStream
 
-//go:fix inline
 type ClientStreamingClient[Req any, Res any] = stablerpc.ClientStreamingClient[Req, Res]
 
-//go:fix inline
 type ClientStreamingServer[Req any, Res any] = stablerpc.ClientStreamingServer[Req, Res]
 
-//go:fix inline
 type Codec = stablerpc.Codec
 
-//go:fix inline
 type Compressor = stablerpc.Compressor
 
-//go:fix inline
 type CompressorCallOption = stablerpc.CompressorCallOption
 
-//go:fix inline
 type ConnectParams = stablerpc.ConnectParams
 
-//go:fix inline
 type ConnectivityState = stablerpc.ConnectivityState
 
-//go:fix inline
 type ContentSubtypeCallOption = stablerpc.ContentSubtypeCallOption
 
-//go:fix inline
 type CustomCodecCallOption = stablerpc.CustomCodecCallOption
 
-//go:fix inline
 type Decompressor = stablerpc.Decompressor
 
-//go:fix inline
 type DialOption = stablerpc.DialOption
 
-//go:fix inline
 type EmptyCallOption = stablerpc.EmptyCallOption
 
-//go:fix inline
 type EmptyDialOption = stablerpc.EmptyDialOption
 
-//go:fix inline
 type EmptyServerOption = stablerpc.EmptyServerOption
 
-//go:fix inline
 type FailFastCallOption = stablerpc.FailFastCallOption
 
-//go:fix inline
 type ForceCodecCallOption = stablerpc.ForceCodecCallOption
 
-//go:fix inline
 type ForceCodecV2CallOption = stablerpc.ForceCodecV2CallOption
 
-//go:fix inline
 type GenericClientStream[Req any, Res any] = stablerpc.GenericClientStream[Req, Res]
 
-//go:fix inline
 type GenericServerStream[Req any, Res any] = stablerpc.GenericServerStream[Req, Res]
 
-//go:fix inline
 type HeaderCallOption = stablerpc.HeaderCallOption
 
-//go:fix inline
 type MaxHeaderListSizeDialOption = stablerpc.MaxHeaderListSizeDialOption
 
-//go:fix inline
 type MaxHeaderListSizeServerOption = stablerpc.MaxHeaderListSizeServerOption
 
-//go:fix inline
 type MaxRecvMsgSizeCallOption = stablerpc.MaxRecvMsgSizeCallOption
 
-//go:fix inline
 type MaxRetryRPCBufferSizeCallOption = stablerpc.MaxRetryRPCBufferSizeCallOption
 
-//go:fix inline
 type MaxSendMsgSizeCallOption = stablerpc.MaxSendMsgSizeCallOption
 
-//go:fix inline
 type MethodConfig = stablerpc.MethodConfig
 
-//go:fix inline
 type MethodDesc = stablerpc.MethodDesc
 
-//go:fix inline
 type MethodHandler = stablerpc.MethodHandler
 
-//go:fix inline
 type MethodInfo = stablerpc.MethodInfo
 
-//go:fix inline
 type OnFinishCallOption = stablerpc.OnFinishCallOption
 
-//go:fix inline
 type PeerCallOption = stablerpc.PeerCallOption
 
-//go:fix inline
 type PerRPCCredsCallOption = stablerpc.PerRPCCredsCallOption
 
-//go:fix inline
 type PreparedMsg = stablerpc.PreparedMsg
 
-//go:fix inline
 type RetryPolicy = stablerpc.RetryPolicy
 
-//go:fix inline
 type Server = stablerpc.Server
 
-//go:fix inline
 type ServerOption = stablerpc.ServerOption
 
-//go:fix inline
 type ServerStream = stablerpc.ServerStream
 
-//go:fix inline
 type ServerStreamingClient[Res any] = stablerpc.ServerStreamingClient[Res]
 
-//go:fix inline
 type ServerStreamingServer[Res any] = stablerpc.ServerStreamingServer[Res]
 
-//go:fix inline
 type ServerTransportStream = stablerpc.ServerTransportStream
 
-//go:fix inline
 type ServiceConfig = stablerpc.ServiceConfig
 
-//go:fix inline
 type ServiceDesc = stablerpc.ServiceDesc
 
-//go:fix inline
 type ServiceInfo = stablerpc.ServiceInfo
 
-//go:fix inline
 type ServiceRegistrar = stablerpc.ServiceRegistrar
 
-//go:fix inline
 type SharedBufferPool = stablerpc.SharedBufferPool
 
-//go:fix inline
 type StaticMethodCallOption = stablerpc.StaticMethodCallOption
 
-//go:fix inline
 type Stream = stablerpc.Stream
 
-//go:fix inline
 type StreamClientInterceptor = stablerpc.StreamClientInterceptor
 
-//go:fix inline
 type StreamDesc = stablerpc.StreamDesc
 
-//go:fix inline
 type StreamHandler = stablerpc.StreamHandler
 
-//go:fix inline
 type StreamServerInfo = stablerpc.StreamServerInfo
 
-//go:fix inline
 type StreamServerInterceptor = stablerpc.StreamServerInterceptor
 
-//go:fix inline
 type Streamer = stablerpc.Streamer
 
-//go:fix inline
 type TrailerCallOption = stablerpc.TrailerCallOption
 
-//go:fix inline
 type UnaryClientInterceptor = stablerpc.UnaryClientInterceptor
 
-//go:fix inline
 type UnaryHandler = stablerpc.UnaryHandler
 
-//go:fix inline
 type UnaryInvoker = stablerpc.UnaryInvoker
 
-//go:fix inline
 type UnaryServerInfo = stablerpc.UnaryServerInfo
 
-//go:fix inline
 type UnaryServerInterceptor = stablerpc.UnaryServerInterceptor
 
 // Constants

@@ -11,7 +11,6 @@ import (
 
 // Types
 
-//go:fix inline
 type Status = stablestatus.Status
 
 // Functions

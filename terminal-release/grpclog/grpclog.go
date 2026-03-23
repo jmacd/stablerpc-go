@@ -10,13 +10,10 @@ import (
 
 // Types
 
-//go:fix inline
 type DepthLoggerV2 = stablegrpclog.DepthLoggerV2
 
-//go:fix inline
 type Logger = stablegrpclog.Logger
 
-//go:fix inline
 type LoggerV2 = stablegrpclog.LoggerV2
 
 // Functions
