@@ -155,5 +155,18 @@ fi
 export GOPROXY="file://$PROXY_BASE,https://proxy.golang.org,direct"
 export GONOSUMCHECK="google.golang.org/grpc*"
 export GONOSUMDB="google.golang.org/grpc*"
+# Use a separate module cache so the real grpc-go doesn't shadow ours.
+export GOMODCACHE="${STABLERPC_MODCACHE:-/tmp/stablerpc-modcache}"
+
+# Remove grpc checksums from go.sum files — our content is different.
+# Then re-download to populate correct checksums from our proxy.
+for sumfile in $(find . -maxdepth 3 -name "go.sum" 2>/dev/null); do
+  if grep -q "google.golang.org/grpc " "$sumfile" 2>/dev/null; then
+    sed -i '/^google\.golang\.org\/grpc /d' "$sumfile"
+  fi
+done
+
+# Pre-populate go.sum by downloading our module
+go mod download google.golang.org/grpc 2>/dev/null || true
 
 exec "$@"
