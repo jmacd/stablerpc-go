@@ -276,16 +276,17 @@ func generateShim(pkg *packages.Package, outDir string) error {
 func renderTypeAlias(name string, tn *types.TypeName, stableAlias string, qual types.Qualifier) string {
 	var buf strings.Builder
 	if tn.IsAlias() {
-		// Already an alias — re-alias to stablerpc
-		fmt.Fprintf(&buf, "//go:fix inline\n")
+		// Already an alias — re-alias to stablerpc.
+		// No //go:fix inline: type alias inlining produces identity
+		// transforms (same type via alias) and causes merge conflicts
+		// with function inlines that add the same import.
 		fmt.Fprintf(&buf, "type %s = %s.%s\n", name, stableAlias, name)
 	} else {
-		// Named type — create type alias
+		// Named type — create type alias (no //go:fix inline for same reason)
 		named, ok := tn.Type().(*types.Named)
 		if ok && named.TypeParams() != nil && named.TypeParams().Len() > 0 {
 			// Generic type — need type parameters
 			tparams := named.TypeParams()
-			fmt.Fprintf(&buf, "//go:fix inline\n")
 			fmt.Fprintf(&buf, "type %s[", name)
 			for i := 0; i < tparams.Len(); i++ {
 				if i > 0 {
@@ -305,7 +306,6 @@ func renderTypeAlias(name string, tn *types.TypeName, stableAlias string, qual t
 			}
 			buf.WriteString("]\n")
 		} else {
-			fmt.Fprintf(&buf, "//go:fix inline\n")
 			fmt.Fprintf(&buf, "type %s = %s.%s\n", name, stableAlias, name)
 		}
 	}
