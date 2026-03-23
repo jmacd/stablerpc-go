@@ -521,20 +521,19 @@ steps:
 
   # Also seal in gracefulswitch and xds/cds wrappers (ClientConn implementors).
   # gracefulswitch.balancerWrapper layout changes across versions:
-  # - v1.31.0-v1.70.0: embeds balancer.Balancer, needs ClientConnImpl
-  # - v1.71.0-v1.78.x: restructured, embeds balancer.ClientConn directly (no seal needed)
-  # - v1.79.0+: embeds balancer.ClientConn directly (no seal needed)
-  # Only add balancerseal import+embed when the pre-v1.71 pattern matches.
+  # - v1.31.0-v1.70.0: embeds balancer.Balancer only, needs ClientConnImpl
+  # - v1.71.0+: embeds balancer.ClientConn (already sealed), no seal needed
+  # Only add balancerseal when balancer.ClientConn is NOT already embedded.
   - action: text-fixups
     description: >
-      Add ClientConn seal to gracefulswitch (pre-v1.71 layout only).
-    condition: "file_contains internal/balancer/gracefulswitch/gracefulswitch.go balancer.Balancer"
+      Add ClientConn seal to gracefulswitch (when it doesn't embed balancer.ClientConn).
+    condition: "file_exists internal/balancerseal/seal.go AND not_file_contains internal/balancer/gracefulswitch/gracefulswitch.go balancer.ClientConn"
     text_fixups:
       - pattern: "\"go.stablerpc.io/grpc/balancer\""
         replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
         files: [internal/balancer/gracefulswitch/gracefulswitch.go]
-      - pattern: "type balancerWrapper struct {\n\tbalancer.Balancer"
-        replace: "type balancerWrapper struct {\n\tbalancerseal.ClientConnImpl\n\tbalancer.Balancer"
+      - pattern: "type balancerWrapper struct {"
+        replace: "type balancerWrapper struct {\n\tbalancerseal.ClientConnImpl"
         files: [internal/balancer/gracefulswitch/gracefulswitch.go]
     skip_if_missing: true
 
