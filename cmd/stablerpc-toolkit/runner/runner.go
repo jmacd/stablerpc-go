@@ -86,6 +86,8 @@ func (r *Runner) runStep(step *Step) error {
 		return r.doStructToAlias(step)
 	case "relocate-type":
 		return r.doRelocateType(step)
+	case "wrap-composite-literal":
+		return r.doWrapCompositeLiteral(step)
 	default:
 		return fmt.Errorf("unknown action: %s", step.Action)
 	}
@@ -891,6 +893,33 @@ func (r *Runner) log(format string, args ...any) {
 	if r.Verbose {
 		fmt.Printf(format+"\n", args...)
 	}
+}
+
+func (r *Runner) doWrapCompositeLiteral(step *Step) error {
+	pkgName := step.PkgName
+	if pkgName == "" {
+		return fmt.Errorf("wrap-composite-literal requires pkg_name")
+	}
+	if len(step.WrapTypes) == 0 {
+		return fmt.Errorf("wrap-composite-literal requires wrap_types")
+	}
+
+	recursive := step.Recursive
+	for _, wt := range step.WrapTypes {
+		if wt.OldName == "" || wt.NewName == "" || wt.Constructor == "" {
+			return fmt.Errorf("wrap_types entry requires old_name, new_name, constructor")
+		}
+
+		n, err := toolkit.WrapCompositeLiteralInDir(
+			r.Dir, pkgName, wt.OldName, wt.NewName, wt.Constructor, recursive,
+		)
+		if err != nil {
+			return fmt.Errorf("wrap %s.%s: %w", pkgName, wt.OldName, err)
+		}
+		r.log("  wrapped %d %s.%s → %s.%s(%s.%s{...})",
+			n, pkgName, wt.OldName, pkgName, wt.Constructor, pkgName, wt.NewName)
+	}
+	return nil
 }
 
 func (r *Runner) doRelocateType(step *Step) error {

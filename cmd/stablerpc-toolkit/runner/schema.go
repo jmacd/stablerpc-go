@@ -68,6 +68,9 @@ type Step struct {
 	// relocate-type: where to write the forwarding file (if different from source dir)
 	ForwardingDir string `yaml:"forwarding_dir"`
 
+	// wrap-composite-literal
+	WrapTypes []WrapType `yaml:"wrap_types"`
+
 	// rewrite-value-to-call
 	PkgName string `yaml:"pkg_name"` // Go package name (e.g., "grpc")
 
@@ -128,6 +131,14 @@ type FieldRewrite struct {
 	Access   string `yaml:"access"`
 	Unexport string `yaml:"unexport"`
 	Note     string `yaml:"note"`
+}
+
+// WrapType describes a single struct-to-interface wrapping for the
+// wrap-composite-literal action.
+type WrapType struct {
+	OldName     string `yaml:"old_name"`
+	NewName     string `yaml:"new_name"`
+	Constructor string `yaml:"constructor"`
 }
 
 // Fixup is a pattern→replacement pair for dependent rewrites.
