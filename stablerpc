@@ -62,6 +62,21 @@ build_proxy() {
   find "$tmpdir" -name "*.go" -exec sed -i \
     's|"go.stablerpc.io/grpc"|"google.golang.org/grpc"|g;
      s|"go.stablerpc.io/grpc/|"google.golang.org/grpc/|g' {} +
+  # Fix Version: convert func Version() string { return "X" } back to var
+  # so that grpc.Version works as a string value for Google Cloud SDKs.
+  local verfile="$tmpdir/version.go"
+  if [ -f "$verfile" ]; then
+    local ver
+    ver=$(grep 'return "' "$verfile" | sed 's/.*return "\(.*\)"/\1/')
+    if [ -n "$ver" ]; then
+      cat > "$verfile" << VEOF
+package grpc
+
+// Version is the current grpc version.
+var Version = "$ver"
+VEOF
+    fi
+  fi
   "$TOOLKIT" modzip \
     -module "google.golang.org/grpc" \
     -version "$tag" \
