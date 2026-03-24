@@ -86,6 +86,24 @@ The module path is `go.stablerpc.io/grpc` with `package grpc` retained.
    are documented churn, not stability failures. Each package has a
    specific graduation version recorded in `check-v1x-results.sh`.
 
+7. **Versioned constructors for hot-path interfaces.** When an
+   interface is on a performance-critical path (per-message stats,
+   per-request processing), do NOT wrap every data type in an adapter
+   interface — the per-event overhead is real. Instead, keep data
+   types concrete and put the evolution seam in the **constructor**:
+   a versioned factory function returning `(Interface, error)`.
+
+   The constructor is the cold path (runs once at startup). The hot
+   path (per-event dispatch) uses concrete types with zero overhead.
+   Evolution happens by introducing new constructor versions
+   (`NewHandlerV2`, `NewHandlerV3`). Old constructors are deprecated
+   and eventually return an error — builds never break, but users who
+   don't migrate lose functionality at runtime. This gives the
+   upstream team a controlled, multi-release deprecation cycle.
+
+   See Playbook §7.16 (Versioned Constructor with Runtime Deprecation)
+   for the complete pattern with code examples.
+
 ### Deliverables
 
 1. **The Playbook** (PLAYBOOK.md): The most valuable output of this

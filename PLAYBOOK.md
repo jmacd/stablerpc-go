@@ -220,6 +220,7 @@ an embedded `BaseBalancer` field is permanent.
 | Open interface `I` with method `M` | Add method `N` to `I` (and all implementations *must* have it) | **Embedded no-op base** (pragmatic) or **sealed constructor** (preferred, if feasible). See [§7.5](#75-embedded-no-op-base). |
 | Open interface `I` with method `M` | Change `M`'s signature | **Companion interface** `I2` with `MV2(newSig)`. Consumers try `I2` first, fall back to `I`. See [§7.4](#74-companion-interface). |
 | Open interface `I` with method `M` | Remove `M` from `I` | **Never remove from an open interface.** Keep `M`. If upstream removed it, we diverge. Mark `M` as `// Deprecated:` but retain it. |
+| Open interface `I` on a **hot path** | Wholesale redesign: change signatures, event types, semantics | **Versioned constructor with runtime deprecation.** Seal the interface, provide `NewHandlerV1(callbacks) (I, error)`. Introduce `NewHandlerV2` when the API evolves. V1 is deprecated, then returns an error. Builds never break; users migrate at their pace. Data types stay concrete — zero per-event overhead. See [§7.16](#716-versioned-constructor-with-runtime-deprecation). |
 
 #### Hindsight: Should This Have Been Sealed?
 
@@ -890,6 +891,127 @@ internal convergence process (Problem 1: transform grpc-go → stablerpc-go)
 and external user migration (Problem 2: transform user code). The AST
 toolkit handles Problem 1. `go fix` with `//go:fix inline` handles
 Problem 2, using the Go team's toolchain — no custom migration binary.
+
+### 7.16 Versioned Constructor with Runtime Deprecation
+
+**Pattern:** When an interface crosses the library/user boundary on a
+**hot path** (high-frequency calls like per-message stats), wrapping
+every data type in an adapter interface adds measurable overhead. But
+the interface still needs to evolve. The solution: keep the data types
+concrete (zero overhead), and put the evolution seam in the
+**constructor** — the cold path.
+
+**The Problem.** Open interfaces (user-implemented) cannot evolve: adding
+a method breaks every implementation. Converting to a sealed interface
+with per-event adapters works (§7.3) but costs an allocation per event
+on hot paths. We need evolution without per-event overhead.
+
+**The Solution.** Seal the interface and construct it via versioned
+factory functions that return `(Interface, error)`. The error channel
+is the deprecation path. Concrete event types stay concrete. The
+factory runs once (cold path); the per-event path pays nothing.
+
+```go
+// ── The sealed interface ─────────────────────────────
+type Handler interface {
+    privateHandler()
+    // Internal methods — not part of the public API.
+    // The interface IS the public API; the constructor is the
+    // public creation point.
+}
+
+// ── V1: Original API ─────────────────────────────────
+type V1Callbacks struct {
+    HandleRPC  func(context.Context, RPCStats)
+    HandleConn func(context.Context, ConnStats)
+    TagRPC     func(context.Context, *RPCTagInfo) context.Context
+    TagConn    func(context.Context, *ConnTagInfo) context.Context
+}
+
+// NewHandlerV1 constructs a stats Handler from V1 callbacks.
+// Deprecated: use NewHandlerV2. Will return an error in a future
+// release.
+func NewHandlerV1(c V1Callbacks) (Handler, error) {
+    return &v1Handler{c}, nil
+}
+
+// ── V2: Evolved API ──────────────────────────────────
+// Introduced when upstream changes require new event types
+// or different callback signatures.
+type V2Callbacks struct {
+    HandleRPC  func(context.Context, RPCStatsV2)
+    HandleConn func(context.Context, ConnStats)
+    TagRPC     func(context.Context, *RPCTagInfoV2) context.Context
+    TagConn    func(context.Context, *ConnTagInfo) context.Context
+}
+
+func NewHandlerV2(c V2Callbacks) (Handler, error) {
+    return &v2Handler{c}, nil
+}
+```
+
+**The Lifecycle:**
+
+| Phase | V1 Constructor | V2 Constructor | User Impact |
+|-------|---------------|---------------|-------------|
+| v1.0 | Returns handler | Not yet defined | Only option |
+| v1.66.0 | Returns handler, marked `// Deprecated:` | Returns handler | `go vet` warns |
+| v1.80.0 | Returns `ErrHandlerVersionUnsupported` | Returns handler | Runtime error guides migration |
+| v1.90.0+ | Returns error | Returns handler, `// Deprecated:` | V3 introduced |
+
+**Why this works:**
+
+1. **Build never breaks.** `NewHandlerV1` always compiles. The
+   function signature `(V1Callbacks) (Handler, error)` never changes.
+   Deprecation is a runtime signal, not a compile-time break.
+
+2. **Hot path pays nothing.** Concrete event types (`*stats.Begin`,
+   `*stats.InPayload`) are allocated once and passed by pointer.
+   No adapter wrapping, no interface indirection on the per-message
+   path. The sealed `Handler` interface is constructed once at startup.
+
+3. **Evolution is unlimited.** Each version can have completely
+   different callback signatures, event types, and semantics. V2
+   doesn't need to be compatible with V1 — they share only the
+   sealed `Handler` interface.
+
+4. **Deprecation is controlled.** The `(Handler, error)` return lets
+   the library signal end-of-life at runtime. Users who ignore
+   `// Deprecated:` warnings for N releases get a clear error, not a
+   broken build. This aligns with Go's deprecation philosophy: warn,
+   don't break.
+
+5. **Library-internal dispatch is clean.** The library checks the
+   handler version once at registration time and dispatches events
+   through the right internal path. No per-event type assertions.
+
+**When to use this technique:**
+
+- The interface crosses the library/user boundary (user implements it)
+- The interface is on a **hot path** (per-message, per-request)
+- Per-event interface wrapping would add measurable overhead
+- The evolution is in the **callback contract**, not individual data types
+- You want controlled, multi-release deprecation cycles
+
+**When NOT to use this technique:**
+
+- Cold-path interfaces (resolver, balancer) — use sealed interfaces
+  with functional options (§7.3) instead. The overhead is negligible
+  and the API is cleaner.
+- Data types that evolve independently — use field retention (§7.2)
+  or companion interfaces (§7.4).
+
+**Comparison with other techniques:**
+
+| Technique | Overhead | Evolution | Deprecation |
+|-----------|----------|-----------|-------------|
+| §7.3 Sealed + options | 1 alloc/event | Via constructor options | Option-level |
+| §7.4 Companion interface | 0 | Via type assertion | Interface-level |
+| §7.16 Versioned constructor | 0 | Via new constructor | Constructor-level, runtime error |
+
+**Source:** Inspired by the OTel Collector's extensionmiddleware pattern
+(open interfaces paired with versioned extension points), adapted for
+high-frequency paths where per-event overhead matters.
 
 ---
 
