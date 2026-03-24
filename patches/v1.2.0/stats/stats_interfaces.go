@@ -167,9 +167,3 @@ type ConnEnd interface {
 	ConnStats
 	privateConnEnd()
 }
-
-// DelayedPickComplete indicates the RPC is unblocked after a picker delay.
-type DelayedPickComplete interface {
-	RPCStats
-	privateDelayedPickComplete()
-}
