@@ -33,6 +33,7 @@ root package. The goal is convergence: zero root-package breaks.
 | 21 | **0** | **0** | **58** / **1 v1.x** | **1** | Resolver, reflection, grpclog graduation; go.sum fix |
 | 22 | **0** | **0** | **58** / **0 v1.x** | **1** | ChannelzParent interface, replay verified with Go 1.26 |
 | 23 | **0** | **0** | **—** | **—** | First downstream validation: 5 OTel repos build+test ✅ |
+| 24 | **0** | **0** | **58** / **0 v1.x** | **1** | Foresight: §7.16 versioned constructors, resolver.ClientConn seal |
 
 \* Iteration 1 was a false positive — only 54/172 transitions were validated.
 
@@ -1193,6 +1194,79 @@ we can't predict — are absorbable too.
 the 10 field retentions, the 10 comparability guards, and the
 gracefulswitch seal issue, while providing forward stability guarantees
 that struct-based workarounds cannot.
+
+---
+
+## Iteration 24: Foresight — Versioned Constructors and Resolver Seal (March 24–26, 2026)
+
+### Design Pivot: Hot Path vs Cold Path
+
+The session began with implementing the stats adapter pattern (Fix Z:
+convert all stats event structs to sealed interfaces with adapters).
+This was reverted after recognizing that per-message overhead matters:
+
+- **Hot-path interfaces** (stats — fires per message): keep data types
+  concrete, put the evolution seam in the **constructor**. Zero per-event
+  overhead. New technique: Playbook §7.16.
+
+- **Cold-path interfaces** (resolver, balancer — fires per connection):
+  sealed interfaces with functional options (§7.3). Overhead is
+  negligible.
+
+### Playbook §7.16: Versioned Constructor with Runtime Deprecation
+
+New technique documented in PLAYBOOK.md and AGENT_DESIGN.md (Principle 7).
+
+The pattern: seal the interface, construct via versioned factory
+functions returning `(Interface, error)`. The error channel is the
+deprecation path. Builds never break. Old constructors eventually
+return an error — users who don't migrate lose functionality at runtime.
+
+Applied to stats.Handler:
+- `NewHandlerV1(V1Callbacks) (Handler, error)` — the recommended
+  construction path from v1.2.0 onward
+- Handler interface stays open (no seal) — all internal implementations
+  unchanged
+- V1Callbacks has nil-safe defaults (only implement what you need)
+- Future V2 adds new callbacks; V1 deprecated then returns error
+
+### Resolver.ClientConn Sealed
+
+`resolver.ClientConn` is library-implemented (users receive it in
+`Builder.Build()`, they never implement it). Upstream broke it
+(UpdateState return type change at v1.27.0, NewServiceConfig removal
+at v1.60.0). Sealed from v1.8.0 onward with `privateResolverClientConn()`
+unexported method.
+
+Implementation uses direct seal method (not `internal/` embedding) to
+avoid a gorelease limitation: gorelease cannot resolve methods inherited
+from embedded interfaces in `internal/` packages within module proxy zips.
+The balancerseal embedding works because gorelease CAN resolve it
+(different code path); the resolverseal embedding produced false positives
+at every post-graduation transition.
+
+Seal method added to three internal implementors via conditional
+text-fixups: `ccResolverWrapper`, `dnsDiscoveryMechanism`,
+`wrappingClientConn`.
+
+### Toolkit: AND Compound Conditions
+
+Added `AND` support to `evaluateCondition()`. Conditions like
+`file_exists X AND not_file_contains Y Z` now correctly require both
+subconditions. Previously, the `AND` keyword fell through to "unknown
+condition → assume true", making compound conditions always pass.
+
+This exposed a pre-existing bug in the gracefulswitch seal condition:
+`not_file_contains ... balancer.ClientConn` matched named field
+declarations (e.g., `cc balancer.ClientConn`) not just embeddings.
+Fixed by checking for `balancerseal.ClientConnImpl` instead (idempotent:
+has the seal already been applied?).
+
+### Result
+
+Full replay verified: 0 root incompatible, 0 build errors,
+0 v1.x sub-incompatible across 151 v1.x transitions (174 total).
+1 analysis failure (known lyft/v1.20.0).
 
 ---
 
