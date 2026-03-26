@@ -1,0 +1,114 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_conn_wrapper.go:32:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## compatible changes
+ChainStreamInterceptor: added
+ChainUnaryInterceptor: added
+
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+NewLoadBalancerClient: changed from func(*go.stablerpc.io/grpc.ClientConn) LoadBalancerClient to func(go.stablerpc.io/grpc.ClientConnInterface) LoadBalancerClient
+
+# go.stablerpc.io/grpc/benchmark/grpc_testing
+## incompatible changes
+NewBenchmarkServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) BenchmarkServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) BenchmarkServiceClient
+NewWorkerServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) WorkerServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) WorkerServiceClient
+
+# go.stablerpc.io/grpc/channelz/grpc_channelz_v1
+## incompatible changes
+NewChannelzClient: changed from func(*go.stablerpc.io/grpc.ClientConn) ChannelzClient to func(go.stablerpc.io/grpc.ClientConnInterface) ChannelzClient
+
+# go.stablerpc.io/grpc/examples/features/proto/echo
+## incompatible changes
+NewEchoClient: changed from func(*go.stablerpc.io/grpc.ClientConn) EchoClient to func(go.stablerpc.io/grpc.ClientConnInterface) EchoClient
+
+# go.stablerpc.io/grpc/examples/features/xds/client
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/examples/features/xds/server
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/examples/helloworld/helloworld
+## incompatible changes
+NewGreeterClient: changed from func(*go.stablerpc.io/grpc.ClientConn) GreeterClient to func(go.stablerpc.io/grpc.ClientConnInterface) GreeterClient
+
+# go.stablerpc.io/grpc/examples/route_guide/routeguide
+## incompatible changes
+NewRouteGuideClient: changed from func(*go.stablerpc.io/grpc.ClientConn) RouteGuideClient to func(go.stablerpc.io/grpc.ClientConnInterface) RouteGuideClient
+
+# go.stablerpc.io/grpc/grpclog
+## compatible changes
+DepthLoggerV2: added
+
+# go.stablerpc.io/grpc/health/grpc_health_v1
+## incompatible changes
+NewHealthClient: changed from func(*go.stablerpc.io/grpc.ClientConn) HealthClient to func(go.stablerpc.io/grpc.ClientConnInterface) HealthClient
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## incompatible changes
+NewTestServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) TestServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) TestServiceClient
+NewUnimplementedServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) UnimplementedServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) UnimplementedServiceClient
+## compatible changes
+(*SimpleResponse).GetHostname: added
+LoadBalancerStatsRequest: added
+LoadBalancerStatsResponse: added
+LoadBalancerStatsServiceClient: added
+LoadBalancerStatsServiceServer: added
+NewLoadBalancerStatsServiceClient: added
+RegisterLoadBalancerStatsServiceServer: added
+SimpleResponse.Hostname: added
+UnimplementedLoadBalancerStatsServiceServer: added
+
+# go.stablerpc.io/grpc/interop/xds/client
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/interop/xds/server
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/profiling/proto
+## incompatible changes
+NewProfilingClient: changed from func(*go.stablerpc.io/grpc.ClientConn) ProfilingClient to func(go.stablerpc.io/grpc.ClientConnInterface) ProfilingClient
+
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
+## incompatible changes
+NewServerReflectionClient: changed from func(*go.stablerpc.io/grpc.ClientConn) ServerReflectionClient to func(go.stablerpc.io/grpc.ClientConnInterface) ServerReflectionClient
+
+# go.stablerpc.io/grpc/reflection/grpc_testing
+## incompatible changes
+NewSearchServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) SearchServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) SearchServiceClient
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:29:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/stats/grpc_testing
+## incompatible changes
+NewTestServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) TestServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) TestServiceClient
+
+# go.stablerpc.io/grpc/stress/grpc_testing
+## incompatible changes
+NewMetricsServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) MetricsServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) MetricsServiceClient
+
+# go.stablerpc.io/grpc/test/grpc_testing
+## incompatible changes
+NewTestServiceClient: changed from func(*go.stablerpc.io/grpc.ClientConn) TestServiceClient to func(go.stablerpc.io/grpc.ClientConnInterface) TestServiceClient
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.28.0 is not a valid semantic version for this release.
+There are incompatible changes.

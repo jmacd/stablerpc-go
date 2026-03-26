@@ -1,0 +1,85 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_wrapper.go:29:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## compatible changes
+MethodHandler: added
+
+# go.stablerpc.io/grpc/balancer
+## compatible changes
+SubConn.RegisterHealthListener: added
+
+# go.stablerpc.io/grpc/balancer/endpointsharding
+## incompatible changes
+PickFirstConfig: changed from const to var
+
+# go.stablerpc.io/grpc/balancer/pickfirst/pickfirstleaf
+## compatible changes
+EnableHealthListener: added
+
+# go.stablerpc.io/grpc/credentials/google
+## compatible changes
+DefaultCredentialsOptions.ALTSPerRPCCreds: added
+
+# go.stablerpc.io/grpc/experimental/stats
+## incompatible changes
+DefaultMetrics: changed from *Metrics to *go.stablerpc.io/grpc/stats.MetricSet
+Metric: removed
+Metrics: removed
+NewMetrics: removed
+
+# go.stablerpc.io/grpc/mem
+## compatible changes
+ReadAll: added
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:33:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+## compatible changes
+ValidateEndpoints: added
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+MetricSet: added
+NewHandlerV1: added
+NewMetricSet: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/stats/opentelemetry
+## incompatible changes
+ClientAttemptDuration: removed
+ClientAttemptRcvdCompressedTotalMessageSize: removed
+ClientAttemptSentCompressedTotalMessageSize: removed
+ClientAttemptStarted: removed
+ClientCallDuration: removed
+DefaultMetrics: changed from func() *go.stablerpc.io/grpc/experimental/stats.Metrics to func() *go.stablerpc.io/grpc/stats.MetricSet
+MetricsOptions.Metrics: changed from *go.stablerpc.io/grpc/experimental/stats.Metrics to *go.stablerpc.io/grpc/stats.MetricSet
+ServerCallDuration: removed
+ServerCallRcvdCompressedTotalMessageSize: removed
+ServerCallSentCompressedTotalMessageSize: removed
+ServerCallStarted: removed
+## compatible changes
+ClientAttemptDurationMetricName: added
+ClientAttemptRcvdCompressedTotalMessageSizeMetricName: added
+ClientAttemptSentCompressedTotalMessageSizeMetricName: added
+ClientAttemptStartedMetricName: added
+ClientCallDurationMetricName: added
+GRPCTraceBinPropagator: added
+ServerCallDurationMetricName: added
+ServerCallRcvdCompressedTotalMessageSizeMetricName: added
+ServerCallSentCompressedTotalMessageSizeMetricName: added
+ServerCallStartedMetricName: added
+
+# go.stablerpc.io/grpc/xds/googledirectpath
+## compatible changes
+SetUniverseDomain: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.69.0 is not a valid semantic version for this release.
+There are incompatible changes.

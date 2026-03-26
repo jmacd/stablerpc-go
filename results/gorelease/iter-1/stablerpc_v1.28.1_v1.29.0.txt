@@ -1,0 +1,38 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_conn_wrapper.go:31:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## compatible changes
+WithNoProxy: added
+
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+(*InitialLoadBalanceResponse).GetLoadBalancerDelegate: removed
+InitialLoadBalanceResponse.LoadBalancerDelegate: removed
+
+# go.stablerpc.io/grpc/examples/features/health/client
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/examples/features/health/server
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:29:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.29.0 is not a valid semantic version for this release.
+There are incompatible changes.

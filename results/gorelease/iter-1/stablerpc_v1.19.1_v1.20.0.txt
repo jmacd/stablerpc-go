@@ -1,0 +1,4 @@
+gorelease: go: github.com/lyft/protoc-gen-validate@v0.0.13: invalid version: git ls-remote -q --end-of-options origin in /tmp/stablerpc-replay/modcache/cache/vcs/9fd09b25f1dfaa9e76964723b760e6eeccd6d24908ca51a76a83ac87d36a2c20: exit status 128:
+	fatal: could not read Username for 'https://github.com': terminal prompts disabled
+Confirm the import path was entered correctly.
+If this is a private repository, see https://golang.org/doc/faq#git_https for additional information.

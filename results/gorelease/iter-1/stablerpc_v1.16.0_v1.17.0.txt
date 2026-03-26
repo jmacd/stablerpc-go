@@ -1,0 +1,51 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_conn_wrapper.go:27:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## compatible changes
+WithDisableHealthCheck: added
+
+# go.stablerpc.io/grpc/balancer
+## compatible changes
+NewSubConnOptions.HealthCheckEnabled: added
+
+# go.stablerpc.io/grpc/balancer/base
+## compatible changes
+Config: added
+NewBalancerBuilderWithConfig: added
+
+# go.stablerpc.io/grpc/channelz/grpc_channelz_v1
+## incompatible changes
+ChannelzClient.GetServer: added
+ChannelzServer.GetServer: added
+## compatible changes
+(*GetServerSocketsRequest).GetMaxResults: added
+(*GetServersRequest).GetMaxResults: added
+(*GetSocketRequest).GetSummary: added
+(*GetTopChannelsRequest).GetMaxResults: added
+GetServerRequest: added
+GetServerResponse: added
+GetServerSocketsRequest.MaxResults: added
+GetServersRequest.MaxResults: added
+GetSocketRequest.Summary: added
+GetTopChannelsRequest.MaxResults: added
+
+# go.stablerpc.io/grpc/credentials
+## compatible changes
+TLSInfo.GetSecurityValue: added
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:23:8: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# summary
+v1.17.0 is not a valid semantic version for this release.
+There are incompatible changes.

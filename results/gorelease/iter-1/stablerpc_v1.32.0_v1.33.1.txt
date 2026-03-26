@@ -1,0 +1,200 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_conn_wrapper.go:31:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+LoadBalancerService: removed
+NewLoadBalancerService: removed
+RegisterLoadBalancerService: removed
+UnstableLoadBalancerService: removed
+## compatible changes
+UnimplementedLoadBalancerServer.BalanceLoad: added
+UnsafeLoadBalancerServer: added
+
+# go.stablerpc.io/grpc/benchmark/grpc_testing
+## incompatible changes
+BenchmarkServiceService: removed
+NewBenchmarkServiceService: removed
+NewWorkerServiceService: removed
+RegisterBenchmarkServiceService: removed
+RegisterWorkerServiceService: removed
+UnstableBenchmarkServiceService: removed
+UnstableWorkerServiceService: removed
+WorkerServiceService: removed
+## compatible changes
+BenchmarkServiceServer: added
+RegisterBenchmarkServiceServer: added
+RegisterWorkerServiceServer: added
+UnimplementedBenchmarkServiceServer: added
+UnimplementedWorkerServiceServer: added
+UnsafeBenchmarkServiceServer: added
+UnsafeWorkerServiceServer: added
+WorkerServiceServer: added
+
+# go.stablerpc.io/grpc/binarylog
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/channelz/grpc_channelz_v1
+## incompatible changes
+ChannelzService: removed
+NewChannelzService: removed
+RegisterChannelzService: removed
+UnstableChannelzService: removed
+## compatible changes
+UnimplementedChannelzServer.GetChannel: added
+UnimplementedChannelzServer.GetServer: added
+UnimplementedChannelzServer.GetServerSockets: added
+UnimplementedChannelzServer.GetServers: added
+UnimplementedChannelzServer.GetSocket: added
+UnimplementedChannelzServer.GetSubchannel: added
+UnimplementedChannelzServer.GetTopChannels: added
+UnsafeChannelzServer: added
+
+# go.stablerpc.io/grpc/credentials/sts
+## compatible changes
+Options.String: added
+
+# go.stablerpc.io/grpc/credentials/tls/certprovider/meshca
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/credentials/xds
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/health/grpc_health_v1
+## incompatible changes
+HealthService: removed
+NewHealthService: removed
+RegisterHealthService: removed
+UnstableHealthService: removed
+## compatible changes
+UnimplementedHealthServer.Check: added
+UnimplementedHealthServer.Watch: added
+UnsafeHealthServer: added
+
+# go.stablerpc.io/grpc/interop
+## incompatible changes
+NewTestServer: changed from func() *go.stablerpc.io/grpc/interop/grpc_testing.TestServiceService to func() go.stablerpc.io/grpc/interop/grpc_testing.TestServiceServer
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## incompatible changes
+LoadBalancerStatsServiceService: removed
+NewLoadBalancerStatsServiceService: removed
+NewTestServiceService: removed
+NewUnimplementedServiceService: removed
+RegisterLoadBalancerStatsServiceService: removed
+RegisterTestServiceService: removed
+RegisterUnimplementedServiceService: removed
+TestServiceService: removed
+UnimplementedServiceService: removed
+UnstableLoadBalancerStatsServiceService: removed
+UnstableTestServiceService: removed
+UnstableUnimplementedServiceService: removed
+## compatible changes
+LoadBalancerStatsServiceServer: added
+RegisterLoadBalancerStatsServiceServer: added
+RegisterTestServiceServer: added
+RegisterUnimplementedServiceServer: added
+TestServiceServer: added
+UnimplementedLoadBalancerStatsServiceServer: added
+UnimplementedServiceServer: added
+UnimplementedTestServiceServer: added
+UnimplementedUnimplementedServiceServer: added
+UnsafeLoadBalancerStatsServiceServer: added
+UnsafeTestServiceServer: added
+UnsafeUnimplementedServiceServer: added
+
+# go.stablerpc.io/grpc/profiling/proto
+## incompatible changes
+NewProfilingService: removed
+ProfilingService: removed
+RegisterProfilingService: removed
+UnstableProfilingService: removed
+## compatible changes
+UnimplementedProfilingServer.Enable: added
+UnimplementedProfilingServer.GetStreamStats: added
+UnsafeProfilingServer: added
+
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
+## incompatible changes
+NewServerReflectionService: removed
+RegisterServerReflectionService: removed
+ServerReflectionService: removed
+UnstableServerReflectionService: removed
+## compatible changes
+UnimplementedServerReflectionServer.ServerReflectionInfo: added
+UnsafeServerReflectionServer: added
+
+# go.stablerpc.io/grpc/reflection/grpc_testing
+## incompatible changes
+NewSearchServiceService: removed
+RegisterSearchServiceService: removed
+SearchServiceService: removed
+UnstableSearchServiceService: removed
+## compatible changes
+RegisterSearchServiceServer: added
+SearchServiceServer: added
+UnimplementedSearchServiceServer: added
+UnsafeSearchServiceServer: added
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:29:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/stats/grpc_testing
+## incompatible changes
+NewTestServiceService: removed
+RegisterTestServiceService: removed
+TestServiceService: removed
+UnstableTestServiceService: removed
+## compatible changes
+RegisterTestServiceServer: added
+TestServiceServer: added
+UnimplementedTestServiceServer: added
+UnsafeTestServiceServer: added
+
+# go.stablerpc.io/grpc/stress/grpc_testing
+## incompatible changes
+MetricsServiceService: removed
+NewMetricsServiceService: removed
+RegisterMetricsServiceService: removed
+UnstableMetricsServiceService: removed
+## compatible changes
+MetricsServiceServer: added
+RegisterMetricsServiceServer: added
+UnimplementedMetricsServiceServer: added
+UnsafeMetricsServiceServer: added
+
+# go.stablerpc.io/grpc/test/go_vet
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/test/grpc_testing
+## incompatible changes
+NewTestServiceService: removed
+RegisterTestServiceService: removed
+TestServiceService: removed
+UnstableTestServiceService: removed
+## compatible changes
+RegisterTestServiceServer: added
+TestServiceServer: added
+UnimplementedTestServiceServer: added
+UnsafeTestServiceServer: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.33.1 is not a valid semantic version for this release.
+There are incompatible changes.
