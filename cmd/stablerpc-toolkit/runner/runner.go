@@ -444,7 +444,15 @@ func (r *Runner) doFuncTypeToInterface(step *Step) error {
 //   - "file_contains <filename> <pattern>" — checks if file contains text
 //   - "not_file_contains <filename> <pattern>" — checks if file does NOT contain text
 //   - "<X> embeds <Y>" — checks if interface X embeds Y (requires step.Target.File)
+//   - "cond1 AND cond2" — both conditions must be true
 func (r *Runner) evaluateCondition(cond string) bool {
+	// Handle AND compound conditions.
+	if idx := strings.Index(cond, " AND "); idx > 0 {
+		left := cond[:idx]
+		right := cond[idx+5:]
+		return r.evaluateCondition(left) && r.evaluateCondition(right)
+	}
+
 	parts := strings.Fields(cond)
 	if len(parts) < 2 {
 		return true // unknown format, assume true

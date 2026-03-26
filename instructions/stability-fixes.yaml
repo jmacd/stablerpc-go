@@ -527,7 +527,7 @@ steps:
   - action: text-fixups
     description: >
       Add ClientConn seal to gracefulswitch (when it doesn't embed balancer.ClientConn).
-    condition: "file_exists internal/balancerseal/seal.go AND not_file_contains internal/balancer/gracefulswitch/gracefulswitch.go balancer.ClientConn"
+    condition: "file_exists internal/balancerseal/seal.go AND not_file_contains internal/balancer/gracefulswitch/gracefulswitch.go balancerseal.ClientConnImpl"
     text_fixups:
       - pattern: "\"go.stablerpc.io/grpc/balancer\""
         replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
@@ -615,6 +615,55 @@ steps:
           - internal/xds/balancer/clusterresolver/resource_resolver_dns.go
       - pattern: "func (wcc *wrappingClientConn) NewAddress"
         replace: "// NewServiceConfig is a no-op retained for interface compatibility.\nfunc (wcc *wrappingClientConn) NewServiceConfig(string) {}\n\nfunc (wcc *wrappingClientConn) NewAddress"
+        files: [internal/resolver/delegatingresolver/delegatingresolver.go]
+    skip_if_missing: true
+
+  # ── Seal resolver.ClientConn ─────────────────────────────────────
+  # resolver.ClientConn is library-implemented (users receive it in
+  # Builder.Build, they never implement it). Seal it with an
+  # unexported method so method additions are compatible changes.
+  # Gate: ClientConn interface exists (v1.8.0+).
+
+  - action: seal-interface
+    description: >
+      Seal resolver.ClientConn with privateResolverClientConn() method.
+    condition: "file_contains resolver/resolver.go type ClientConn interface"
+    target:
+      file: resolver/resolver.go
+      interface: ClientConn
+    seal_method: privateResolverClientConn
+    marker: ""
+    skip_if_missing: true
+
+  - action: text-fixups
+    description: >
+      Add privateResolverClientConn to ccResolverWrapper.
+    condition: "file_contains resolver/resolver.go privateResolverClientConn"
+    text_fixups:
+      - pattern: "func (ccr *ccResolverWrapper) UpdateState"
+        replace: "func (*ccResolverWrapper) privateResolverClientConn() {}\n\nfunc (ccr *ccResolverWrapper) UpdateState"
+        files: [resolver_wrapper.go, resolver_conn_wrapper.go]
+    skip_if_missing: true
+
+  - action: text-fixups
+    description: >
+      Add privateResolverClientConn to xds dnsDiscoveryMechanism.
+    condition: "file_contains resolver/resolver.go privateResolverClientConn AND file_contains xds/internal/balancer/clusterresolver/resource_resolver_dns.go resolver.ClientConn"
+    text_fixups:
+      - pattern: "func (dr *dnsDiscoveryMechanism) ParseServiceConfig"
+        replace: "func (*dnsDiscoveryMechanism) privateResolverClientConn() {}\n\nfunc (dr *dnsDiscoveryMechanism) ParseServiceConfig"
+        files:
+          - xds/internal/balancer/clusterresolver/resource_resolver_dns.go
+          - internal/xds/balancer/clusterresolver/resource_resolver_dns.go
+    skip_if_missing: true
+
+  - action: text-fixups
+    description: >
+      Add privateResolverClientConn to delegatingresolver wrappingClientConn.
+    condition: "file_contains resolver/resolver.go privateResolverClientConn AND file_contains internal/resolver/delegatingresolver/delegatingresolver.go resolver.ClientConn"
+    text_fixups:
+      - pattern: "func (wcc *wrappingClientConn) UpdateState"
+        replace: "func (*wrappingClientConn) privateResolverClientConn() {}\n\nfunc (wcc *wrappingClientConn) UpdateState"
         files: [internal/resolver/delegatingresolver/delegatingresolver.go]
     skip_if_missing: true
 
