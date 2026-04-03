@@ -10,8 +10,6 @@ API incompatibilities exist. The result is a module at
 `go.stablerpc.io/grpc` that users can depend on with real semver
 confidence — something grpc-go has never provided.
 
-The name is a joke. The engineering is real.
-
 ## Why
 
 grpc-go ships everything — stable core, experimental extensions,
@@ -39,10 +37,13 @@ Two deliverables, in order of reusability:
    breaking change registry mapping every grpc-go root-package break to
    its fix. Reusable by any Go project facing the same problem.
 
-2. **The Stabilized Module** — `go.stablerpc.io/grpc`, a drop-in
-   replacement for `google.golang.org/grpc` with identical API and
-   zero `gorelease` incompatibilities across 174 transitions. Generated
-   deterministically by the replay pipeline.
+2. **The Stabilized Module** — `go.stablerpc.io/grpc`, a republication
+   of `google.golang.org/grpc` with a stabilized API. Migrating from
+   grpc-go is itself a breaking change — the API is deliberately
+   different, redesigned with hindsight — but once you're on
+   stablerpc-go, zero `gorelease` incompatibilities across 174
+   transitions. Stable forever after. Generated deterministically
+   by the replay pipeline.
 
 ## How It Works
 

@@ -1,7 +1,5 @@
 # stablerpc-go
 
-*A serious joke about Go API compatibility.*
-
 ---
 
 ## 1. What Is This?
@@ -12,8 +10,6 @@ semver stability guarantees. It changes nothing conceptually — it is the
 same gRPC implementation, the same wire protocol, the same features. The
 only difference is that it tells the truth about what is stable and what
 is not, using Go's own module system as the mechanism.
-
-The name is the joke. The engineering is real.
 
 ## 2. The Problem
 
@@ -1006,5 +1002,3 @@ Orchestrate a full stabilization pass:
 | [docs/evidence/CASE_STUDIES.md](docs/evidence/CASE_STUDIES.md) | 17 qualitative case studies, severity-scored per-release analysis, and cross-ecosystem resources |
 
 ---
-
-*"The best jokes are indistinguishable from good engineering."*
