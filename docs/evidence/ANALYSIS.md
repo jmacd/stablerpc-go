@@ -653,7 +653,7 @@ requires a different protoc plugin (`protoc-gen-connect-go` instead of
 `protoc-gen-go-grpc`). stablerpc-go has the same problem:
 `protoc-gen-go-grpc` generates imports for `google.golang.org/grpc`,
 so we need a forked plugin (`protoc-gen-stablerpc-go`) that generates
-`stablerpc.io/grpc` imports instead. Any project that changes the
+`go.stablerpc.io/grpc` imports instead. Any project that changes the
 module path — whether by rewriting the API or repackaging it —
 inherits this migration cost. The difference is degree: Connect's
 plugin generates a completely different API (different types, different

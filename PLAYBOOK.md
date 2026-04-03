@@ -699,10 +699,10 @@ not change. If they must, convert to `var`.
 When a type moves between packages, the old package re-exports it.
 
 ```go
-// Old location: stablerpc.io/grpc/grpclbstate
+// Old location: go.stablerpc.io/grpc/grpclbstate
 package grpclbstate
 
-import "stablerpc.io/grpc/balancer/grpclb/state"
+import "go.stablerpc.io/grpc/balancer/grpclb/state"
 
 // Deprecated: Use state.State instead.
 type State = state.State
@@ -880,7 +880,7 @@ patches ARE the migration instructions expressed as Go code.
 ```bash
 # Switch imports from grpc-go to stablerpc-go
 # (import rewriting tool or manual)
-go get go.stablerpc.io/grpc@v1.X.Y
+go get go.go.stablerpc.io/grpc@v1.X.Y
 
 # Modernize deprecated API usage — the Go toolchain does this
 go fix ./...
@@ -1092,7 +1092,7 @@ grpc-go, follow this tree:
 
 ## 9. v0.x Modules
 
-Packages in v0.x modules (`stablerpc.io/grpc/resolver`,
+Packages in v0.x modules (`go.stablerpc.io/grpc/resolver`,
 `.../balancer`, `.../stats`, etc.) are exempt from the stability
 rules above. For these modules:
 
@@ -1218,12 +1218,12 @@ import paths, not individual symbols in the root package:
 
 | Package | v0.x Module | Why unstable |
 |---------|------------|--------------|
-| `resolver/` | `go.stablerpc.io/grpc/resolver` | 9+ years "experimental", 38+ interface breaks |
-| `balancer/` | `go.stablerpc.io/grpc/balancer` | 9+ years "experimental", major API rewrites |
-| `stats/` | `go.stablerpc.io/grpc/stats` | Interface changes, field removals |
-| `channelz/` | `go.stablerpc.io/grpc/channelz` | Internal type exposure, proto coupling |
-| `xds/` | `go.stablerpc.io/grpc/xds` | Large, complex, actively evolving |
-| `orca/` | `go.stablerpc.io/grpc/orca` | Load reporting, proto coupling |
+| `resolver/` | `go.go.stablerpc.io/grpc/resolver` | 9+ years "experimental", 38+ interface breaks |
+| `balancer/` | `go.go.stablerpc.io/grpc/balancer` | 9+ years "experimental", major API rewrites |
+| `stats/` | `go.go.stablerpc.io/grpc/stats` | Interface changes, field removals |
+| `channelz/` | `go.go.stablerpc.io/grpc/channelz` | Internal type exposure, proto coupling |
+| `xds/` | `go.go.stablerpc.io/grpc/xds` | Large, complex, actively evolving |
+| `orca/` | `go.go.stablerpc.io/grpc/orca` | Load reporting, proto coupling |
 
 The distinction: **individual symbols** removed from the root package
 are retained as deprecated stubs (§9.3). **Entire subpackages** with
@@ -1272,23 +1272,23 @@ extended across a major version boundary.
 
 A v2 migration is a **release pair**, not a flag day:
 
-1. Release `stablerpc.io/grpc/v2 v2.0.0` with the real (cleaned-up)
+1. Release `go.stablerpc.io/grpc/v2 v2.0.0` with the real (cleaned-up)
    implementation.
-2. Simultaneously release `stablerpc.io/grpc v1.LAST.0` whose
+2. Simultaneously release `go.stablerpc.io/grpc v1.LAST.0` whose
    `go.mod` declares:
 
    ```
-   require stablerpc.io/grpc/v2 v2.0.0
+   require go.stablerpc.io/grpc/v2 v2.0.0
    ```
 
    and whose exported surface is entirely type aliases and thin
    forwarding functions:
 
    ```go
-   // stablerpc.io/grpc v1.LAST.0
+   // go.stablerpc.io/grpc v1.LAST.0
    package stablerpc
 
-   import v2 "stablerpc.io/grpc/v2"
+   import v2 "go.stablerpc.io/grpc/v2"
 
    // Type aliases — v1 and v2 types are identical at compile time.
    type ClientConn = v2.ClientConn
@@ -1535,10 +1535,9 @@ alias it, accepting the type-identity divergence from upstream.
 | §7.11 Type-alias forwarding | 2 (deferred) | ChannelzMetric, MethodConfig |
 
 **Completeness claim:** Every root-package break in grpc-go's v1.x
-history (v1.0.5 through v1.79.1) is addressed by one of the playbook's
-14 techniques. The two deferred items (§7.11 applications) are
-blocked by gorelease tooling limitations, not playbook gaps. The
-playbook is complete for the domain of Go API stabilization.
+history (v1.0.5 through v1.79.3) is addressed by one of the playbook's
+16 techniques. The playbook is complete for the domain of Go API
+stabilization.
 
 ---
 

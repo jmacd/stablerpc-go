@@ -2,8 +2,8 @@
 
 **A stability-guaranteed republication of grpc-go.**
 
-stablerpc-go replays every grpc-go release from v1.0.5 through v1.79.1
-(173 tags, 172 transitions) through an automated AST transformation
+stablerpc-go replays every grpc-go release from v1.0.5 through v1.79.3
+(175 tags, 174 transitions) through an automated AST transformation
 pipeline that applies compatibility fixes with the benefit of hindsight.
 Every transition is validated with `gorelease` to prove that no public
 API incompatibilities exist. The result is a module at
@@ -33,7 +33,7 @@ update on their downstream users, who break. See
 Two deliverables, in order of reusability:
 
 1. **The Playbook** ([PLAYBOOK.md](PLAYBOOK.md)) — A verified-complete
-   catalog of 14 techniques for absorbing every category of Go API
+   catalog of 16 techniques for absorbing every category of Go API
    breaking change without violating semver. Includes a decision tree,
    worked examples from the Go standard library and OTel SDK, and a
    breaking change registry mapping every grpc-go root-package break to
@@ -41,7 +41,7 @@ Two deliverables, in order of reusability:
 
 2. **The Stabilized Module** — `go.stablerpc.io/grpc`, a drop-in
    replacement for `google.golang.org/grpc` with identical API and
-   zero `gorelease` incompatibilities across 172 transitions. Generated
+   zero `gorelease` incompatibilities across 174 transitions. Generated
    deterministically by the replay pipeline.
 
 ## How It Works
@@ -49,7 +49,7 @@ Two deliverables, in order of reusability:
 An agent-driven convergence loop:
 
 ```
-  Clean slate  →  Replay all 172 transitions  →  Check results
+  Clean slate  →  Replay all 174 transitions  →  Check results
        ↑                                              |
        └──── Fix breaks (patches, YAML, toolkit) ←────┘
 ```
@@ -61,14 +61,30 @@ patches → build → commit → run gorelease against previous version.
 The process iterates until convergence — a fixed point where the
 full history replays with zero incompatible changes.
 
-See [AGENT_DESIGN.md](AGENT_DESIGN.md) for the full architecture.
+## Current Status
+
+**Iteration 24** — fully converged:
+
+| Metric | Result |
+|--------|--------|
+| Root-package incompatible | **0** across 174 transitions |
+| Subpackage build errors | **0** |
+| v1.x subpackage incompatible | **0** |
+| v0.x subpackage incompatible | 58 (expected experimental churn) |
+| Analysis failures | 1 (known third-party rate limiting) |
+| Stability fixes applied | 54 automated steps per version |
+| Patch files | 45 across 26 version directories |
+| Downstream validation | 5 OTel repositories build and test ✅ |
+
+See [docs/RETROSPECTIVE.md](docs/RETROSPECTIVE.md) for the comprehensive
+guide to the techniques, decisions, and results.
 
 ## Quick Start
 
 ```bash
 # Prerequisites: Go 1.25+, gorelease
 git clone <repo-url>
-cd go-play
+cd stablerpc-go
 
 # Clone grpc-go source (required)
 git clone https://github.com/grpc/grpc-go.git
@@ -76,7 +92,7 @@ git clone https://github.com/grpc/grpc-go.git
 # Spot-test a single transition (~5 min)
 bash cmd/run-replay.sh v1.65.0 v1.65.1
 
-# Full replay (~4 hours, 172 transitions)
+# Full replay (~4 hours, 174 transitions)
 bash cmd/run-replay.sh
 
 # Monitor progress
@@ -87,43 +103,33 @@ bash cmd/check-results.sh
 bash cmd/detail-results.sh
 ```
 
-## Current Status
-
-See [ITERATIONS.md](ITERATIONS.md) for the full convergence log.
-
-**Iteration 9** (latest): 172 transitions, 0 build errors, 4
-root-package incompatible changes remaining (2 deferred: ChannelzMetric,
-MethodConfig type identity). Down from 96 build errors at iteration 5.
-
 ## Repository Layout
 
 ```
+STABLERPC.md                    The argument: problem, solution, module design
 PLAYBOOK.md                     Stability technique catalog (primary deliverable)
-AGENT_DESIGN.md                 Architecture, process, agent instructions
-ITERATIONS.md                   Iteration log — start here each session
 
 docs/
+  RETROSPECTIVE.md              The retrospective rewrite manual
   evidence/ANALYSIS.md          The problem, gorelease data, Connect comparison
-  evidence/CASE_STUDIES.md      Case studies, scored report, ecosystem resources
+  evidence/CASE_STUDIES.md      Case studies (etcd, K8s, Istio, etc.), severity scores
+  internal/                     Working notes: iteration log, architecture, tooling
 
 cmd/
-  replay-all.sh                 Replays all 172 transitions
+  run-replay.sh                 Full clean replay of all transitions
   stablerpc-step.sh             Transforms one grpc-go version
   check-results.sh              Summarize gorelease results
   detail-results.sh             Show incompatible changes in detail
-  smoke-test.sh                 Quick validation (~10 critical transitions)
-  clean-replay.sh               Clean replay environment
-  stablerpc-toolkit/            AST transformation toolkit (Go)
+  stablerpc-toolkit/            Go AST transformation toolkit
 
 instructions/
-  stability-fixes.yaml          Fix definitions (A–R) keyed by version range
+  stability-fixes.yaml          54 fix steps, version-gated, condition-evaluated
 
 patches/                        Version-layered .go compatibility shims
-  v1.2.0/ ... v1.66.0/         Applied cumulatively: all patches ≤ version
+  v1.2.0/ ... v1.69.0/         Applied cumulatively: all patches ≤ version
 
-results/gorelease/              gorelease output per iteration
+results/gorelease/              gorelease output for all 174 transitions
 gomod-synth/                    Synthetic go.mod for pre-module versions
-grpc-go/                        Upstream source (submodule, all tags)
 output/                         Generated stablerpc-go repo (not committed)
 ```
 
@@ -131,21 +137,24 @@ output/                         Generated stablerpc-go repo (not committed)
 
 | Document | Purpose |
 |----------|---------|
-| [STABLERPC.md](STABLERPC.md) | The project proposal: problem, solution, module design |
+| [STABLERPC.md](STABLERPC.md) | The argument: problem, solution, module design |
 | [PLAYBOOK.md](PLAYBOOK.md) | Technique catalog — how to absorb any breaking change |
-| [AGENT_DESIGN.md](AGENT_DESIGN.md) | Architecture, tooling, and process guide |
-| [ITERATIONS.md](ITERATIONS.md) | Convergence log — what ran, what broke, what was fixed |
-| [PROTOBUF.md](PROTOBUF.md) | Protobuf migration strategy (APIv1 → APIv2 crossing) |
+| [docs/RETROSPECTIVE.md](docs/RETROSPECTIVE.md) | The comprehensive retrospective rewrite manual |
 
 ### Evidence & Research
 
-These documents live in [`docs/evidence/`](docs/evidence/):
-
 | Document | Purpose |
 |----------|---------|
-| [ANALYSIS.md](docs/evidence/ANALYSIS.md) | The grpc-go problem, quantitative gorelease data, and why Connect isn't the answer |
-| [CASE_STUDIES.md](docs/evidence/CASE_STUDIES.md) | Case studies (etcd, Kubernetes, Istio, etc.), per-release severity scores, cross-ecosystem resources |
+| [ANALYSIS.md](docs/evidence/ANALYSIS.md) | The grpc-go problem, quantitative gorelease data, Connect comparison |
+| [CASE_STUDIES.md](docs/evidence/CASE_STUDIES.md) | Case studies (etcd, Kubernetes, Istio, etc.), severity scores |
+
+### Internal / Working Notes
+
+The [`docs/internal/`](docs/internal/) directory contains working documents
+from the development process: the iteration log, architecture notes, tooling
+examination, and session summaries. These are kept for historical interest
+but are not polished for a general audience.
 
 ## License
 
-TBD
+[MIT](LICENSE)

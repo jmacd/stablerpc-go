@@ -529,6 +529,6 @@ base types for interface evolution.
 ---
 
 *This document is generated from the stablerpc-go project at
-iteration 24 (March 2026). The Playbook (PLAYBOOK.md), Design
-Document (AGENT_DESIGN.md), and Iteration Log (ITERATIONS.md)
-contain the full technical details.*
+iteration 24 (March 2026). The Playbook (PLAYBOOK.md) contains the
+full technique catalog. Working notes, architecture, and iteration
+logs are in docs/internal/.*

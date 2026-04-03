@@ -21,12 +21,12 @@ grpc-go ships all of its code — stable core, experimental extensions,
 internal utilities, test infrastructure, generated protos — in a single
 `google.golang.org/grpc` module at v1.x. Every release is v1.x, so
 Go's module system treats every release as a stability commitment. But
-`gorelease` flags **every single release** (139/139 transitions
-analyzed) as containing incompatible changes. 60% of those (84/139)
-are false positives caused solely by the `Version` constant changing
+`gorelease` flags **every single release** (174/174 transitions
+analyzed) as containing incompatible changes. 60% of those are
+false positives caused solely by the `Version` constant changing
 value — a `gorelease` artifact that is trivially fixable (see §4).
-Even after filtering that noise, 40% of releases (55/139) contain
-real, substantive API-breaking changes (see [docs/evidence/ANALYSIS.md](./docs/evidence/ANALYSIS.md)
+Even after filtering that noise, **43% of releases contain real,
+substantive API-breaking changes** (see [docs/evidence/ANALYSIS.md](./docs/evidence/ANALYSIS.md)
 for the exhaustive `gorelease` analysis).
 
 The "EXPERIMENTAL" label in godoc comments is invisible to Go tooling.
@@ -77,17 +77,17 @@ countless smaller projects have all experienced this same dynamic.
 Split grpc-go into multiple Go modules with version numbers that
 reflect actual stability:
 
-- **`stablerpc.io/grpc` (v1.x)** — The stable core that the vast
+- **`go.stablerpc.io/grpc` (v1.x)** — The stable core that the vast
   majority of users depend on. This module's API surface will pass
   `gorelease` checks across every minor release. Period.
 
-- **`stablerpc.io/grpc/resolver` (v0.x)** — The resolver extension
+- **`go.stablerpc.io/grpc/resolver` (v0.x)** — The resolver extension
   point. API may change between minors.
 
-- **`stablerpc.io/grpc/balancer` (v0.x)** — The balancer extension
+- **`go.stablerpc.io/grpc/balancer` (v0.x)** — The balancer extension
   point. API may change between minors.
 
-- **`stablerpc.io/grpc/stats` (v0.x)** — The stats handler API.
+- **`go.stablerpc.io/grpc/stats` (v0.x)** — The stats handler API.
 
 - **Additional v0.x modules** for other experimental subsystems
   (xds, orca, channelz, etc.)
@@ -98,7 +98,7 @@ can pin versions knowingly.
 
 ### 3.1 The Migration Promise
 
-Moving from `google.golang.org/grpc` to `stablerpc.io/grpc` requires
+Moving from `google.golang.org/grpc` to `go.stablerpc.io/grpc` requires
 **one last breaking change**: rewriting import paths. After that, a
 user gets a guarantee that holds across all of time.
 
@@ -200,7 +200,7 @@ constructors (`WithTransportCredentials`, `WithBlock`, etc.), and the
 core `Dial`/`NewClient`/`NewServer` entry points. Some of those
 option constructors reference types from experimental subsystems.
 
-**Decision:** The stable root module (`stablerpc.io/grpc` v1.x)
+**Decision:** The stable root module (`go.stablerpc.io/grpc` v1.x)
 contains *only* the stable subset of the root package. Every type,
 function, or option constructor that references an experimental type
 or that has historically been subject to breakage is relocated to the
@@ -332,7 +332,7 @@ version should be queried, not compiled in.
 grpc-go's code generator, `protoc-gen-go-grpc`, emits Go source files
 that hard-code `import "google.golang.org/grpc"` (and sub-packages like
 `codes`, `status`, `metadata`). stablerpc-go uses different import
-paths (`stablerpc.io/grpc`), so the upstream plugin generates code that
+paths (`go.stablerpc.io/grpc`), so the upstream plugin generates code that
 won't compile against stablerpc-go modules.
 
 This is the same migration cost that Connect imposes:
@@ -343,8 +343,8 @@ module path — whether by rewriting the API (Connect) or repackaging it
 
 **Decision:** stablerpc-go ships a forked protoc plugin,
 `protoc-gen-stablerpc-go`, that generates identical service stubs but
-with `stablerpc.io/grpc` import paths. The plugin is maintained as a
-separate module (`stablerpc.io/grpc/cmd/protoc-gen-stablerpc-go`, v0.x)
+with `go.stablerpc.io/grpc` import paths. The plugin is maintained as a
+separate module (`go.stablerpc.io/grpc/cmd/protoc-gen-stablerpc-go`, v0.x)
 and is included in the release verification pipeline (see §8).
 
 This brings `google.golang.org/protobuf` — the protobuf runtime that
@@ -355,7 +355,7 @@ code generation templates may require corresponding updates to
 stable core's v1.x contract — for example, if a new protobuf major
 version alters the generated service registration API in ways that
 cannot be absorbed by the playbook techniques — **that is an acceptable
-reason for a v2.x release of `stablerpc.io/grpc`.** Google/Go protobuf
+reason for a v2.x release of `go.stablerpc.io/grpc`.** Google/Go protobuf
 ecosystem changes are outside our control and outside the scope of
 the stability pledge; a v2.x forced by protobuf is honest semver
 working exactly as intended.
@@ -403,7 +403,7 @@ to stabilize the protobuf ecosystem itself. Concretely:
      the OTel release under test.
   2. Install `protoc-gen-stablerpc-go` (our forked codegen plugin) or,
      during early passes, simply apply `replace` directives to redirect
-     `google.golang.org/grpc` → `stablerpc.io/grpc` in the proto-go
+     `google.golang.org/grpc` → `go.stablerpc.io/grpc` in the proto-go
      module's go.mod.
   3. Verify that the OTLP gRPC service stubs compile against
      stablerpc-go's stable API surface.
@@ -421,25 +421,25 @@ to stabilize the protobuf ecosystem itself. Concretely:
 ## 5. Module Dependency Graph
 
 ```
-stablerpc.io/grpc (v1.x)             ← stable core
-  ├── stablerpc.io/grpc/codes        ← sub-package of core module
-  ├── stablerpc.io/grpc/status
-  ├── stablerpc.io/grpc/metadata
-  ├── stablerpc.io/grpc/credentials
-  ├── stablerpc.io/grpc/encoding
-  ├── stablerpc.io/grpc/keepalive
-  ├── stablerpc.io/grpc/backoff
-  ├── stablerpc.io/grpc/connectivity
-  ├── stablerpc.io/grpc/peer
-  └── stablerpc.io/grpc/grpclog
+go.stablerpc.io/grpc (v1.x)             ← stable core
+  ├── go.stablerpc.io/grpc/codes        ← sub-package of core module
+  ├── go.stablerpc.io/grpc/status
+  ├── go.stablerpc.io/grpc/metadata
+  ├── go.stablerpc.io/grpc/credentials
+  ├── go.stablerpc.io/grpc/encoding
+  ├── go.stablerpc.io/grpc/keepalive
+  ├── go.stablerpc.io/grpc/backoff
+  ├── go.stablerpc.io/grpc/connectivity
+  ├── go.stablerpc.io/grpc/peer
+  └── go.stablerpc.io/grpc/grpclog
 
-stablerpc.io/grpc/resolver (v0.x)    ← experimental, depends on core
-stablerpc.io/grpc/balancer (v0.x)    ← experimental, depends on core + resolver
-stablerpc.io/grpc/stats (v0.x)       ← experimental, depends on core + metadata
-stablerpc.io/grpc/health (v0.x)      ← depends on core + generated protos
-stablerpc.io/grpc/xds (v0.x)         ← depends on resolver + balancer + ...
-stablerpc.io/grpc/test (v0.x)        ← test utilities
-stablerpc.io/grpc/interop (v0.x)     ← interop testing
+go.stablerpc.io/grpc/resolver (v0.x)    ← experimental, depends on core
+go.stablerpc.io/grpc/balancer (v0.x)    ← experimental, depends on core + resolver
+go.stablerpc.io/grpc/stats (v0.x)       ← experimental, depends on core + metadata
+go.stablerpc.io/grpc/health (v0.x)      ← depends on core + generated protos
+go.stablerpc.io/grpc/xds (v0.x)         ← depends on resolver + balancer + ...
+go.stablerpc.io/grpc/test (v0.x)        ← test utilities
+go.stablerpc.io/grpc/interop (v0.x)     ← interop testing
 ```
 
 All Tier 1 packages live as sub-packages within a single v1.x module.
@@ -543,7 +543,7 @@ For each grpc-go version transition (e.g., v1.X.0 → v1.(X+1).0):
      which symbols were renamed, which wrappers were introduced, which
      v0.x modules must be imported separately. A user reading these
      notes should be able to rewrite `google.golang.org/grpc` →
-     `stablerpc.io/grpc` in their go.mod and resolve every resulting
+     `go.stablerpc.io/grpc` in their go.mod and resolve every resulting
      compilation error by following the notes.
 
 #### First Pass (No Prior Output)
@@ -722,7 +722,7 @@ For each historical pairing of (OTel release, grpc-go version):
 
 4. **Redirect grpc-go → stablerpc-go.** Every OTel module's `go.mod`
    (and proto-go's `go.mod`) must replace `google.golang.org/grpc`
-   with `stablerpc.io/grpc`. This is the same `replace` technique
+   with `go.stablerpc.io/grpc`. This is the same `replace` technique
    used within stablerpc-go itself. The proto-go module's generated
    `_grpc.pb.go` files import `google.golang.org/grpc` types; the
    `replace` directive ensures they resolve to stablerpc-go's
@@ -787,7 +787,7 @@ Given a grpc-go tag, produce the initial stablerpc-go tree:
 - Create module directories with `go.mod` files (synthesized
   retroactively for pre-module grpc-go versions)
 - Move/symlink packages to their new module homes
-- Rewrite import paths (`google.golang.org/grpc` → `stablerpc.io/grpc`)
+- Rewrite import paths (`google.golang.org/grpc` → `go.stablerpc.io/grpc`)
 - Generate forwarding packages where needed
 - Run `go build ./...` and `go test ./...` to verify
 
