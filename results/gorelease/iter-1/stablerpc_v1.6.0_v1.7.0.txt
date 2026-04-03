@@ -1,0 +1,82 @@
+# go.stablerpc.io/grpc
+## compatible changes
+ReadBufferSize: added
+WithBalancerBuilder: added
+WithReadBufferSize: added
+WithWriteBufferSize: added
+WriteBufferSize: added
+
+# go.stablerpc.io/grpc/balancer
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/balancer/roundrobin
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/benchmark
+## incompatible changes
+Features: removed
+
+# go.stablerpc.io/grpc/benchmark/benchresult
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/benchmark/latency
+## compatible changes
+LAN: added
+Local: added
+Longhaul: added
+WAN: added
+
+# go.stablerpc.io/grpc/benchmark/primitives
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/benchmark/stats
+## compatible changes
+(*Stats).BenchString: added
+(*Stats).GetBenchmarkResults: added
+(*Stats).SetBenchmarkResult: added
+(*Stats).SortLatency: added
+BenchResults: added
+Features: added
+PartialPrintString: added
+
+# go.stablerpc.io/grpc/resolver
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/resolver/dns
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/resolver/manual
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/resolver/passthrough
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/test/leakcheck
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/transport
+## incompatible changes
+NewClientTransport: changed from func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions) (ClientTransport, error) to func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions, time.Duration) (ClientTransport, error)
+## compatible changes
+ConnectOptions.ReadBufferSize: added
+ConnectOptions.WriteBufferSize: added
+ServerConfig.ReadBufferSize: added
+ServerConfig.WriteBufferSize: added
+
+# summary
+v1.7.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,134 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_wrapper.go:29:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## compatible changes
+BidiStreamingClient: added
+BidiStreamingServer: added
+ClientStreamingClient: added
+ClientStreamingServer: added
+GenericClientStream: added
+GenericServerStream: added
+MaxHeaderListSizeDialOption: added
+MaxHeaderListSizeServerOption: added
+ServerStreamingClient: added
+ServerStreamingServer: added
+SupportPackageIsVersion9: added
+
+# go.stablerpc.io/grpc/balancer/endpointsharding
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/benchmark
+## incompatible changes
+DoByteBufStreamingRoundTrip: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error to func(go.stablerpc.io/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error
+DoStreamingRoundTrip: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error to func(go.stablerpc.io/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error
+DoStreamingRoundTripPreloaded: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, any) error to func(go.stablerpc.io/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, any) error
+
+# go.stablerpc.io/grpc/credentials
+## incompatible changes
+OtherChannelzSecurityValue.Value: changed from google.golang.org/protobuf/runtime/protoiface.MessageV1 to google.golang.org/protobuf/reflect/protoreflect.ProtoMessage
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## incompatible changes
+BenchmarkServiceClient.StreamingBothWays: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (BenchmarkService_StreamingBothWaysClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.BidiStreamingClient[SimpleRequest, SimpleResponse], error)
+BenchmarkServiceClient.StreamingCall: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (BenchmarkService_StreamingCallClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.BidiStreamingClient[SimpleRequest, SimpleResponse], error)
+BenchmarkServiceClient.StreamingFromClient: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (BenchmarkService_StreamingFromClientClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.ClientStreamingClient[SimpleRequest, SimpleResponse], error)
+BenchmarkServiceClient.StreamingFromServer: changed from func(context.Context, *SimpleRequest, ...go.stablerpc.io/grpc.CallOption) (BenchmarkService_StreamingFromServerClient, error) to func(context.Context, *SimpleRequest, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.ServerStreamingClient[SimpleResponse], error)
+BenchmarkServiceServer.StreamingBothWays: changed from func(BenchmarkService_StreamingBothWaysServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]) error
+BenchmarkServiceServer.StreamingCall: changed from func(BenchmarkService_StreamingCallServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]) error
+BenchmarkServiceServer.StreamingFromClient: changed from func(BenchmarkService_StreamingFromClientServer) error to func(go.stablerpc.io/grpc.ClientStreamingServer[SimpleRequest, SimpleResponse]) error
+BenchmarkServiceServer.StreamingFromServer: changed from func(*SimpleRequest, BenchmarkService_StreamingFromServerServer) error to func(*SimpleRequest, go.stablerpc.io/grpc.ServerStreamingServer[SimpleResponse]) error
+BenchmarkService_StreamingBothWaysClient: changed from BenchmarkService_StreamingBothWaysClient to go.stablerpc.io/grpc.BidiStreamingClient[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingBothWaysServer: changed from BenchmarkService_StreamingBothWaysServer to go.stablerpc.io/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingCallClient: changed from BenchmarkService_StreamingCallClient to go.stablerpc.io/grpc.BidiStreamingClient[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingCallServer: changed from BenchmarkService_StreamingCallServer to go.stablerpc.io/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingFromClientClient: changed from BenchmarkService_StreamingFromClientClient to go.stablerpc.io/grpc.ClientStreamingClient[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingFromClientServer: changed from BenchmarkService_StreamingFromClientServer to go.stablerpc.io/grpc.ClientStreamingServer[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingFromServerClient: changed from BenchmarkService_StreamingFromServerClient to go.stablerpc.io/grpc.ServerStreamingClient[SimpleResponse]
+BenchmarkService_StreamingFromServerServer: changed from BenchmarkService_StreamingFromServerServer to go.stablerpc.io/grpc.ServerStreamingServer[SimpleResponse]
+TestServiceClient.FullDuplexCall: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (TestService_FullDuplexCallClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.BidiStreamingClient[StreamingOutputCallRequest, StreamingOutputCallResponse], error)
+TestServiceClient.HalfDuplexCall: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (TestService_HalfDuplexCallClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.BidiStreamingClient[StreamingOutputCallRequest, StreamingOutputCallResponse], error)
+TestServiceClient.StreamingInputCall: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (TestService_StreamingInputCallClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.ClientStreamingClient[StreamingInputCallRequest, StreamingInputCallResponse], error)
+TestServiceClient.StreamingOutputCall: changed from func(context.Context, *StreamingOutputCallRequest, ...go.stablerpc.io/grpc.CallOption) (TestService_StreamingOutputCallClient, error) to func(context.Context, *StreamingOutputCallRequest, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.ServerStreamingClient[StreamingOutputCallResponse], error)
+TestServiceServer.FullDuplexCall: changed from func(TestService_FullDuplexCallServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]) error
+TestServiceServer.HalfDuplexCall: changed from func(TestService_HalfDuplexCallServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]) error
+TestServiceServer.StreamingInputCall: changed from func(TestService_StreamingInputCallServer) error to func(go.stablerpc.io/grpc.ClientStreamingServer[StreamingInputCallRequest, StreamingInputCallResponse]) error
+TestServiceServer.StreamingOutputCall: changed from func(*StreamingOutputCallRequest, TestService_StreamingOutputCallServer) error to func(*StreamingOutputCallRequest, go.stablerpc.io/grpc.ServerStreamingServer[StreamingOutputCallResponse]) error
+TestService_FullDuplexCallClient: changed from TestService_FullDuplexCallClient to go.stablerpc.io/grpc.BidiStreamingClient[StreamingOutputCallRequest, StreamingOutputCallResponse]
+TestService_FullDuplexCallServer: changed from TestService_FullDuplexCallServer to go.stablerpc.io/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]
+TestService_HalfDuplexCallClient: changed from TestService_HalfDuplexCallClient to go.stablerpc.io/grpc.BidiStreamingClient[StreamingOutputCallRequest, StreamingOutputCallResponse]
+TestService_HalfDuplexCallServer: changed from TestService_HalfDuplexCallServer to go.stablerpc.io/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]
+TestService_StreamingInputCallClient: changed from TestService_StreamingInputCallClient to go.stablerpc.io/grpc.ClientStreamingClient[StreamingInputCallRequest, StreamingInputCallResponse]
+TestService_StreamingInputCallServer: changed from TestService_StreamingInputCallServer to go.stablerpc.io/grpc.ClientStreamingServer[StreamingInputCallRequest, StreamingInputCallResponse]
+TestService_StreamingOutputCallClient: changed from TestService_StreamingOutputCallClient to go.stablerpc.io/grpc.ServerStreamingClient[StreamingOutputCallResponse]
+TestService_StreamingOutputCallServer: changed from TestService_StreamingOutputCallServer to go.stablerpc.io/grpc.ServerStreamingServer[StreamingOutputCallResponse]
+UnimplementedBenchmarkServiceServer.StreamingBothWays: changed from func(BenchmarkService_StreamingBothWaysServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]) error
+UnimplementedBenchmarkServiceServer.StreamingCall: changed from func(BenchmarkService_StreamingCallServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]) error
+UnimplementedBenchmarkServiceServer.StreamingFromClient: changed from func(BenchmarkService_StreamingFromClientServer) error to func(go.stablerpc.io/grpc.ClientStreamingServer[SimpleRequest, SimpleResponse]) error
+UnimplementedBenchmarkServiceServer.StreamingFromServer: changed from func(*SimpleRequest, BenchmarkService_StreamingFromServerServer) error to func(*SimpleRequest, go.stablerpc.io/grpc.ServerStreamingServer[SimpleResponse]) error
+UnimplementedTestServiceServer.FullDuplexCall: changed from func(TestService_FullDuplexCallServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]) error
+UnimplementedTestServiceServer.HalfDuplexCall: changed from func(TestService_HalfDuplexCallServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]) error
+UnimplementedTestServiceServer.StreamingInputCall: changed from func(TestService_StreamingInputCallServer) error to func(go.stablerpc.io/grpc.ClientStreamingServer[StreamingInputCallRequest, StreamingInputCallResponse]) error
+UnimplementedTestServiceServer.StreamingOutputCall: changed from func(*StreamingOutputCallRequest, TestService_StreamingOutputCallServer) error to func(*StreamingOutputCallRequest, go.stablerpc.io/grpc.ServerStreamingServer[StreamingOutputCallResponse]) error
+UnimplementedWorkerServiceServer.RunClient: changed from func(WorkerService_RunClientServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[ClientArgs, ClientStatus]) error
+UnimplementedWorkerServiceServer.RunServer: changed from func(WorkerService_RunServerServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[ServerArgs, ServerStatus]) error
+WorkerServiceClient.RunClient: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (WorkerService_RunClientClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.BidiStreamingClient[ClientArgs, ClientStatus], error)
+WorkerServiceClient.RunServer: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (WorkerService_RunServerClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.BidiStreamingClient[ServerArgs, ServerStatus], error)
+WorkerServiceServer.RunClient: changed from func(WorkerService_RunClientServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[ClientArgs, ClientStatus]) error
+WorkerServiceServer.RunServer: changed from func(WorkerService_RunServerServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[ServerArgs, ServerStatus]) error
+WorkerService_RunClientClient: changed from WorkerService_RunClientClient to go.stablerpc.io/grpc.BidiStreamingClient[ClientArgs, ClientStatus]
+WorkerService_RunClientServer: changed from WorkerService_RunClientServer to go.stablerpc.io/grpc.BidiStreamingServer[ClientArgs, ClientStatus]
+WorkerService_RunServerClient: changed from WorkerService_RunServerClient to go.stablerpc.io/grpc.BidiStreamingClient[ServerArgs, ServerStatus]
+WorkerService_RunServerServer: changed from WorkerService_RunServerServer to go.stablerpc.io/grpc.BidiStreamingServer[ServerArgs, ServerStatus]
+
+# go.stablerpc.io/grpc/interop/stress/grpc_testing
+## incompatible changes
+MetricsServiceClient.GetAllGauges: changed from func(context.Context, *EmptyMessage, ...go.stablerpc.io/grpc.CallOption) (MetricsService_GetAllGaugesClient, error) to func(context.Context, *EmptyMessage, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.ServerStreamingClient[GaugeResponse], error)
+MetricsServiceServer.GetAllGauges: changed from func(*EmptyMessage, MetricsService_GetAllGaugesServer) error to func(*EmptyMessage, go.stablerpc.io/grpc.ServerStreamingServer[GaugeResponse]) error
+MetricsService_GetAllGaugesClient: changed from MetricsService_GetAllGaugesClient to go.stablerpc.io/grpc.ServerStreamingClient[GaugeResponse]
+MetricsService_GetAllGaugesServer: changed from MetricsService_GetAllGaugesServer to go.stablerpc.io/grpc.ServerStreamingServer[GaugeResponse]
+UnimplementedMetricsServiceServer.GetAllGauges: changed from func(*EmptyMessage, MetricsService_GetAllGaugesServer) error to func(*EmptyMessage, go.stablerpc.io/grpc.ServerStreamingServer[GaugeResponse]) error
+
+# go.stablerpc.io/grpc/metadata
+## compatible changes
+MD.String: added
+
+# go.stablerpc.io/grpc/peer
+## compatible changes
+(*Peer).String: added
+
+# go.stablerpc.io/grpc/reflection/grpc_testing
+## incompatible changes
+SearchServiceClient.StreamingSearch: changed from func(context.Context, ...go.stablerpc.io/grpc.CallOption) (SearchService_StreamingSearchClient, error) to func(context.Context, ...go.stablerpc.io/grpc.CallOption) (go.stablerpc.io/grpc.BidiStreamingClient[SearchRequest, SearchResponse], error)
+SearchServiceServer.StreamingSearch: changed from func(SearchService_StreamingSearchServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[SearchRequest, SearchResponse]) error
+SearchService_StreamingSearchClient: changed from SearchService_StreamingSearchClient to go.stablerpc.io/grpc.BidiStreamingClient[SearchRequest, SearchResponse]
+SearchService_StreamingSearchServer: changed from SearchService_StreamingSearchServer to go.stablerpc.io/grpc.BidiStreamingServer[SearchRequest, SearchResponse]
+UnimplementedSearchServiceServer.StreamingSearch: changed from func(SearchService_StreamingSearchServer) error to func(go.stablerpc.io/grpc.BidiStreamingServer[SearchRequest, SearchResponse]) error
+
+# go.stablerpc.io/grpc/reflection/grpc_testing_not_regenerate
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:33:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/resolver/dns
+## compatible changes
+SetMinResolutionInterval: added
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.64.0 is not a valid semantic version for this release.
+There are incompatible changes.

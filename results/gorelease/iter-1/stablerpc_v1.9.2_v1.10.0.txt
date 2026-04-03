@@ -1,0 +1,53 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_conn_wrapper.go:26:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## compatible changes
+CallContentSubtype: added
+CallCustomCodec: added
+
+# go.stablerpc.io/grpc/encoding
+## compatible changes
+Codec: added
+GetCodec: added
+RegisterCodec: added
+
+# go.stablerpc.io/grpc/encoding/gzip
+## compatible changes
+Name: added
+
+# go.stablerpc.io/grpc/encoding/proto
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/metadata
+## compatible changes
+AppendToOutgoingContext: added
+FromOutgoingContextRaw: added
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:23:8: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/status
+## compatible changes
+Convert: added
+
+# go.stablerpc.io/grpc/transport
+## incompatible changes
+NewServerHandlerTransport: changed from func(net/http.ResponseWriter, *net/http.Request) (ServerTransport, error) to func(net/http.ResponseWriter, *net/http.Request, go.stablerpc.io/grpc/stats.Handler) (ServerTransport, error)
+## compatible changes
+(*Stream).ContentSubtype: added
+CallHdr.ContentSubtype: added
+
+# summary
+v1.10.0 is not a valid semantic version for this release.
+There are incompatible changes.

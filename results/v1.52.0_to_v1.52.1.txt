@@ -1,0 +1,15 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.52.0" to "1.52.1"
+
+# google.golang.org/grpc/balancer/grpclb/grpclbstate
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/balancer/grpclb/state
+## compatible changes
+package added
+
+# summary
+v1.52.1 is not a valid semantic version for this release.
+There are incompatible changes.

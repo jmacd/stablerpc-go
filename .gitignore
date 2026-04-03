@@ -1,0 +1,7 @@
+output/
+opentelemetry-go-contrib/
+opentelemetry-go/
+opentelemetry-collector/
+opentelemetry-collector-contrib/
+grpc-go/
+cmd/generate-terminal-release/generate-terminal-release

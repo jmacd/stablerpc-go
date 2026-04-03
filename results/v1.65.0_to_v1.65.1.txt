@@ -1,0 +1,7 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.65.0" to "1.65.1"
+
+# summary
+v1.65.1 is not a valid semantic version for this release.
+There are incompatible changes.

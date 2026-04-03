@@ -1,0 +1,22 @@
+# google.golang.org/grpc
+## incompatible changes
+ServiceConfig.LB: removed
+Version: value changed from "1.62.2" to "1.63.0"
+WithChannelzParentID: changed from func(*google.golang.org/grpc/channelz.Identifier) DialOption to func(google.golang.org/grpc/channelz.Identifier) DialOption
+## compatible changes
+(*ClientConn).CanonicalTarget: added
+NewClient: added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+BuildOptions.ChannelzParentID: removed
+## compatible changes
+BuildOptions.ChannelzParent: added
+
+# google.golang.org/grpc/resolver/dns
+## compatible changes
+SetResolvingTimeout: added
+
+# summary
+v1.63.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,31 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.36.1" to "1.37.0"
+
+# google.golang.org/grpc/admin
+## compatible changes
+package added
+
+# google.golang.org/grpc/admin/test
+## compatible changes
+package added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+ClientConn.UpdateAddresses: added
+
+# google.golang.org/grpc/channelz/service
+## incompatible changes
+RegisterChannelzServiceToServer: changed from func(*google.golang.org/grpc.Server) to func(google.golang.org/grpc.ServiceRegistrar)
+
+# google.golang.org/grpc/xds/csds
+## compatible changes
+package added
+
+# google.golang.org/grpc/xds/googledirectpath
+## compatible changes
+package added
+
+# summary
+v1.37.0 is not a valid semantic version for this release.
+There are incompatible changes.

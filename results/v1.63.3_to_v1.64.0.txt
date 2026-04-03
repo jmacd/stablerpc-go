@@ -1,0 +1,118 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.63.3" to "1.64.0"
+## compatible changes
+BidiStreamingClient: added
+BidiStreamingServer: added
+ClientStreamingClient: added
+ClientStreamingServer: added
+GenericClientStream: added
+GenericServerStream: added
+MaxHeaderListSizeDialOption: added
+MaxHeaderListSizeServerOption: added
+ServerStreamingClient: added
+ServerStreamingServer: added
+SupportPackageIsVersion9: added
+
+# google.golang.org/grpc/balancer/endpointsharding
+## compatible changes
+package added
+
+# google.golang.org/grpc/benchmark
+## incompatible changes
+DoByteBufStreamingRoundTrip: changed from func(google.golang.org/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error to func(google.golang.org/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error
+DoStreamingRoundTrip: changed from func(google.golang.org/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error to func(google.golang.org/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, int, int) error
+DoStreamingRoundTripPreloaded: changed from func(google.golang.org/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, any) error to func(google.golang.org/grpc/interop/grpc_testing.BenchmarkService_StreamingCallClient, any) error
+
+# google.golang.org/grpc/credentials
+## incompatible changes
+OtherChannelzSecurityValue.Value: changed from google.golang.org/protobuf/runtime/protoiface.MessageV1 to google.golang.org/protobuf/reflect/protoreflect.ProtoMessage
+
+# google.golang.org/grpc/interop/grpc_testing
+## incompatible changes
+BenchmarkServiceClient.StreamingBothWays: changed from func(context.Context, ...google.golang.org/grpc.CallOption) (BenchmarkService_StreamingBothWaysClient, error) to func(context.Context, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.BidiStreamingClient[SimpleRequest, SimpleResponse], error)
+BenchmarkServiceClient.StreamingCall: changed from func(context.Context, ...google.golang.org/grpc.CallOption) (BenchmarkService_StreamingCallClient, error) to func(context.Context, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.BidiStreamingClient[SimpleRequest, SimpleResponse], error)
+BenchmarkServiceClient.StreamingFromClient: changed from func(context.Context, ...google.golang.org/grpc.CallOption) (BenchmarkService_StreamingFromClientClient, error) to func(context.Context, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.ClientStreamingClient[SimpleRequest, SimpleResponse], error)
+BenchmarkServiceClient.StreamingFromServer: changed from func(context.Context, *SimpleRequest, ...google.golang.org/grpc.CallOption) (BenchmarkService_StreamingFromServerClient, error) to func(context.Context, *SimpleRequest, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.ServerStreamingClient[SimpleResponse], error)
+BenchmarkServiceServer.StreamingBothWays: changed from func(BenchmarkService_StreamingBothWaysServer) error to func(google.golang.org/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]) error
+BenchmarkServiceServer.StreamingCall: changed from func(BenchmarkService_StreamingCallServer) error to func(google.golang.org/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]) error
+BenchmarkServiceServer.StreamingFromClient: changed from func(BenchmarkService_StreamingFromClientServer) error to func(google.golang.org/grpc.ClientStreamingServer[SimpleRequest, SimpleResponse]) error
+BenchmarkServiceServer.StreamingFromServer: changed from func(*SimpleRequest, BenchmarkService_StreamingFromServerServer) error to func(*SimpleRequest, google.golang.org/grpc.ServerStreamingServer[SimpleResponse]) error
+BenchmarkService_StreamingBothWaysClient: changed from BenchmarkService_StreamingBothWaysClient to google.golang.org/grpc.BidiStreamingClient[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingBothWaysServer: changed from BenchmarkService_StreamingBothWaysServer to google.golang.org/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingCallClient: changed from BenchmarkService_StreamingCallClient to google.golang.org/grpc.BidiStreamingClient[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingCallServer: changed from BenchmarkService_StreamingCallServer to google.golang.org/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingFromClientClient: changed from BenchmarkService_StreamingFromClientClient to google.golang.org/grpc.ClientStreamingClient[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingFromClientServer: changed from BenchmarkService_StreamingFromClientServer to google.golang.org/grpc.ClientStreamingServer[SimpleRequest, SimpleResponse]
+BenchmarkService_StreamingFromServerClient: changed from BenchmarkService_StreamingFromServerClient to google.golang.org/grpc.ServerStreamingClient[SimpleResponse]
+BenchmarkService_StreamingFromServerServer: changed from BenchmarkService_StreamingFromServerServer to google.golang.org/grpc.ServerStreamingServer[SimpleResponse]
+TestServiceClient.FullDuplexCall: changed from func(context.Context, ...google.golang.org/grpc.CallOption) (TestService_FullDuplexCallClient, error) to func(context.Context, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.BidiStreamingClient[StreamingOutputCallRequest, StreamingOutputCallResponse], error)
+TestServiceClient.HalfDuplexCall: changed from func(context.Context, ...google.golang.org/grpc.CallOption) (TestService_HalfDuplexCallClient, error) to func(context.Context, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.BidiStreamingClient[StreamingOutputCallRequest, StreamingOutputCallResponse], error)
+TestServiceClient.StreamingInputCall: changed from func(context.Context, ...google.golang.org/grpc.CallOption) (TestService_StreamingInputCallClient, error) to func(context.Context, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.ClientStreamingClient[StreamingInputCallRequest, StreamingInputCallResponse], error)
+TestServiceClient.StreamingOutputCall: changed from func(context.Context, *StreamingOutputCallRequest, ...google.golang.org/grpc.CallOption) (TestService_StreamingOutputCallClient, error) to func(context.Context, *StreamingOutputCallRequest, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.ServerStreamingClient[StreamingOutputCallResponse], error)
+TestServiceServer.FullDuplexCall: changed from func(TestService_FullDuplexCallServer) error to func(google.golang.org/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]) error
+TestServiceServer.HalfDuplexCall: changed from func(TestService_HalfDuplexCallServer) error to func(google.golang.org/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]) error
+TestServiceServer.StreamingInputCall: changed from func(TestService_StreamingInputCallServer) error to func(google.golang.org/grpc.ClientStreamingServer[StreamingInputCallRequest, StreamingInputCallResponse]) error
+TestServiceServer.StreamingOutputCall: changed from func(*StreamingOutputCallRequest, TestService_StreamingOutputCallServer) error to func(*StreamingOutputCallRequest, google.golang.org/grpc.ServerStreamingServer[StreamingOutputCallResponse]) error
+TestService_FullDuplexCallClient: changed from TestService_FullDuplexCallClient to google.golang.org/grpc.BidiStreamingClient[StreamingOutputCallRequest, StreamingOutputCallResponse]
+TestService_FullDuplexCallServer: changed from TestService_FullDuplexCallServer to google.golang.org/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]
+TestService_HalfDuplexCallClient: changed from TestService_HalfDuplexCallClient to google.golang.org/grpc.BidiStreamingClient[StreamingOutputCallRequest, StreamingOutputCallResponse]
+TestService_HalfDuplexCallServer: changed from TestService_HalfDuplexCallServer to google.golang.org/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]
+TestService_StreamingInputCallClient: changed from TestService_StreamingInputCallClient to google.golang.org/grpc.ClientStreamingClient[StreamingInputCallRequest, StreamingInputCallResponse]
+TestService_StreamingInputCallServer: changed from TestService_StreamingInputCallServer to google.golang.org/grpc.ClientStreamingServer[StreamingInputCallRequest, StreamingInputCallResponse]
+TestService_StreamingOutputCallClient: changed from TestService_StreamingOutputCallClient to google.golang.org/grpc.ServerStreamingClient[StreamingOutputCallResponse]
+TestService_StreamingOutputCallServer: changed from TestService_StreamingOutputCallServer to google.golang.org/grpc.ServerStreamingServer[StreamingOutputCallResponse]
+UnimplementedBenchmarkServiceServer.StreamingBothWays: changed from func(BenchmarkService_StreamingBothWaysServer) error to func(google.golang.org/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]) error
+UnimplementedBenchmarkServiceServer.StreamingCall: changed from func(BenchmarkService_StreamingCallServer) error to func(google.golang.org/grpc.BidiStreamingServer[SimpleRequest, SimpleResponse]) error
+UnimplementedBenchmarkServiceServer.StreamingFromClient: changed from func(BenchmarkService_StreamingFromClientServer) error to func(google.golang.org/grpc.ClientStreamingServer[SimpleRequest, SimpleResponse]) error
+UnimplementedBenchmarkServiceServer.StreamingFromServer: changed from func(*SimpleRequest, BenchmarkService_StreamingFromServerServer) error to func(*SimpleRequest, google.golang.org/grpc.ServerStreamingServer[SimpleResponse]) error
+UnimplementedTestServiceServer.FullDuplexCall: changed from func(TestService_FullDuplexCallServer) error to func(google.golang.org/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]) error
+UnimplementedTestServiceServer.HalfDuplexCall: changed from func(TestService_HalfDuplexCallServer) error to func(google.golang.org/grpc.BidiStreamingServer[StreamingOutputCallRequest, StreamingOutputCallResponse]) error
+UnimplementedTestServiceServer.StreamingInputCall: changed from func(TestService_StreamingInputCallServer) error to func(google.golang.org/grpc.ClientStreamingServer[StreamingInputCallRequest, StreamingInputCallResponse]) error
+UnimplementedTestServiceServer.StreamingOutputCall: changed from func(*StreamingOutputCallRequest, TestService_StreamingOutputCallServer) error to func(*StreamingOutputCallRequest, google.golang.org/grpc.ServerStreamingServer[StreamingOutputCallResponse]) error
+UnimplementedWorkerServiceServer.RunClient: changed from func(WorkerService_RunClientServer) error to func(google.golang.org/grpc.BidiStreamingServer[ClientArgs, ClientStatus]) error
+UnimplementedWorkerServiceServer.RunServer: changed from func(WorkerService_RunServerServer) error to func(google.golang.org/grpc.BidiStreamingServer[ServerArgs, ServerStatus]) error
+WorkerServiceClient.RunClient: changed from func(context.Context, ...google.golang.org/grpc.CallOption) (WorkerService_RunClientClient, error) to func(context.Context, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.BidiStreamingClient[ClientArgs, ClientStatus], error)
+WorkerServiceClient.RunServer: changed from func(context.Context, ...google.golang.org/grpc.CallOption) (WorkerService_RunServerClient, error) to func(context.Context, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.BidiStreamingClient[ServerArgs, ServerStatus], error)
+WorkerServiceServer.RunClient: changed from func(WorkerService_RunClientServer) error to func(google.golang.org/grpc.BidiStreamingServer[ClientArgs, ClientStatus]) error
+WorkerServiceServer.RunServer: changed from func(WorkerService_RunServerServer) error to func(google.golang.org/grpc.BidiStreamingServer[ServerArgs, ServerStatus]) error
+WorkerService_RunClientClient: changed from WorkerService_RunClientClient to google.golang.org/grpc.BidiStreamingClient[ClientArgs, ClientStatus]
+WorkerService_RunClientServer: changed from WorkerService_RunClientServer to google.golang.org/grpc.BidiStreamingServer[ClientArgs, ClientStatus]
+WorkerService_RunServerClient: changed from WorkerService_RunServerClient to google.golang.org/grpc.BidiStreamingClient[ServerArgs, ServerStatus]
+WorkerService_RunServerServer: changed from WorkerService_RunServerServer to google.golang.org/grpc.BidiStreamingServer[ServerArgs, ServerStatus]
+
+# google.golang.org/grpc/interop/stress/grpc_testing
+## incompatible changes
+MetricsServiceClient.GetAllGauges: changed from func(context.Context, *EmptyMessage, ...google.golang.org/grpc.CallOption) (MetricsService_GetAllGaugesClient, error) to func(context.Context, *EmptyMessage, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.ServerStreamingClient[GaugeResponse], error)
+MetricsServiceServer.GetAllGauges: changed from func(*EmptyMessage, MetricsService_GetAllGaugesServer) error to func(*EmptyMessage, google.golang.org/grpc.ServerStreamingServer[GaugeResponse]) error
+MetricsService_GetAllGaugesClient: changed from MetricsService_GetAllGaugesClient to google.golang.org/grpc.ServerStreamingClient[GaugeResponse]
+MetricsService_GetAllGaugesServer: changed from MetricsService_GetAllGaugesServer to google.golang.org/grpc.ServerStreamingServer[GaugeResponse]
+UnimplementedMetricsServiceServer.GetAllGauges: changed from func(*EmptyMessage, MetricsService_GetAllGaugesServer) error to func(*EmptyMessage, google.golang.org/grpc.ServerStreamingServer[GaugeResponse]) error
+
+# google.golang.org/grpc/metadata
+## compatible changes
+MD.String: added
+
+# google.golang.org/grpc/peer
+## compatible changes
+(*Peer).String: added
+
+# google.golang.org/grpc/reflection/grpc_testing
+## incompatible changes
+SearchServiceClient.StreamingSearch: changed from func(context.Context, ...google.golang.org/grpc.CallOption) (SearchService_StreamingSearchClient, error) to func(context.Context, ...google.golang.org/grpc.CallOption) (google.golang.org/grpc.BidiStreamingClient[SearchRequest, SearchResponse], error)
+SearchServiceServer.StreamingSearch: changed from func(SearchService_StreamingSearchServer) error to func(google.golang.org/grpc.BidiStreamingServer[SearchRequest, SearchResponse]) error
+SearchService_StreamingSearchClient: changed from SearchService_StreamingSearchClient to google.golang.org/grpc.BidiStreamingClient[SearchRequest, SearchResponse]
+SearchService_StreamingSearchServer: changed from SearchService_StreamingSearchServer to google.golang.org/grpc.BidiStreamingServer[SearchRequest, SearchResponse]
+UnimplementedSearchServiceServer.StreamingSearch: changed from func(SearchService_StreamingSearchServer) error to func(google.golang.org/grpc.BidiStreamingServer[SearchRequest, SearchResponse]) error
+
+# google.golang.org/grpc/reflection/grpc_testing_not_regenerate
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/resolver/dns
+## compatible changes
+SetMinResolutionInterval: added
+
+# summary
+v1.64.0 is not a valid semantic version for this release.
+There are incompatible changes.

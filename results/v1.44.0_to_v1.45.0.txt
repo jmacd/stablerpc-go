@@ -1,0 +1,34 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.44.1-dev" to "1.45.0"
+
+# google.golang.org/grpc/balancer/rls
+## compatible changes
+Name: added
+
+# google.golang.org/grpc/credentials/insecure
+## compatible changes
+NewBundle: added
+
+# google.golang.org/grpc/reflection
+## compatible changes
+ExtensionResolver: added
+NewServer: added
+ServerOptions: added
+ServiceInfoProvider: added
+
+# google.golang.org/grpc/reflection/grpc_testing_not_regenerate
+## compatible changes
+package added
+
+# google.golang.org/grpc/reflection/grpc_testingv3
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/xds/bootstrap
+## compatible changes
+package added
+
+# summary
+v1.45.0 is not a valid semantic version for this release.
+There are incompatible changes.

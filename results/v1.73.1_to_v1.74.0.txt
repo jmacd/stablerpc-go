@@ -1,0 +1,33 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.73.1" to "1.74.0-dev"
+## compatible changes
+StaticConnWindowSize: added
+StaticStreamWindowSize: added
+WithStaticConnWindowSize: added
+WithStaticStreamWindowSize: added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+Balancer.ExitIdle: added
+
+# google.golang.org/grpc/balancer/endpointsharding
+## incompatible changes
+ChildState.Balancer: changed from google.golang.org/grpc/balancer.ExitIdler to ExitIdler
+## compatible changes
+ExitIdler: added
+
+# google.golang.org/grpc/balancer/pickfirst/pickfirstleaf
+## incompatible changes
+IsManagedByPickfirst: removed
+
+# google.golang.org/grpc/mem
+## incompatible changes
+Reader.Reset: added
+
+# diagnostics
+required module google.golang.org/grpc@v1.74.0 retracted by module author: v1.74.0 was published prematurely with known issues.
+
+# summary
+v1.74.0 is not a valid semantic version for this release.
+There are incompatible changes.

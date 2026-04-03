@@ -1,0 +1,119 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_conn_wrapper.go:31:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+# go.stablerpc.io/grpc/balancer
+## compatible changes
+BuildOptions.CustomUserAgent: added
+
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
+## incompatible changes
+RegisterLoadBalancerServer: changed from func(*go.stablerpc.io/grpc.Server, LoadBalancerServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, LoadBalancerServer)
+
+# go.stablerpc.io/grpc/benchmark/grpc_testing
+## incompatible changes
+RegisterBenchmarkServiceServer: changed from func(*go.stablerpc.io/grpc.Server, BenchmarkServiceServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, BenchmarkServiceServer)
+RegisterWorkerServiceServer: changed from func(*go.stablerpc.io/grpc.Server, WorkerServiceServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, WorkerServiceServer)
+
+# go.stablerpc.io/grpc/channelz/grpc_channelz_v1
+## incompatible changes
+RegisterChannelzServer: changed from func(*go.stablerpc.io/grpc.Server, ChannelzServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, ChannelzServer)
+
+# go.stablerpc.io/grpc/credentials
+## incompatible changes
+(*CommonAuthInfo).GetCommonAuthInfo: changed from func() *CommonAuthInfo to func() CommonAuthInfo
+CheckSecurityLevel: changed from func(context.Context, SecurityLevel) error to func(AuthInfo, SecurityLevel) error
+## compatible changes
+CommonAuthInfo.GetCommonAuthInfo: added
+InvalidSecurityLevel: added
+
+# go.stablerpc.io/grpc/credentials/insecure
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/credentials/local
+## incompatible changes
+Info: removed
+
+# go.stablerpc.io/grpc/credentials/tls/certprovider
+## incompatible changes
+Builder.Build: removed
+Builder.ParseConfig: changed from func(interface{}) (StableConfig, error) to func(interface{}) (*BuildableConfig, error)
+Options: removed
+StableConfig: removed
+## compatible changes
+BuildOptions: added
+BuildableConfig: added
+NewBuildableConfig: added
+ParseConfig: added
+
+# go.stablerpc.io/grpc/credentials/tls/certprovider/pemfile
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/credentials/xds
+## compatible changes
+(*HandshakeInfo).UseFallbackCreds: added
+
+# go.stablerpc.io/grpc/health/grpc_health_v1
+## incompatible changes
+RegisterHealthServer: changed from func(*go.stablerpc.io/grpc.Server, HealthServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, HealthServer)
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## incompatible changes
+RegisterLoadBalancerStatsServiceServer: changed from func(*go.stablerpc.io/grpc.Server, LoadBalancerStatsServiceServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, LoadBalancerStatsServiceServer)
+RegisterTestServiceServer: changed from func(*go.stablerpc.io/grpc.Server, TestServiceServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, TestServiceServer)
+RegisterUnimplementedServiceServer: changed from func(*go.stablerpc.io/grpc.Server, UnimplementedServiceServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, UnimplementedServiceServer)
+
+# go.stablerpc.io/grpc/profiling/proto
+## incompatible changes
+RegisterProfilingServer: changed from func(*go.stablerpc.io/grpc.Server, ProfilingServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, ProfilingServer)
+
+# go.stablerpc.io/grpc/reflection/grpc_reflection_v1alpha
+## incompatible changes
+RegisterServerReflectionServer: changed from func(*go.stablerpc.io/grpc.Server, ServerReflectionServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, ServerReflectionServer)
+
+# go.stablerpc.io/grpc/reflection/grpc_testing
+## incompatible changes
+RegisterSearchServiceServer: changed from func(*go.stablerpc.io/grpc.Server, SearchServiceServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, SearchServiceServer)
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:29:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/resolver/manual
+## incompatible changes
+GenerateAndRegisterManualResolver: removed
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/stats/grpc_testing
+## incompatible changes
+RegisterTestServiceServer: changed from func(*go.stablerpc.io/grpc.Server, TestServiceServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, TestServiceServer)
+
+# go.stablerpc.io/grpc/stress/grpc_testing
+## incompatible changes
+RegisterMetricsServiceServer: changed from func(*go.stablerpc.io/grpc.Server, MetricsServiceServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, MetricsServiceServer)
+
+# go.stablerpc.io/grpc/test/grpc_testing
+## incompatible changes
+RegisterTestServiceServer: changed from func(*go.stablerpc.io/grpc.Server, TestServiceServer) to func(go.stablerpc.io/grpc.ServiceRegistrar, TestServiceServer)
+
+# go.stablerpc.io/grpc/xds
+## compatible changes
+GRPCServer: added
+NewGRPCServer: added
+ServeOptions: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.34.0 is not a valid semantic version for this release.
+There are incompatible changes.

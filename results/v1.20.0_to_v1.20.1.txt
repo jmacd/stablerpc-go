@@ -1,0 +1,18 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.20.0" to "1.20.1"
+
+# google.golang.org/grpc/balancer/xds/edsbalancer
+## incompatible changes
+(*EDSBalancer).HandleEDSResponse: changed from func(*github.com/envoyproxy/go-control-plane/envoy/api/v2.ClusterLoadAssignment) to func(*google.golang.org/grpc/balancer/xds/internal/proto/envoy/api/v2/eds.ClusterLoadAssignment)
+
+# diagnostics
+go.mod: go directive is missing
+go.mod: the following requirements are needed
+	golang.org/x/crypto@v0.0.0-20190308221718-c2843e01d9a2
+	golang.org/x/text@v0.3.0
+Run 'go mod tidy' to add missing requirements.
+
+# summary
+v1.20.1 is not a valid semantic version for this release.
+There are incompatible changes.

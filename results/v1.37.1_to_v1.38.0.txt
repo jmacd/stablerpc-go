@@ -1,0 +1,32 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.37.1" to "1.38.0"
+## compatible changes
+ForceServerCodec: added
+
+# google.golang.org/grpc/credentials/tls/certprovider/meshca
+## incompatible changes
+package removed
+
+# google.golang.org/grpc/reflection
+## incompatible changes
+Register: changed from func(*google.golang.org/grpc.Server) to func(GRPCServer)
+## compatible changes
+GRPCServer: added
+
+# google.golang.org/grpc/resolver
+## incompatible changes
+ClientConn.UpdateState: changed from func(State) to func(State) error
+
+# google.golang.org/grpc/xds
+## compatible changes
+ServingMode: added
+ServingModeCallback: added
+ServingModeCallbackFunc: added
+ServingModeChangeArgs: added
+ServingModeNotServing: added
+ServingModeServing: added
+
+# summary
+v1.38.0 is not a valid semantic version for this release.
+There are incompatible changes.

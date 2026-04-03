@@ -1,0 +1,80 @@
+# go.stablerpc.io/grpc
+## compatible changes
+MethodConfig: added
+NewServiceConfig: added
+Peer: added
+ServiceConfig: added
+StatsHandler: added
+UnknownServiceHandler: added
+WithAuthority: added
+WithKeepaliveParams: added
+WithMaxMsgSize: added
+WithServiceConfig: added
+WithStatsHandler: added
+
+# go.stablerpc.io/grpc/examples/helloworld/mock
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/examples/helloworld/mock/mock_helloworld
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/interop
+## incompatible changes
+DoCancelAfterBegin: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoCancelAfterFirstResponse: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoClientStreaming: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoCustomMetadata: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoEmptyStream: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoEmptyUnaryCall: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoLargeUnaryCall: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoPingPong: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoServerStreaming: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoStatusCodeAndMessage: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+DoTimeoutOnSleepingServer: changed from func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient) to func(go.stablerpc.io/grpc/interop/grpc_testing.TestServiceClient, ...go.stablerpc.io/grpc.CallOption)
+## compatible changes
+ClientNewPayload: added
+
+# go.stablerpc.io/grpc/interop/http2
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/keepalive
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/reflection/grpc_testing
+## incompatible changes
+(*Extension).GetBaz: removed
+Extension.Baz: removed
+ToBeExtened: removed
+## compatible changes
+(*Extension).GetWhatzit: added
+(*SearchRequest).GetQuery: added
+(*SearchResponse_Result).GetSnippets: added
+(*SearchResponse_Result).GetTitle: added
+(*SearchResponse_Result).GetUrl: added
+AnotherExtension: added
+E_Foo: added
+E_Frob: added
+E_Nitz: added
+Extension.Whatzit: added
+ToBeExtended: added
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+Handler: added
+NewHandlerV1: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/transport
+## compatible changes
+ConnectOptions.Authority: added
+ConnectOptions.KeepaliveParams: added
+ConnectOptions.StatsHandler: added
+ServerConfig.StatsHandler: added
+
+# summary
+v1.2.0 is not a valid semantic version for this release.
+There are incompatible changes.

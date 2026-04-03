@@ -1,0 +1,15 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.49.0" to "1.50.0"
+
+# google.golang.org/grpc/metadata
+## compatible changes
+ValueFromIncomingContext: added
+
+# google.golang.org/grpc/orca
+## compatible changes
+package added
+
+# summary
+v1.50.0 is not a valid semantic version for this release.
+There are incompatible changes.

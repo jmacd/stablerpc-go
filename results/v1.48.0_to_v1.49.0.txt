@@ -1,0 +1,16 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.48.0" to "1.49.0"
+
+# google.golang.org/grpc/balancer/weightedtarget/weightedaggregator
+## compatible changes
+(*Aggregator).PauseStateUpdates: added
+(*Aggregator).ResumeStateUpdates: added
+
+# google.golang.org/grpc/xds
+## compatible changes
+NewXDSResolverWithConfigForTesting: added
+
+# summary
+v1.49.0 is not a valid semantic version for this release.
+There are incompatible changes.

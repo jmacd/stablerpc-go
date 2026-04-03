@@ -1,0 +1,59 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_conn_wrapper.go:26:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## compatible changes
+NewLBBuilderWithFallbackTimeout: added
+PickFirstBalancerName: added
+WithBalancerName: added
+WithResolverUserOptions: added
+WithWaitForHandshake: added
+
+# go.stablerpc.io/grpc/balancer
+## incompatible changes
+ClientConn.ResolveNow: added
+## compatible changes
+DoneInfo.BytesReceived: added
+DoneInfo.BytesSent: added
+
+# go.stablerpc.io/grpc/balancer/base
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/balancer/roundrobin
+## compatible changes
+Name: added
+
+# go.stablerpc.io/grpc/codes
+## compatible changes
+(*Code).UnmarshalJSON: added
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:23:8: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/resolver/manual
+## incompatible changes
+Resolver: old is comparable, new is not
+## compatible changes
+(*Resolver).InitialAddrs: added
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/status
+## compatible changes
+Code: added
+
+# go.stablerpc.io/grpc/transport
+## incompatible changes
+NewClientTransport: changed from func(golang.org/x/net/context.Context, TargetInfo, ConnectOptions, time.Duration) (ClientTransport, error) to func(golang.org/x/net/context.Context, golang.org/x/net/context.Context, TargetInfo, ConnectOptions, func()) (ClientTransport, error)
+
+# summary
+v1.9.0 is not a valid semantic version for this release.
+There are incompatible changes.

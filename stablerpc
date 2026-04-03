@@ -1,0 +1,187 @@
+#!/bin/bash
+# stablerpc — Run go commands with stablerpc-go transparently replacing grpc-go.
+#
+# Instead of rewriting imports, this serves stablerpc-go at the
+# google.golang.org/grpc module path via a file-based GOPROXY.
+# All existing code works without modification.
+#
+# Usage:
+#   stablerpc go build ./...
+#   stablerpc go test ./...
+#   stablerpc go mod tidy
+#
+# The first run builds the proxy cache. Subsequent runs reuse it.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+STABLERPC_DIR="${STABLERPC_DIR:-$SCRIPT_DIR/output}"
+PROXY_BASE="${STABLERPC_PROXY:-/tmp/stablerpc-proxy}"
+PROXY_DIR="$PROXY_BASE/google.golang.org/grpc/@v"
+TOOLKIT="$SCRIPT_DIR/cmd/stablerpc-toolkit/stablerpc-toolkit"
+
+# ── Ensure toolkit is built ──────────────────────────────────────────
+if [ ! -x "$TOOLKIT" ]; then
+  echo "stablerpc: building toolkit..." >&2
+  (cd "$SCRIPT_DIR/cmd/stablerpc-toolkit" && go build -o stablerpc-toolkit .) || {
+    echo "stablerpc: failed to build toolkit" >&2
+    exit 1
+  }
+fi
+
+# ── Build proxy cache if needed ──────────────────────────────────────
+build_proxy() {
+  local tag="$1"
+  local info_file="$PROXY_DIR/$tag.info"
+
+  [ -f "$info_file" ] && return 0
+
+  mkdir -p "$PROXY_DIR"
+
+  # Check the tag exists in the stablerpc-go output
+  if ! git -C "$STABLERPC_DIR" rev-parse "$tag" >/dev/null 2>&1; then
+    return 1
+  fi
+
+  echo "stablerpc: caching $tag..." >&2
+
+  # .info
+  echo "{\"Version\":\"$tag\",\"Time\":\"2016-01-01T00:00:00Z\"}" > "$info_file"
+
+  # .mod — rewrite module path from go.stablerpc.io/grpc to google.golang.org/grpc
+  git -C "$STABLERPC_DIR" show "$tag:go.mod" | \
+    sed 's|module go.stablerpc.io/grpc|module google.golang.org/grpc|' > "$PROXY_DIR/$tag.mod"
+
+  # .zip — create module zip with google.golang.org/grpc path
+  local tmpdir
+  tmpdir=$(mktemp -d)
+  git -C "$STABLERPC_DIR" archive "$tag" | tar -C "$tmpdir" -x
+  # Rewrite go.mod inside the zip
+  sed -i 's|module go.stablerpc.io/grpc|module google.golang.org/grpc|' "$tmpdir/go.mod"
+  # Rewrite all go.stablerpc.io/grpc imports to google.golang.org/grpc
+  find "$tmpdir" -name "*.go" -exec sed -i \
+    's|"go.stablerpc.io/grpc"|"google.golang.org/grpc"|g;
+     s|"go.stablerpc.io/grpc/|"google.golang.org/grpc/|g' {} +
+  # Fix Version: convert func Version() string { return "X" } back to var
+  # so that grpc.Version works as a string value for Google Cloud SDKs.
+  local verfile="$tmpdir/version.go"
+  if [ -f "$verfile" ]; then
+    local ver
+    ver=$(grep 'return "' "$verfile" | sed 's/.*return "\(.*\)"/\1/')
+    if [ -n "$ver" ]; then
+      cat > "$verfile" << VEOF
+package grpc
+
+// Version is the current grpc version.
+var Version = "$ver"
+VEOF
+    fi
+  fi
+  "$TOOLKIT" modzip \
+    -module "google.golang.org/grpc" \
+    -version "$tag" \
+    -dir "$tmpdir" \
+    -out "$PROXY_DIR/$tag.zip" 2>/dev/null
+  rm -rf "$tmpdir"
+
+  # Update version list
+  ls "$PROXY_DIR"/*.info 2>/dev/null | sed 's|.*/||;s|\.info||' | sort -V > "$PROXY_DIR/list"
+}
+
+# Create a version alias: serve content from source_tag as alias_tag.
+build_proxy_alias() {
+  local alias_tag="$1"
+  local source_tag="$2"
+
+  [ -f "$PROXY_DIR/$alias_tag.info" ] && return 0
+  [ ! -f "$PROXY_DIR/$source_tag.zip" ] && return 1
+
+  mkdir -p "$PROXY_DIR"
+
+  echo "{\"Version\":\"$alias_tag\",\"Time\":\"2016-01-01T00:00:00Z\"}" > "$PROXY_DIR/$alias_tag.info"
+  cp "$PROXY_DIR/$source_tag.mod" "$PROXY_DIR/$alias_tag.mod"
+
+  # Repack the zip with the new version in the path prefix
+  local tmpdir
+  tmpdir=$(mktemp -d)
+  (cd "$tmpdir" && "$TOOLKIT" modunzip -in "$PROXY_DIR/$source_tag.zip" -out . 2>/dev/null || \
+    python3 -c "
+import zipfile, sys, os
+with zipfile.ZipFile('$PROXY_DIR/$source_tag.zip') as zf:
+    for info in zf.infolist():
+        data = zf.read(info.filename)
+        newname = info.filename.replace('@$source_tag/', '@$alias_tag/', 1)
+        os.makedirs(os.path.dirname(os.path.join('.', newname)), exist_ok=True)
+        with open(os.path.join('.', newname), 'wb') as f:
+            f.write(data)
+")
+  # Build new zip
+  "$TOOLKIT" modzip \
+    -module "google.golang.org/grpc" \
+    -version "$alias_tag" \
+    -dir "$tmpdir/google.golang.org/grpc@$alias_tag" \
+    -out "$PROXY_DIR/$alias_tag.zip" 2>/dev/null || \
+  python3 -c "
+import zipfile, os
+prefix = 'google.golang.org/grpc@$alias_tag'
+with zipfile.ZipFile('$PROXY_DIR/$alias_tag.zip', 'w') as zf:
+    base = '$tmpdir/google.golang.org/grpc@$alias_tag'
+    for root, dirs, files in os.walk(base):
+        for f in files:
+            full = os.path.join(root, f)
+            arcname = os.path.join(prefix, os.path.relpath(full, base))
+            zf.write(full, arcname)
+"
+  rm -rf "$tmpdir"
+
+  ls "$PROXY_DIR"/*.info 2>/dev/null | sed 's|.*/||;s|\.info||' | sort -V > "$PROXY_DIR/list"
+}
+
+# ── Determine which version to serve ─────────────────────────────────
+# Find the latest tag in the stablerpc output, or use a specific version.
+STABLERPC_VERSION="${STABLERPC_VERSION:-}"
+if [ -z "$STABLERPC_VERSION" ]; then
+  STABLERPC_VERSION=$(git -C "$STABLERPC_DIR" tag --sort=-version:refname | head -1)
+  if [ -z "$STABLERPC_VERSION" ]; then
+    echo "stablerpc: no tags found in $STABLERPC_DIR" >&2
+    exit 1
+  fi
+fi
+
+# Build proxy for the target version
+build_proxy "$STABLERPC_VERSION" || {
+  echo "stablerpc: version $STABLERPC_VERSION not found in stablerpc-go output" >&2
+  exit 1
+}
+
+# Also serve any version requested by go.mod files in the current project.
+# Since stablerpc-go is API-compatible across all v1.x versions, we can
+# serve any requested version using our latest content.
+if [ -f go.mod ]; then
+  for requested in $(grep 'google.golang.org/grpc ' go.mod 2>/dev/null | awk '{print $2}'); do
+    if [ "$requested" != "$STABLERPC_VERSION" ] && [ ! -f "$PROXY_DIR/$requested.info" ]; then
+      echo "stablerpc: aliasing $requested → $STABLERPC_VERSION" >&2
+      build_proxy_alias "$requested" "$STABLERPC_VERSION"
+    fi
+  done
+fi
+
+# ── Run the go command with stablerpc proxy ──────────────────────────
+export GOPROXY="file://$PROXY_BASE,https://proxy.golang.org,direct"
+export GONOSUMCHECK="google.golang.org/grpc*"
+export GONOSUMDB="google.golang.org/grpc*"
+# Use a separate module cache so the real grpc-go doesn't shadow ours.
+export GOMODCACHE="${STABLERPC_MODCACHE:-/tmp/stablerpc-modcache}"
+
+# Remove grpc checksums from go.sum files — our content is different.
+# Then re-download to populate correct checksums from our proxy.
+for sumfile in $(find . -maxdepth 3 -name "go.sum" 2>/dev/null); do
+  if grep -q "google.golang.org/grpc " "$sumfile" 2>/dev/null; then
+    sed -i '/^google\.golang\.org\/grpc /d' "$sumfile"
+  fi
+done
+
+# Pre-populate go.sum by downloading our module
+go mod download google.golang.org/grpc 2>/dev/null || true
+
+exec "$@"

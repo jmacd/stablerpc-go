@@ -1,0 +1,10 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.74.0-dev" to "1.74.1-dev"
+
+# diagnostics
+required module google.golang.org/grpc@v1.74.1 retracted by module author: v1.74.0 was published prematurely with known issues.
+
+# summary
+v1.74.1 is not a valid semantic version for this release.
+There are incompatible changes.

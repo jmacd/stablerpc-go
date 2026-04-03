@@ -1,0 +1,22 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.45.0" to "1.46.0"
+WithBalancerName: removed
+WithChannelzParentID: changed from func(int64) DialOption to func(*google.golang.org/grpc/channelz.Identifier) DialOption
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+BuildOptions.ChannelzParentID: changed from int64 to *google.golang.org/grpc/channelz.Identifier
+
+# google.golang.org/grpc/channelz
+## compatible changes
+package added
+
+# google.golang.org/grpc/resolver
+## compatible changes
+Address.Equal: added
+Address.String: added
+
+# summary
+v1.46.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,92 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.57.2" to "1.58.0"
+## compatible changes
+SharedWriteBuffer: added
+WithSharedWriteBuffer: added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+NewSubConnOptions: old is comparable, new is not
+SubConn.Shutdown: added
+## compatible changes
+NewSubConnOptions.StateListener: added
+
+# google.golang.org/grpc/balancer/leastrequest
+## compatible changes
+package added
+
+# google.golang.org/grpc/benchmark/stats
+## incompatible changes
+MaxFeatureIndex: value changed from 18 to 19
+## compatible changes
+Features.SharedWriteBuffer: added
+SharedWriteBuffer: added
+
+# google.golang.org/grpc/interop
+## incompatible changes
+DoSoakTest: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, []google.golang.org/grpc.DialOption, bool, int, int, time.Duration, time.Duration, time.Time) to func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, []google.golang.org/grpc.DialOption, bool, int, int, int, int, time.Duration, time.Duration, time.Time)
+
+# google.golang.org/grpc/interop/grpc_testing
+## incompatible changes
+XdsUpdateHealthServiceClient.SendHookRequest: added
+## compatible changes
+(*LoadBalancerStatsRequest).GetMetadataKeys: added
+(*LoadBalancerStatsResponse).GetMetadatasByPeer: added
+HookRequest: added
+HookRequestCommand: added
+HookRequestCommand_RETURN: added
+HookRequestCommand_START: added
+HookRequestCommand_STOP: added
+HookRequestCommand_name: added
+HookRequestCommand_value: added
+HookResponse: added
+HookServiceClient: added
+HookServiceServer: added
+HookService_Hook_FullMethodName: added
+HookService_ServiceDesc: added
+LoadBalancerStatsRequest.MetadataKeys: added
+LoadBalancerStatsResponse.MetadatasByPeer: added
+LoadBalancerStatsResponse_Initial: added
+LoadBalancerStatsResponse_MetadataByPeer: added
+LoadBalancerStatsResponse_MetadataEntry: added
+LoadBalancerStatsResponse_MetadataType: added
+LoadBalancerStatsResponse_MetadataType_name: added
+LoadBalancerStatsResponse_MetadataType_value: added
+LoadBalancerStatsResponse_RpcMetadata: added
+LoadBalancerStatsResponse_Trailing: added
+MemorySize: added
+NewHookServiceClient: added
+RegisterHookServiceServer: added
+UnimplementedHookServiceServer: added
+UnimplementedXdsUpdateHealthServiceServer.SendHookRequest: added
+UnsafeHookServiceServer: added
+XdsUpdateHealthServiceServer.SendHookRequest: added
+XdsUpdateHealthService_SendHookRequest_FullMethodName: added
+
+# google.golang.org/grpc/resolver
+## incompatible changes
+Address.Type: removed
+AddressType: removed
+Backend: removed
+GRPCLB: removed
+UnregisterForTesting: removed
+## compatible changes
+Endpoint: added
+State.Endpoints: added
+
+# google.golang.org/grpc/resolver/manual
+## compatible changes
+Resolver.UpdateStateCallback: added
+
+# google.golang.org/grpc/stats
+## compatible changes
+PickerUpdated: added
+
+# google.golang.org/grpc/xds
+## incompatible changes
+NewGRPCServer: changed from func(...google.golang.org/grpc.ServerOption) *GRPCServer to func(...google.golang.org/grpc.ServerOption) (*GRPCServer, error)
+
+# summary
+v1.58.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,15 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.35.1" to "1.36.0"
+
+# google.golang.org/grpc/interop/grpc_testing
+## compatible changes
+(*ClientConfigureRequest).GetTimeoutSec: added
+(*LoadBalancerAccumulatedStatsResponse).GetStatsPerMethod: added
+ClientConfigureRequest.TimeoutSec: added
+LoadBalancerAccumulatedStatsResponse.StatsPerMethod: added
+LoadBalancerAccumulatedStatsResponse_MethodStats: added
+
+# summary
+v1.36.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,28 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.72.3" to "1.73.0"
+## compatible changes
+AuthorityOverrideCallOption: added
+CallAuthority: added
+
+# google.golang.org/grpc/balancer/ringhash
+## compatible changes
+package added
+
+# google.golang.org/grpc/credentials
+## compatible changes
+AuthorityValidator: added
+NewContextWithRequestInfo: added
+TLSInfo.ValidateAuthority: added
+
+# google.golang.org/grpc/health
+## incompatible changes
+./grpc_health_v1.UnimplementedHealthServer.List, method set of Server: removed
+
+# google.golang.org/grpc/stats
+## compatible changes
+RPCTagInfo.NameResolutionDelay: added
+
+# summary
+v1.73.0 is not a valid semantic version for this release.
+There are incompatible changes.

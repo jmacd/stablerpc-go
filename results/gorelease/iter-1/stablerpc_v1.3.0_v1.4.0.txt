@@ -1,0 +1,62 @@
+# go.stablerpc.io/grpc
+## compatible changes
+(*ClientConn).GetMethodConfig: added
+EmptyCallOption: added
+InitialConnWindowSize: added
+InitialWindowSize: added
+MaxCallRecvMsgSize: added
+MaxCallSendMsgSize: added
+MaxRecvMsgSize: added
+MaxSendMsgSize: added
+PerRPCCredentials: added
+WithDefaultCallOptions: added
+WithInitialConnWindowSize: added
+WithInitialWindowSize: added
+
+# go.stablerpc.io/grpc/examples/helloworld/mock
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/examples/helloworld/mock/mock_helloworld
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/examples/helloworld/mock_helloworld
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/examples/route_guide/mock_routeguide
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+RPCTagInfo.FailFast: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/stats/grpc_testing
+## incompatible changes
+TestServiceClient.ClientStreamCall: added
+TestServiceClient.ServerStreamCall: added
+TestServiceServer.ClientStreamCall: added
+TestServiceServer.ServerStreamCall: added
+## compatible changes
+(*SimpleRequest).GetId: added
+(*SimpleResponse).GetId: added
+TestService_ClientStreamCallClient: added
+TestService_ClientStreamCallServer: added
+TestService_ServerStreamCallClient: added
+TestService_ServerStreamCallServer: added
+
+# go.stablerpc.io/grpc/transport
+## compatible changes
+CallHdr.Creds: added
+ConnectOptions.InitialConnWindowSize: added
+ConnectOptions.InitialWindowSize: added
+ServerConfig.InitialConnWindowSize: added
+ServerConfig.InitialWindowSize: added
+
+# summary
+v1.4.0 is not a valid semantic version for this release.
+There are incompatible changes.

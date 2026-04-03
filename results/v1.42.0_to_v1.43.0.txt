@@ -1,0 +1,19 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.42.0" to "1.43.0"
+
+# google.golang.org/grpc/balancer
+## compatible changes
+BuildOptions.Authority: added
+
+# google.golang.org/grpc/balancer/weightedtarget
+## compatible changes
+package added
+
+# google.golang.org/grpc/balancer/weightedtarget/weightedaggregator
+## compatible changes
+package added
+
+# summary
+v1.43.0 is not a valid semantic version for this release.
+There are incompatible changes.

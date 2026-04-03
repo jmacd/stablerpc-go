@@ -1,0 +1,49 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_conn_wrapper.go:30:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+# go.stablerpc.io/grpc/balancer/rls
+## compatible changes
+Name: added
+
+# go.stablerpc.io/grpc/credentials/insecure
+## compatible changes
+NewBundle: added
+
+# go.stablerpc.io/grpc/reflection
+## compatible changes
+ExtensionResolver: added
+NewServer: added
+ServerOptions: added
+ServiceInfoProvider: added
+
+# go.stablerpc.io/grpc/reflection/grpc_testing_not_regenerate
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/reflection/grpc_testingv3
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:30:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/xds/bootstrap
+## compatible changes
+package added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.45.0 is not a valid semantic version for this release.
+There are incompatible changes.

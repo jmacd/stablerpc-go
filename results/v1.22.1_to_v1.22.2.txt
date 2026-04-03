@@ -1,0 +1,15 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.22.1" to "1.22.2"
+
+# diagnostics
+go.mod: go directive is missing
+go.mod: the following requirements are needed
+	golang.org/x/crypto@v0.0.0-20190308221718-c2843e01d9a2
+	golang.org/x/sync@v0.0.0-20190423024810-112230192c58
+	golang.org/x/text@v0.3.0
+Run 'go mod tidy' to add missing requirements.
+
+# summary
+v1.22.2 is not a valid semantic version for this release.
+There are incompatible changes.

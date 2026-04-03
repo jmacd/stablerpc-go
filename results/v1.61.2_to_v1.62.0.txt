@@ -1,0 +1,40 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.61.2" to "1.62.0"
+## compatible changes
+StaticMethod: added
+StaticMethodCallOption: added
+SupportPackageIsVersion8: added
+
+# google.golang.org/grpc/interop
+## incompatible changes
+DoCancelAfterBegin: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoCancelAfterFirstResponse: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoClientStreaming: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoComputeEngineChannelCredentials: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string)
+DoComputeEngineCreds: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, string) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, string)
+DoCustomMetadata: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoEmptyStream: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoEmptyUnaryCall: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoGoogleDefaultCredentials: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string)
+DoJWTTokenCreds: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string)
+DoLargeUnaryCall: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoORCAOOBTest: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient)
+DoORCAPerRPCTest: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient)
+DoOauth2TokenCreds: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, string) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, string)
+DoPerRPCCreds: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, string) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, string)
+DoPickFirstUnary: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient)
+DoPingPong: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoServerStreaming: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoServiceAccountCreds: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, string) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, string)
+DoSoakTest: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, []google.golang.org/grpc.DialOption, bool, int, int, int, int, time.Duration, time.Duration, time.Time) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, string, []google.golang.org/grpc.DialOption, bool, int, int, int, int, time.Duration, time.Duration)
+DoSpecialStatusMessage: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoStatusCodeAndMessage: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoTimeoutOnSleepingServer: changed from func(google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.TestServiceClient, ...google.golang.org/grpc.CallOption)
+DoUnimplementedMethod: changed from func(*google.golang.org/grpc.ClientConn) to func(context.Context, *google.golang.org/grpc.ClientConn)
+DoUnimplementedService: changed from func(google.golang.org/grpc/interop/grpc_testing.UnimplementedServiceClient) to func(context.Context, google.golang.org/grpc/interop/grpc_testing.UnimplementedServiceClient)
+GetToken: changed from func(string, string) *golang.org/x/oauth2.Token to func(context.Context, string, string) *golang.org/x/oauth2.Token
+
+# summary
+v1.62.0 is not a valid semantic version for this release.
+There are incompatible changes.

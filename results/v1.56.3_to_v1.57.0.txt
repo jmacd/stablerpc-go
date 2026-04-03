@@ -1,0 +1,46 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.56.3" to "1.57.0"
+## compatible changes
+NewSharedBufferPool: added
+RecvBufferPool: added
+SharedBufferPool: added
+WithRecvBufferPool: added
+
+# google.golang.org/grpc/attributes
+## compatible changes
+(*Attributes).MarshalJSON: added
+
+# google.golang.org/grpc/balancer/weightedroundrobin
+## incompatible changes
+Name: value changed from "weighted_round_robin_experimental" to "weighted_round_robin"
+
+# google.golang.org/grpc/benchmark
+## compatible changes
+DoStreamingRoundTripPreloaded: added
+PreloadMsgSizeHeader: added
+UnconstrainedStreamingDelayHeader: added
+
+# google.golang.org/grpc/benchmark/stats
+## incompatible changes
+MaxFeatureIndex: value changed from 16 to 18
+## compatible changes
+Features.Connections: added
+Features.RecvBufferPool: added
+Features.SleepBetweenRPCs: added
+RecvBufferPool: added
+SleepBetweenRPCs: added
+
+# google.golang.org/grpc/reflection
+## compatible changes
+NewServerV1: added
+RegisterV1: added
+
+# google.golang.org/grpc/resolver
+## incompatible changes
+Target.Authority: removed
+Target.Scheme: removed
+
+# summary
+v1.57.0 is not a valid semantic version for this release.
+There are incompatible changes.

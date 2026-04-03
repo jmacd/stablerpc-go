@@ -1,0 +1,104 @@
+# go.stablerpc.io/grpc
+## compatible changes
+(*ClientConn).Invoke: added
+(*ClientConn).NewStream: added
+MethodFromServerStream: added
+SupportPackageIsVersion5: added
+UseCompressor: added
+
+# go.stablerpc.io/grpc/encoding
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/encoding/gzip
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/grpclb/grpc_lb_v1
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/interop/grpc_testing
+## incompatible changes
+(*PayloadType).UnmarshalJSON: removed
+EchoStatus.Code: changed from *int32 to int32
+EchoStatus.Message: changed from *string to string
+EchoStatus.XXX_unrecognized: removed
+Empty.XXX_unrecognized: removed
+Payload.Type: changed from *PayloadType to PayloadType
+Payload.XXX_unrecognized: removed
+PayloadType.Enum: removed
+ResponseParameters.IntervalUs: changed from *int32 to int32
+ResponseParameters.Size: changed from *int32 to int32
+ResponseParameters.XXX_unrecognized: removed
+SimpleRequest.FillOauthScope: changed from *bool to bool
+SimpleRequest.FillUsername: changed from *bool to bool
+SimpleRequest.ResponseSize: changed from *int32 to int32
+SimpleRequest.ResponseType: changed from *PayloadType to PayloadType
+SimpleRequest.XXX_unrecognized: removed
+SimpleResponse.OauthScope: changed from *string to string
+SimpleResponse.Username: changed from *string to string
+SimpleResponse.XXX_unrecognized: removed
+StreamingInputCallRequest.XXX_unrecognized: removed
+StreamingInputCallResponse.AggregatedPayloadSize: changed from *int32 to int32
+StreamingInputCallResponse.XXX_unrecognized: removed
+StreamingOutputCallRequest.ResponseType: changed from *PayloadType to PayloadType
+StreamingOutputCallRequest.XXX_unrecognized: removed
+StreamingOutputCallResponse.XXX_unrecognized: removed
+
+# go.stablerpc.io/grpc/resolver
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/test/codec_perf
+## incompatible changes
+Buffer.XXX_unrecognized: removed
+
+# go.stablerpc.io/grpc/test/grpc_testing
+## incompatible changes
+(*PayloadType).UnmarshalJSON: removed
+Empty.XXX_unrecognized: removed
+Payload.Type: changed from *PayloadType to PayloadType
+Payload.XXX_unrecognized: removed
+PayloadType.Enum: removed
+ResponseParameters.IntervalUs: changed from *int32 to int32
+ResponseParameters.Size: changed from *int32 to int32
+ResponseParameters.XXX_unrecognized: removed
+SimpleRequest.FillOauthScope: changed from *bool to bool
+SimpleRequest.FillUsername: changed from *bool to bool
+SimpleRequest.ResponseSize: changed from *int32 to int32
+SimpleRequest.ResponseType: changed from *PayloadType to PayloadType
+SimpleRequest.XXX_unrecognized: removed
+SimpleResponse.OauthScope: changed from *string to string
+SimpleResponse.Username: changed from *string to string
+SimpleResponse.XXX_unrecognized: removed
+StreamingInputCallRequest.XXX_unrecognized: removed
+StreamingInputCallResponse.AggregatedPayloadSize: changed from *int32 to int32
+StreamingInputCallResponse.XXX_unrecognized: removed
+StreamingOutputCallRequest.ResponseType: changed from *PayloadType to PayloadType
+StreamingOutputCallRequest.XXX_unrecognized: removed
+StreamingOutputCallResponse.XXX_unrecognized: removed
+
+# go.stablerpc.io/grpc/transport
+## incompatible changes
+(*Stream).BytesSent: removed
+CallHdr.RecvCompress: removed
+ErrStreamDrain: removed
+Invalid: removed
+NoReason: removed
+TooManyPings: removed
+## compatible changes
+(*Stream).Unprocessed: added
+GoAwayInvalid: added
+GoAwayNoReason: added
+GoAwayTooManyPings: added
+TargetInfo.Authority: added
+
+# summary
+v1.8.0 is not a valid semantic version for this release.
+There are incompatible changes.

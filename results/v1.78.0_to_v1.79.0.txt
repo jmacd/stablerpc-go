@@ -1,0 +1,24 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.78.0" to "1.79.0-dev"
+
+# google.golang.org/grpc/balancer/randomsubsetting
+## compatible changes
+package added
+
+# google.golang.org/grpc/experimental
+## compatible changes
+SetDefaultBufferPool: added
+
+# google.golang.org/grpc/experimental/stats
+## incompatible changes
+MetricsRecorder.RegisterAsyncReporter: added
+MetricsRecorder.enforceMetricsRecorderEmbedding: added unexported method
+## compatible changes
+AsyncMetricReporter: added
+AsyncMetricReporterFunc: added
+UnimplementedMetricsRecorder: added
+
+# summary
+v1.79.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,15 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.25.0" to "1.25.1"
+
+# google.golang.org/grpc/resolver/dns
+## compatible changes
+package added
+
+# google.golang.org/grpc/resolver/passthrough
+## compatible changes
+package added
+
+# summary
+v1.25.1 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,25 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.60.1" to "1.61.0"
+## compatible changes
+WaitForHandlers: added
+
+# google.golang.org/grpc/credentials/tls/certprovider/pemfile
+## compatible changes
+PluginName: added
+
+# google.golang.org/grpc/metadata
+## incompatible changes
+FromOutgoingContextRaw: removed
+
+# google.golang.org/grpc/resolver
+## compatible changes
+AuthorityOverrider: added
+
+# google.golang.org/grpc/xds/bootstrap
+## incompatible changes
+Credentials.Build: changed from func(encoding/json.RawMessage) (google.golang.org/grpc/credentials.Bundle, error) to func(encoding/json.RawMessage) (google.golang.org/grpc/credentials.Bundle, func(), error)
+
+# summary
+v1.61.0 is not a valid semantic version for this release.
+There are incompatible changes.

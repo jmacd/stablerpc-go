@@ -1,0 +1,92 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_conn_wrapper.go:32:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## compatible changes
+ClientConnInterface: added
+SupportPackageIsVersion6: added
+WithResolvers: added
+
+# go.stablerpc.io/grpc/balancer/grpclb/grpc_lb_v1
+## compatible changes
+(*LoadBalanceResponse).GetFallbackResponse: added
+FallbackResponse: added
+LoadBalanceResponse_FallbackResponse: added
+
+# go.stablerpc.io/grpc/benchmark/flags
+## compatible changes
+StringSlice: added
+
+# go.stablerpc.io/grpc/benchmark/stats
+## incompatible changes
+CompModesIndex: value changed from 7 to 9
+EnableChannelzIndex: value changed from 8 to 10
+EnablePreloaderIndex: value changed from 9 to 11
+MaxFeatureIndex: value changed from 10 to 12
+## compatible changes
+Features.ReqPayloadCurve: added
+Features.RespPayloadCurve: added
+NewPayloadCurve: added
+PayloadCurve: added
+ReqPayloadCurveIndex: added
+RespPayloadCurveIndex: added
+
+# go.stablerpc.io/grpc/credentials
+## compatible changes
+(*CommonAuthInfo).GetCommonAuthInfo: added
+CheckSecurityLevel: added
+CommonAuthInfo: added
+IntegrityOnly: added
+NoSecurity: added
+PrivacyAndIntegrity: added
+RequestInfo.AuthInfo: added
+SecurityLevel: added
+TLSInfo.CommonAuthInfo: added
+TLSInfo.SecurityLevel: added
+
+# go.stablerpc.io/grpc/credentials/alts
+## compatible changes
+ClientAuthorizationCheck: added
+
+# go.stablerpc.io/grpc/examples/features/profiling/client
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/examples/features/profiling/server
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/profiling
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/profiling/cmd
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/profiling/proto
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/profiling/service
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:29:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# diagnostics
+go.sum: one or more sums are missing. Run 'go mod tidy' to add missing sums.
+
+# summary
+v1.27.0 is not a valid semantic version for this release.
+There are incompatible changes.

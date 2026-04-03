@@ -1,0 +1,79 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.25.1" to "1.26.0"
+
+# google.golang.org/grpc/attributes
+## compatible changes
+package added
+
+# google.golang.org/grpc/balancer
+## incompatible changes
+ClientConn.ResolveNow: changed from func(google.golang.org/grpc/resolver.ResolveNowOption) to func(google.golang.org/grpc/resolver.ResolveNowOptions)
+ClientConn.UpdateState: added
+## compatible changes
+PickInfo: added
+PickOptions.Ctx: added
+PickResult: added
+State: added
+SubConnState.ConnectionError: added
+TransientFailureError: added
+V2Picker: added
+
+# google.golang.org/grpc/balancer/base
+## compatible changes
+NewBalancerBuilderV2: added
+NewErrPickerV2: added
+PickerBuildInfo: added
+SubConnInfo: added
+V2PickerBuilder: added
+
+# google.golang.org/grpc/benchmark/stats
+## compatible changes
+BenchResults.GoVersion: added
+BenchResults.GrpcVersion: added
+
+# google.golang.org/grpc/interop/grpc_testing
+## compatible changes
+(*SimpleRequest).GetFillGrpclbRouteType: added
+(*SimpleResponse).GetGrpclbRouteType: added
+GrpclbRouteType: added
+GrpclbRouteType_GRPCLB_ROUTE_TYPE_BACKEND: added
+GrpclbRouteType_GRPCLB_ROUTE_TYPE_FALLBACK: added
+GrpclbRouteType_GRPCLB_ROUTE_TYPE_UNKNOWN: added
+GrpclbRouteType_name: added
+GrpclbRouteType_value: added
+SimpleRequest.FillGrpclbRouteType: added
+SimpleResponse.GrpclbRouteType: added
+
+# google.golang.org/grpc/interop/grpclb_fallback
+## compatible changes
+package added
+
+# google.golang.org/grpc/resolver
+## compatible changes
+Address.Attributes: added
+BuildOptions: added
+ResolveNowOptions: added
+State.Attributes: added
+
+# google.golang.org/grpc/resolver/manual
+## incompatible changes
+(*Resolver).Build: changed from func(google.golang.org/grpc/resolver.Target, google.golang.org/grpc/resolver.ClientConn, google.golang.org/grpc/resolver.BuildOption) (google.golang.org/grpc/resolver.Resolver, error) to func(google.golang.org/grpc/resolver.Target, google.golang.org/grpc/resolver.ClientConn, google.golang.org/grpc/resolver.BuildOptions) (google.golang.org/grpc/resolver.Resolver, error)
+(*Resolver).ResolveNow: changed from func(google.golang.org/grpc/resolver.ResolveNowOption) to func(google.golang.org/grpc/resolver.ResolveNowOptions)
+Resolver.ResolveNowCallback: changed from func(google.golang.org/grpc/resolver.ResolveNowOption) to func(google.golang.org/grpc/resolver.ResolveNowOptions)
+
+# google.golang.org/grpc/stats
+## incompatible changes
+InHeader: old is comparable, new is not
+InTrailer: old is comparable, new is not
+OutHeader: old is comparable, new is not
+OutTrailer: old is comparable, new is not
+## compatible changes
+InHeader.Header: added
+InTrailer.Trailer: added
+OutHeader.Header: added
+OutTrailer.Trailer: added
+
+# summary
+v1.26.0 is not a valid semantic version for this release.
+There are incompatible changes.

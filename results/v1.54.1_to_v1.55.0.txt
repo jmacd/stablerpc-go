@@ -1,0 +1,15 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.54.1" to "1.55.0"
+
+# google.golang.org/grpc/authz/audit
+## compatible changes
+package added
+
+# google.golang.org/grpc/test/grpc_testing
+## incompatible changes
+package removed
+
+# summary
+v1.55.0 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,9 @@
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# summary
+v1.7.4 is not a valid semantic version for this release.
+There are compatible changes, but the minor version is not incremented
+over the base version (v1.7.3).

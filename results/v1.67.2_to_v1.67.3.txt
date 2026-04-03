@@ -1,0 +1,15 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.67.2" to "1.67.3"
+
+# google.golang.org/grpc/stats/opentelemetry
+## compatible changes
+package added
+
+# google.golang.org/grpc/stats/opentelemetry/csm
+## compatible changes
+package added
+
+# summary
+v1.67.3 is not a valid semantic version for this release.
+There are incompatible changes.

@@ -1,0 +1,982 @@
+# stability-fixes.yaml — Master instruction file for stablerpc-go
+#
+# This file encodes all accumulated stability fixes (Fix A through L)
+# that are applied at every grpc-go version transition. Each step has
+# conditions that the runner evaluates against the current source.
+# Steps are skipped when conditions aren't met (e.g., the type was
+# already converted in a prior version).
+#
+# Patches (serviceconfig_compat.go, etc.) are applied separately by
+# the shell infrastructure before this file runs.
+
+transition:
+  from: "*"
+  to: "*"
+
+context: |
+  Universal stability fixes applied at every grpc-go version transition.
+  Each fix uses conditions to determine applicability. Patches from the
+  patches/ directory are applied before these fixes run.
+
+steps:
+  # ── Package qualifier rename (REMOVED in iteration 7) ───────────
+  # The root package keeps its original name `grpc`. The module path
+  # go.stablerpc.io/grpc differentiates it. No qualifier rename needed.
+
+  # ── Fix A: Seal the deprecated Stream interface ──────────────────
+  # At v1.14.0+, ClientStream/ServerStream no longer embed Stream.
+  # Only seal Stream when ClientStream still embeds it.
+  - action: seal-interface
+    description: >
+      Seal the Stream interface with an unexported privateStream() method.
+      This prevents external implementations. Also adds privateStream() to
+      all structs that implement RecvMsg in stream.go.
+    condition: "ClientStream embeds Stream in stream.go"
+    target:
+      file: stream.go
+      interface: Stream
+    seal_method: privateStream
+    marker: RecvMsg
+    skip_if_missing: true
+
+  # ── Fix D: Version const → func ─────────────────────────────────
+  # The const changes value every release, which would cause a breaking
+  # change when consumers use it in const expressions. Converting to a
+  # func makes every version's Version() compatible with all others.
+  - action: const-to-func
+    description: >
+      Convert `const Version = "X.Y.Z"` to `func Version() string`.
+    target:
+      files: [rpc_util.go, version.go]
+      symbol: Version
+    return_type: string
+    skip_if_missing: true
+    dependent_fixups:
+      - pattern: '"grpc-go/" + Version'
+        replace: '"grpc-go/" + Version()'
+      - pattern: 'const grpcUA ='
+        replace: 'var grpcUA ='
+
+  # ── Fix F: DialOption func → interface ───────────────────────────
+  # grpc-go converts this itself at v1.14.0. With hindsight, we do it
+  # from v1.0.0 so the transition at v1.14.0 is invisible.
+  - action: functype-to-interface
+    description: >
+      Convert `type DialOption func(*dialOptions)` to an interface with
+      apply method, plus EmptyDialOption and funcDialOption adapter.
+    target:
+      files: [clientconn.go, dialoptions.go]
+      type: DialOption
+    param_type: "*dialOptions"
+    method: apply
+    adapter: funcDialOption
+    constructor: newFuncDialOption
+    empty: EmptyDialOption
+    skip_if_missing: true
+    call_site_rewrites:
+      - pattern: 'opt(&cc.dopts)'
+        replace: 'opt.apply(&cc.dopts)'
+      - pattern: 'o(&cc.dopts)'
+        replace: 'o.apply(&cc.dopts)'
+
+  # ── Fix G: ServerOption func → interface ─────────────────────────
+  # grpc-go converts this at v1.21.0. With hindsight, from v1.0.0.
+  - action: functype-to-interface
+    description: >
+      Convert `type ServerOption func(*options)` to an interface with
+      apply method, plus EmptyServerOption and funcServerOption adapter.
+    target:
+      files: [server.go]
+      type: ServerOption
+    param_type: "*options"
+    method: apply
+    adapter: funcServerOption
+    constructor: newFuncServerOption
+    empty: EmptyServerOption
+    skip_if_missing: true
+    call_site_rewrites:
+      - pattern: 'o(&opts)'
+        replace: 'o.apply(&opts)'
+
+  # ── Fix H: MethodConfig pointer fields ───────────────────────────
+  # At v1.3.0 fields are bool/time.Duration/uint32; v1.4.0 changes to
+  # *bool/*time.Duration/*int. With hindsight, apply from v1.3.0.
+  - action: text-fixups
+    description: >
+      Convert MethodConfig fields from value types to pointer types.
+      WaitForReady bool → *bool, Timeout time.Duration → *time.Duration,
+      MaxReqSize uint32 → *int, MaxRespSize uint32 → *int.
+    condition: "file_contains rpc_util.go WaitForReady bool"
+    text_fixups:
+      - pattern: "WaitForReady bool"
+        replace: "WaitForReady *bool"
+        files: [rpc_util.go]
+      - pattern: "Timeout time.Duration"
+        replace: "Timeout *time.Duration"
+        files: [rpc_util.go]
+      - pattern: "MaxReqSize uint32"
+        replace: "MaxReqSize *int"
+        files: [rpc_util.go]
+      - pattern: "MaxRespSize uint32"
+        replace: "MaxRespSize *int"
+        files: [rpc_util.go]
+      - pattern: "!mc.WaitForReady"
+        replace: "!(mc.WaitForReady != nil && *mc.WaitForReady)"
+        files: [call.go, stream.go]
+      - pattern: "mc.Timeout > 0"
+        replace: "mc.Timeout != nil && *mc.Timeout > 0"
+        files: [call.go, stream.go]
+      - pattern: "WithTimeout(ctx, mc.Timeout)"
+        replace: "WithTimeout(ctx, *mc.Timeout)"
+        files: [call.go, stream.go]
+
+  # ── Fix H2: BalancerConfig Dialer field ──────────────────────────
+  # Add a func field to BalancerConfig from v1.0.5 to prevent
+  # a comparability change when grpc-go adds it at v1.4.0.
+  - action: add-field
+    description: >
+      Add Dialer field to BalancerConfig to prevent comparability break.
+    condition: "file_contains balancer.go type BalancerConfig struct"
+    target:
+      file: balancer.go
+      struct: BalancerConfig
+    field_name: Dialer
+    field_type: "func(context.Context, string) (net.Conn, error)"
+    import: net
+    skip_if_missing: true
+
+  # ── Fix E: ServiceConfig struct → sealed interface ───────────────
+  # The patches inject serviceconfig_compat.go with the interface def.
+  # This fix renames the struct and rewrites access patterns.
+  - action: struct-to-sealed-interface
+    description: >
+      Convert ServiceConfig struct to serviceConfigImpl, making the
+      public type an interface (from serviceconfig_compat.go patch).
+    condition: "file_exists serviceconfig_compat.go"
+    target:
+      file: rpc_util.go
+      struct: ServiceConfig
+    impl_name: serviceConfigImpl
+    patch_source: ""
+    field_rewrites:
+      Methods:
+        unexport: "methods"
+      LB:
+        unexport: "lbPolicy"
+    affected_files:
+      - clientconn.go
+      - service_config.go
+      - rpc_util.go
+      - dialoptions.go
+      - resolver_conn_wrapper.go
+      - resolver_wrapper.go
+      - service_config_test.go
+    skip_if_missing: true
+
+  # ── Fix E (post): Text fixups for ServiceConfig ──────────────────
+  - action: text-fixups
+    description: >
+      Additional ServiceConfig rewrites: fix struct literals, field
+      names in parseServiceConfig, return pointers.
+    condition: "file_exists serviceconfig_compat.go"
+    text_fixups:
+      - pattern: "return ServiceConfig{},"
+        replace: "return emptyServiceConfig,"
+        files: [service_config.go, rpc_util.go]
+      - pattern: "return ServiceConfig{}"
+        replace: "return emptyServiceConfig"
+        files: [service_config.go, rpc_util.go]
+      - pattern: "return serviceConfigImpl{},"
+        replace: "return emptyServiceConfig,"
+        files: [service_config.go, rpc_util.go]
+      - pattern: "return serviceConfigImpl{}"
+        replace: "return emptyServiceConfig"
+        files: [service_config.go, rpc_util.go]
+      - pattern: "sc := serviceConfigImpl{"
+        replace: "sc := &serviceConfigImpl{"
+        files: [service_config.go, rpc_util.go]
+      - pattern: "\tLB:"
+        replace: "\tlbPolicy:"
+        files: [service_config.go, rpc_util.go]
+      - pattern: "\tMethods:"
+        replace: "\tmethods:"
+        files: [service_config.go, rpc_util.go, service_config_test.go]
+      - pattern: "sc.Methods["
+        replace: "sc.methods["
+        files: [service_config.go, rpc_util.go]
+      - pattern: "sc.LB"
+        replace: "sc.lbPolicy"
+        files: [service_config.go, rpc_util.go]
+      - pattern: ".(ServiceConfig)"
+        replace: ".(*serviceConfigImpl)"
+        files: [service_config.go, rpc_util.go]
+      - pattern: '((?:cc\.)?sc)\.LB\b'
+        replace: "${1}.(*serviceConfigImpl).lbPolicy"
+        files: [clientconn.go]
+        regex: true
+      - pattern: '((?:cc\.)?sc)\.Methods\['
+        replace: "${1}.Methods()["
+        files: [clientconn.go]
+        regex: true
+      - pattern: '\.\(ServiceConfig\)\.Methods\b'
+        replace: ".(ServiceConfig).Methods()"
+        files: [clientconn.go]
+        regex: true
+      - pattern: "wantSC  *ServiceConfig"
+        replace: "wantSC  *serviceConfigImpl"
+        files: [service_config_test.go]
+      - pattern: "wantSC *ServiceConfig"
+        replace: "wantSC *serviceConfigImpl"
+        files: [service_config_test.go]
+
+  # ── Fix E (private fields): Type assertions for private access ───
+  - action: private-field-assertions
+    description: >
+      Add type assertions for private field access on ServiceConfig
+      interface values (cc.sc, sc, oldSC, newSC).
+    condition: "file_exists serviceconfig_compat.go"
+    private_field_assertions:
+      impl_name: serviceConfigImpl
+      var_names: [sc, oldSC, newSC, "cc.sc"]
+      private_fields: [stickinessMetadataKey, healthCheckConfig, rawJSONString, retryThrottling, lbConfig]
+      files: [clientconn.go, resolver_conn_wrapper.go, resolver_wrapper.go]
+
+  # ── Fix I: ChannelzMetric/RegisterChannelz unexport ──────────────
+  # DISABLED: ChannelzMetric is required by channelz.Channel interface.
+  # These symbols are marked EXPERIMENTAL and their removal is tracked
+  # in iteration 3 (v0.x module relocation).
+  # - action: text-fixups
+  #   ...
+
+  # ── Fix I2: RegisterChannelz removal ─────────────────────────────
+  # DISABLED: Same as Fix I — tracked in iteration 3.
+  # - action: text-fixups
+  #   ...
+
+  # ── Fix L: PickFirstBalancerName const → var ─────────────────────
+  # Upstream changes this from const to var at v1.65.0. With hindsight,
+  # we make it var from the start so the transition is invisible.
+  - action: const-to-var
+    description: >
+      Convert PickFirstBalancerName from const to var so the change
+      at v1.65.0 is invisible to consumers.
+    target:
+      files: [pickfirst.go, clientconn.go]
+      symbol: PickFirstBalancerName
+    skip_if_missing: true
+
+  # ── Fix C: SupportPackageIsVersion3 retention ────────────────────
+  - action: retain-const
+    description: >
+      Ensure SupportPackageIsVersion3 exists for backward compatibility
+      with generated protobuf code.
+    condition: "not_file_contains rpc_util.go SupportPackageIsVersion3"
+    target:
+      files: [rpc_util.go]
+      symbol: SupportPackageIsVersion3
+    value: "true"
+    skip_if_missing: true
+
+  # ── Fix M: Subpackage Version() call sites ──────────────────────
+  # Fix D converts `const Version` to `func Version()` in the root
+  # package. Subpackages that use `grpc.Version` as a string value
+  # need to call the function instead. Uses AST analysis to find
+  # all SelectorExpr references and wrap non-call uses.
+  - action: rewrite-value-to-call
+    description: >
+      Rewrite grpc.Version value references to grpc.Version() calls
+      in all subpackages, using AST analysis.
+    target:
+      symbol: "go.stablerpc.io/grpc"
+    pkg_name: grpc
+    new_name: Version
+    recursive: true
+    skip_if_missing: true
+
+  # ── Fix N: Subpackage PickFirstBalancerName const contexts ──────
+  # Fix L converts PickFirstBalancerName from const to var. The
+  # balancer/grpclb package uses it in a const() block which breaks.
+  # We use AST to convert that const decl to var.
+  - action: const-to-var-in-file
+    description: >
+      Convert const block containing pickFirstName to var in
+      balancer/grpclb/grpclb_config.go.
+    target:
+      files: [balancer/grpclb/grpclb_config.go]
+      symbol: pickFirstName
+    skip_if_missing: true
+
+  # ── Fix V: Comparability guards ─────────────────────────────────
+  # Structs that gain non-comparable fields later must be made
+  # non-comparable from introduction. Add _ [0]func() to prevent
+  # comparison. PLAYBOOK §7.7.
+  - action: text-fixups
+    description: >
+      Add comparability guard to balancer structs (DoneInfo, PickOptions,
+      NewSubConnOptions) to prevent "old is comparable, new is not" breaks.
+    condition: "file_contains balancer/balancer.go type DoneInfo struct"
+    text_fixups:
+      - pattern: "type DoneInfo struct {"
+        replace: "type DoneInfo struct {\n\t_ [0]func() // non-comparable"
+        files: [balancer/balancer.go]
+      - pattern: "type PickOptions struct{}"
+        replace: "type PickOptions struct{ _ [0]func() }"
+        files: [balancer/balancer.go]
+      - pattern: "type PickOptions struct {"
+        replace: "type PickOptions struct {\n\t_ [0]func() // non-comparable"
+        files: [balancer/balancer.go]
+      - pattern: "type NewSubConnOptions struct{}"
+        replace: "type NewSubConnOptions struct{ _ [0]func() }"
+        files: [balancer/balancer.go]
+      - pattern: "type NewSubConnOptions struct {"
+        replace: "type NewSubConnOptions struct {\n\t_ [0]func() // non-comparable"
+        files: [balancer/balancer.go]
+
+  - action: text-fixups
+    description: >
+      Add comparability guard to stats structs (InHeader, InTrailer,
+      OutHeader, OutTrailer).
+    condition: "file_contains stats/stats.go type InHeader struct"
+    text_fixups:
+      - pattern: "type InHeader struct {"
+        replace: "type InHeader struct {\n\t_ [0]func() // non-comparable"
+        files: [stats/stats.go]
+      - pattern: "type InTrailer struct {"
+        replace: "type InTrailer struct {\n\t_ [0]func() // non-comparable"
+        files: [stats/stats.go]
+      - pattern: "type OutHeader struct {"
+        replace: "type OutHeader struct {\n\t_ [0]func() // non-comparable"
+        files: [stats/stats.go]
+      - pattern: "type OutTrailer struct {"
+        replace: "type OutTrailer struct {\n\t_ [0]func() // non-comparable"
+        files: [stats/stats.go]
+
+  - action: text-fixups
+    description: >
+      Add comparability guard to resolver.BuildOption.
+    condition: "file_contains resolver/resolver.go type BuildOption struct"
+    text_fixups:
+      - pattern: "type BuildOption struct {"
+        replace: "type BuildOption struct {\n\t_ [0]func() // non-comparable"
+        files: [resolver/resolver.go]
+      - pattern: "type BuildOption struct{}"
+        replace: "type BuildOption struct{ _ [0]func() }"
+        files: [resolver/resolver.go]
+
+  - action: text-fixups
+    description: >
+      Add comparability guard to health proto structs.
+    condition: "file_contains health/grpc_health_v1/health.pb.go type HealthCheckRequest struct"
+    text_fixups:
+      - pattern: "type HealthCheckRequest struct {"
+        replace: "type HealthCheckRequest struct {\n\t_ [0]func() // non-comparable"
+        files: [health/grpc_health_v1/health.pb.go]
+      - pattern: "type HealthCheckResponse struct {"
+        replace: "type HealthCheckResponse struct {\n\t_ [0]func() // non-comparable"
+        files: [health/grpc_health_v1/health.pb.go]
+
+  # ── Fix X: stats struct field retention ──────────────────────────
+  # Retain struct fields removed by upstream across versions.
+
+  - action: text-fixups
+    description: >
+      Retain OutHeader.WireLength field (removed at v1.7.0).
+    condition: "not_struct_field stats/stats.go OutHeader WireLength"
+    text_fixups:
+      - pattern: "type OutHeader struct {\n\t_ [0]func() // non-comparable"
+        replace: "type OutHeader struct {\n\t_ [0]func() // non-comparable\n\t// WireLength is the wire length of header.\n\t// Deprecated: removed upstream at v1.7.0.\n\tWireLength int"
+        files: [stats/stats.go]
+
+  - action: text-fixups
+    description: >
+      Retain InPayload.Data field (removed at v1.66.0).
+    condition: "not_struct_field stats/stats.go InPayload Data"
+    text_fixups:
+      - pattern: "type InPayload struct {"
+        replace: "type InPayload struct {\n\t// Data is the serialized message payload.\n\t// Deprecated: removed upstream at v1.66.0.\n\tData []byte"
+        files: [stats/stats.go]
+
+  - action: text-fixups
+    description: >
+      Retain OutPayload.Data field (removed at v1.66.0).
+    condition: "not_struct_field stats/stats.go OutPayload Data"
+    text_fixups:
+      - pattern: "type OutPayload struct {"
+        replace: "type OutPayload struct {\n\t// Data is the serialized message payload.\n\t// Deprecated: removed upstream at v1.66.0.\n\tData []byte"
+        files: [stats/stats.go]
+
+  # ── Fix Y: resolver struct field retention ───────────────────────
+
+  - action: text-fixups
+    description: >
+      Retain BuildOption.UserOptions field (removed at v1.10.0).
+    condition: "not_struct_field resolver/resolver.go BuildOption UserOptions"
+    text_fixups:
+      - pattern: "type BuildOption struct {\n\t_ [0]func() // non-comparable"
+        replace: "type BuildOption struct {\n\t_ [0]func() // non-comparable\n\t// UserOptions can be used to pass configuration between DialOptions and the resolver.\n\t// Deprecated: removed upstream at v1.10.0.\n\tUserOptions interface{}"
+        files: [resolver/resolver.go]
+      - pattern: "type BuildOption struct{ _ [0]func() }"
+        replace: "type BuildOption struct{ _ [0]func(); UserOptions interface{} }"
+        files: [resolver/resolver.go]
+      - pattern: "type BuildOptions struct {\n\t_ [0]func() // non-comparable"
+        replace: "type BuildOptions struct {\n\t_ [0]func() // non-comparable\n\t// UserOptions can be used to pass configuration between DialOptions and the resolver.\n\t// Deprecated: removed upstream at v1.10.0.\n\tUserOptions interface{}"
+        files: [resolver/resolver.go]
+      - pattern: "type BuildOptions struct{ _ [0]func() }"
+        replace: "type BuildOptions struct{ _ [0]func(); UserOptions interface{} }"
+        files: [resolver/resolver.go]
+      - pattern: "type BuildOptions struct {"
+        replace: "type BuildOptions struct {\n\t// UserOptions can be used to pass configuration between DialOptions and the resolver.\n\t// Deprecated: removed upstream at v1.10.0.\n\tUserOptions interface{}"
+        files: [resolver/resolver.go]
+
+  - action: text-fixups
+    description: >
+      Retain Target.Scheme and Target.Authority fields (removed at v1.57.0).
+    condition: "not_struct_field resolver/resolver.go Target Scheme"
+    text_fixups:
+      - pattern: "type Target struct {"
+        replace: "type Target struct {\n\t// Deprecated: use URL.Scheme instead. Removed upstream at v1.57.0.\n\tScheme string\n\t// Deprecated: use URL.Host instead. Removed upstream at v1.57.0.\n\tAuthority string"
+        files: [resolver/resolver.go]
+
+  - action: text-fixups
+    description: >
+      Retain Address.Type field and AddressType type (removed at v1.58.0).
+    condition: "not_struct_field resolver/resolver.go Address Type"
+    text_fixups:
+      - pattern: "type Address struct {"
+        replace: "type Address struct {\n\t// Type is the type of this address.\n\t// Deprecated: use Attributes instead. Removed upstream at v1.58.0.\n\tType AddressType"
+        files: [resolver/resolver.go]
+
+  # ── Fix Z: balancer.PickResult.Metatada retention ────────────────
+
+  - action: text-fixups
+    description: >
+      Retain PickResult.Metatada typo field (renamed to Metadata at v1.56.0).
+    condition: "not_struct_field balancer/balancer.go PickResult Metatada"
+    text_fixups:
+      - pattern: "Metadata metadata.MD"
+        replace: "Metadata metadata.MD\n\t// Metatada is a deprecated misspelling of Metadata.\n\t// Deprecated: use Metadata instead.\n\tMetatada metadata.MD"
+        files: [balancer/balancer.go]
+
+  # ── BuildOptions field retention ─────────────────────────────────
+
+  - action: text-fixups
+    description: >
+      Retain BuildOptions.ChannelzParentID field (removed at v1.63.0,
+      replaced by ChannelzParent).
+    condition: "file_contains balancer/balancer.go ChannelzParent channelz.Identifier"
+    text_fixups:
+      - pattern: "type BuildOptions struct {"
+        replace: "type BuildOptions struct {\n\t// ChannelzParentID is the parent ClientConn's channelz ID.\n\t// Deprecated: use ChannelzParent instead. Removed upstream at v1.63.0.\n\tChannelzParentID *channelz.Identifier"
+        files: [balancer/balancer.go]
+
+  - action: text-fixups
+    description: >
+      Retain BuildOptions.MetricsRecorder field (removed at v1.71.0,
+      moved to ClientConn method).
+    condition: "file_contains balancer/balancer.go MetricsRecorder() estats.MetricsRecorder"
+    text_fixups:
+      - pattern: "type BuildOptions struct {"
+        replace: "type BuildOptions struct {\n\t// MetricsRecorder is the metrics recorder for balancer metrics.\n\t// Deprecated: use ClientConn.MetricsRecorder() instead. Removed upstream at v1.71.0.\n\tMetricsRecorder estats.MetricsRecorder"
+        files: [balancer/balancer.go]
+
+  # ── Post-v1.31 balancer interface sealing ────────────────────────
+  # SubConn and ClientConn are gRPC-internal (users receive, never implement).
+  # Seal them via internal/balancerseal embedding. Once sealed, gorelease
+  # treats method additions as compatible. Uses internal/ visibility rule
+  # to prevent external packages from satisfying the seal.
+  #
+  # Gate: file_exists internal/balancerseal/seal.go (v1.31.0+ patch)
+
+  - action: text-fixups
+    description: >
+      Seal balancer.SubConn and balancer.ClientConn via internal/balancerseal
+      embedding. Add seal impl to acBalancerWrapper and ccBalancerWrapper.
+    condition: "file_exists internal/balancerseal/seal.go"
+    text_fixups:
+      # Add import to balancer/balancer.go
+      - pattern: "\"go.stablerpc.io/grpc/connectivity\""
+        replace: "\"go.stablerpc.io/grpc/connectivity\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
+        files: [balancer/balancer.go]
+      # Add import to root-package implementor files
+      - pattern: "\"go.stablerpc.io/grpc/balancer\""
+        replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
+        files: [balancer_conn_wrappers.go, balancer_wrapper.go]
+      # Seal SubConn interface
+      - pattern: "type SubConn interface {"
+        replace: "type SubConn interface {\n\tbalancerseal.SubConn"
+        files: [balancer/balancer.go]
+      # Seal ClientConn interface
+      - pattern: "type ClientConn interface {"
+        replace: "type ClientConn interface {\n\tbalancerseal.ClientConn"
+        files: [balancer/balancer.go]
+      # Embed seal impl in acBalancerWrapper (SubConn implementor)
+      - pattern: "type acBalancerWrapper struct {"
+        replace: "type acBalancerWrapper struct {\n\tbalancerseal.SubConnImpl"
+        files: [balancer_conn_wrappers.go, balancer_wrapper.go]
+      # Embed seal impl in ccBalancerWrapper (ClientConn implementor)
+      - pattern: "type ccBalancerWrapper struct {"
+        replace: "type ccBalancerWrapper struct {\n\tbalancerseal.ClientConnImpl"
+        files: [balancer_conn_wrappers.go, balancer_wrapper.go]
+    skip_if_missing: true
+
+  # Also seal in gracefulswitch and xds/cds wrappers (ClientConn implementors).
+  # gracefulswitch.balancerWrapper layout changes across versions:
+  # - v1.31.0-v1.70.0: embeds balancer.Balancer only, needs ClientConnImpl
+  # - v1.71.0+: embeds balancer.ClientConn (already sealed), no seal needed
+  # Only add balancerseal when balancer.ClientConn is NOT already embedded.
+  - action: text-fixups
+    description: >
+      Add ClientConn seal to gracefulswitch (when it doesn't embed balancer.ClientConn).
+    condition: "file_exists internal/balancerseal/seal.go AND not_file_contains internal/balancer/gracefulswitch/gracefulswitch.go balancerseal.ClientConnImpl"
+    text_fixups:
+      - pattern: "\"go.stablerpc.io/grpc/balancer\""
+        replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
+        files: [internal/balancer/gracefulswitch/gracefulswitch.go]
+      - pattern: "type balancerWrapper struct {"
+        replace: "type balancerWrapper struct {\n\tbalancerseal.ClientConnImpl"
+        files: [internal/balancer/gracefulswitch/gracefulswitch.go]
+    skip_if_missing: true
+
+  - action: text-fixups
+    description: >
+      Add ClientConn seal to cds wrappers.
+    condition: "file_exists internal/balancerseal/seal.go"
+    text_fixups:
+      - pattern: "\"go.stablerpc.io/grpc/balancer\""
+        replace: "\"go.stablerpc.io/grpc/balancer\"\n\t\"go.stablerpc.io/grpc/internal/balancerseal\""
+        files:
+          - xds/internal/balancer/cdsbalancer/cdsbalancer.go
+          - internal/xds/balancer/cdsbalancer/cdsbalancer.go
+      - pattern: "type ccWrapper struct {"
+        replace: "type ccWrapper struct {\n\tbalancerseal.ClientConnImpl"
+        files:
+          - xds/internal/balancer/cdsbalancer/cdsbalancer.go
+          - internal/xds/balancer/cdsbalancer/cdsbalancer.go
+    skip_if_missing: true
+
+  # ── Balancer.ExitIdle: companion interface ───────────────────────
+  # Balancer IS user-implemented (open interface). ExitIdle at v1.74.0
+  # uses the embedded no-op base pattern (PLAYBOOK §7.5).
+  # BaseBalancer patch at v1.8.0 provides ExitIdle() default.
+
+  - action: text-fixups
+    description: >
+      Add ExitIdle() to Balancer interface and embed BaseBalancer in
+      all Balancer implementations.
+    condition: "file_exists internal/balancerseal/seal.go"
+    text_fixups:
+      - pattern: "\tClose()\n}"
+        replace: "\tClose()\n\tExitIdle()\n}"
+        files: [balancer/balancer.go]
+      - pattern: "type baseBalancer struct {"
+        replace: "type baseBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [balancer/base/balancer.go]
+      - pattern: "type pickfirstBalancer struct {"
+        replace: "type pickfirstBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [pickfirst.go, balancer/pickfirst/pickfirst.go, balancer/pickfirst/pickfirstleaf/pickfirstleaf.go]
+      - pattern: "type lbBalancer struct {"
+        replace: "type lbBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [balancer/grpclb/grpclb.go]
+      - pattern: "type rlsBalancer struct {"
+        replace: "type rlsBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [balancer/rls/internal/balancer.go, internal/balancer/rls/balancer.go]
+      - pattern: "type orcab struct {"
+        replace: "type orcab struct {\n\tbalancer.BaseBalancer"
+        files: [interop/orcalb.go]
+      - pattern: "type endpointSharding struct {"
+        replace: "type endpointSharding struct {\n\tbalancer.BaseBalancer"
+        files: [balancer/endpointsharding/endpointsharding.go]
+      - pattern: "type nopBalancer struct {"
+        replace: "type nopBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [internal/balancer/nop/nop.go]
+      - pattern: "type wrrLocalityBalancer struct {"
+        replace: "type wrrLocalityBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [xds/internal/balancer/wrrlocality/balancer.go]
+      - pattern: "type outlierDetectionBalancer struct {"
+        replace: "type outlierDetectionBalancer struct {\n\tbalancer.BaseBalancer"
+        files: [xds/internal/balancer/outlierdetection/balancer.go, internal/xds/balancer/outlierdetection/balancer.go]
+    skip_if_missing: true
+
+  # ── resolver.ClientConn.NewServiceConfig retention ───────────────
+
+  - action: text-fixups
+    description: >
+      Retain NewServiceConfig method in resolver.ClientConn interface
+      (removed at v1.60.0). Stub implementations for internal types.
+    condition: "not_file_contains resolver/resolver.go NewServiceConfig"
+    text_fixups:
+      - pattern: "\tNewAddress(addresses []Address)"
+        replace: "\t// NewServiceConfig is called by resolver to notify ClientConn a new\n\t// service config. The service config should be provided as a JSON string.\n\t//\n\t// Deprecated: Use UpdateState instead. Removed upstream at v1.60.0.\n\tNewServiceConfig(serviceConfig string)\n\tNewAddress(addresses []Address)"
+        files: [resolver/resolver.go]
+      - pattern: "func (dr *dnsDiscoveryMechanism) ParseServiceConfig"
+        replace: "// NewServiceConfig is a no-op retained for interface compatibility.\nfunc (dr *dnsDiscoveryMechanism) NewServiceConfig(string) {}\n\nfunc (dr *dnsDiscoveryMechanism) ParseServiceConfig"
+        files:
+          - xds/internal/balancer/clusterresolver/resource_resolver_dns.go
+          - internal/xds/balancer/clusterresolver/resource_resolver_dns.go
+      - pattern: "func (wcc *wrappingClientConn) NewAddress"
+        replace: "// NewServiceConfig is a no-op retained for interface compatibility.\nfunc (wcc *wrappingClientConn) NewServiceConfig(string) {}\n\nfunc (wcc *wrappingClientConn) NewAddress"
+        files: [internal/resolver/delegatingresolver/delegatingresolver.go]
+    skip_if_missing: true
+
+  # ── Seal resolver.ClientConn ─────────────────────────────────────
+  # resolver.ClientConn is library-implemented (users receive it in
+  # Builder.Build, they never implement it). Seal it with an
+  # unexported method so method additions are compatible changes.
+  # Gate: ClientConn interface exists (v1.8.0+).
+
+  - action: seal-interface
+    description: >
+      Seal resolver.ClientConn with privateResolverClientConn() method.
+    condition: "file_contains resolver/resolver.go type ClientConn interface"
+    target:
+      file: resolver/resolver.go
+      interface: ClientConn
+    seal_method: privateResolverClientConn
+    marker: ""
+    skip_if_missing: true
+
+  - action: text-fixups
+    description: >
+      Add privateResolverClientConn to ccResolverWrapper.
+    condition: "file_contains resolver/resolver.go privateResolverClientConn"
+    text_fixups:
+      - pattern: "func (ccr *ccResolverWrapper) UpdateState"
+        replace: "func (*ccResolverWrapper) privateResolverClientConn() {}\n\nfunc (ccr *ccResolverWrapper) UpdateState"
+        files: [resolver_wrapper.go, resolver_conn_wrapper.go]
+    skip_if_missing: true
+
+  - action: text-fixups
+    description: >
+      Add privateResolverClientConn to xds dnsDiscoveryMechanism.
+    condition: "file_contains resolver/resolver.go privateResolverClientConn AND file_contains xds/internal/balancer/clusterresolver/resource_resolver_dns.go resolver.ClientConn"
+    text_fixups:
+      - pattern: "func (dr *dnsDiscoveryMechanism) ParseServiceConfig"
+        replace: "func (*dnsDiscoveryMechanism) privateResolverClientConn() {}\n\nfunc (dr *dnsDiscoveryMechanism) ParseServiceConfig"
+        files:
+          - xds/internal/balancer/clusterresolver/resource_resolver_dns.go
+          - internal/xds/balancer/clusterresolver/resource_resolver_dns.go
+    skip_if_missing: true
+
+  - action: text-fixups
+    description: >
+      Add privateResolverClientConn to delegatingresolver wrappingClientConn.
+    condition: "file_contains resolver/resolver.go privateResolverClientConn AND file_contains internal/resolver/delegatingresolver/delegatingresolver.go resolver.ClientConn"
+    text_fixups:
+      - pattern: "func (wcc *wrappingClientConn) UpdateState"
+        replace: "func (*wrappingClientConn) privateResolverClientConn() {}\n\nfunc (wcc *wrappingClientConn) UpdateState"
+        files: [internal/resolver/delegatingresolver/delegatingresolver.go]
+    skip_if_missing: true
+
+  # ChannelzMetric methods on ClientConn/Server existed v1.12.0-v1.14.0
+  # with return types that change package path at v1.13.0
+  # (channelz → internal/channelz), then removed at v1.15.0.
+  # Strategy: remove the public method, add private channelzMetric +
+  # adapter type (via patches/v1.12.0/ and v1.13.0/channelz_adapter.go).
+  # Text fixups change channelz registration to use the adapter.
+  - action: remove-method
+    description: >
+      Remove ChannelzMetric from ClientConn — experimental method with
+      short lifespan, return type breaks at v1.13.0. Private adapter
+      provided by channelz_adapter.go patch.
+    condition: "file_contains clientconn.go ChannelzMetric"
+    target:
+      files: [clientconn.go]
+      struct: ClientConn
+      symbol: ChannelzMetric
+    skip_if_missing: true
+
+  - action: remove-method
+    description: >
+      Remove ChannelzMetric from Server — same rationale as ClientConn.
+    condition: "file_contains server.go ChannelzMetric"
+    target:
+      files: [server.go]
+      struct: Server
+      symbol: ChannelzMetric
+    skip_if_missing: true
+
+  - action: text-fixups
+    description: >
+      Use channelz adapter for ClientConn and Server registration
+      instead of passing cc/s directly. Adapters satisfy channelz
+      interfaces via private channelzMetric methods.
+    condition: "file_contains clientconn.go RegisterChannel(cc,"
+    text_fixups:
+      - pattern: "RegisterChannel(cc,"
+        replace: "RegisterChannel(&channelzChannel{cc},"
+        files: [clientconn.go]
+      - pattern: "RegisterServer(s,"
+        replace: "RegisterServer(&channelzServer{s},"
+        files: [server.go]
+
+  # ── Fix P: Remove RegisterChannelz (EXPERIMENTAL) ───────────────
+  # Top-level function introduced at v1.12.0, removed at v1.15.0.
+  # With hindsight, should never have been public.
+  - action: remove-func
+    description: >
+      Remove RegisterChannelz — experimental function with 3-version
+      lifetime. Present v1.12.0-v1.14.0.
+    condition: "file_contains clientconn.go RegisterChannelz"
+    target:
+      file: clientconn.go
+      symbol: RegisterChannelz
+    skip_if_missing: true
+
+  # ── Fix Q: Stabilize WithChannelzParentID signature ─────────────
+  # Signature changed at v1.46.0 (int64 → *Identifier) and v1.63.0
+  # (*Identifier → Identifier). We remove the upstream definition and
+  # let the patch file provide a stable int64 no-op wrapper.
+  - action: remove-func
+    description: >
+      Remove WithChannelzParentID from source so the patch file can
+      provide the stable int64 signature.
+    condition: "file_contains dialoptions.go channelz.Identifier"
+    target:
+      files: [dialoptions.go]
+      symbol: WithChannelzParentID
+    skip_if_missing: true
+
+  # ── Fix S: grpclb WithChannelzParentID call removal ─────────────
+  # The grpclb subpackage calls grpc.WithChannelzParentID(lb.opt.ChannelzParentID).
+  # At v1.46.0+ the parameter type changed from int64 to *channelz.Identifier,
+  # but our root patch (Fix Q) provides the int64 no-op signature. This causes
+  # a type mismatch build error in 81 transitions. Since WithChannelzParentID
+  # is a no-op, just remove the call from grpclb.
+  - action: text-fixups
+    description: >
+      Remove WithChannelzParentID call from grpclb (it's a no-op).
+    condition: "file_contains balancer/grpclb/grpclb_remote_balancer.go WithChannelzParentID"
+    text_fixups:
+      - pattern: "dopts = append(dopts, grpc.WithChannelzParentID(lb.opt.ChannelzParentID))"
+        replace: "// WithChannelzParentID removed (stablerpc: no-op)"
+        files: [balancer/grpclb/grpclb_remote_balancer.go]
+      - pattern: "dopts = append(dopts, grpc.WithChannelzParentID(lb.opt.ChannelzParent))"
+        replace: "// WithChannelzParentID removed (stablerpc: no-op)"
+        files: [balancer/grpclb/grpclb_remote_balancer.go]
+
+  # ── Fix W: status.Status type identity ──────────────────────────
+
+  # W.1: Relocate Status from status/status.go (pre-v1.29.0)
+  - action: relocate-type
+    description: >
+      Move Status type + methods to internal/statusimpl (pre-v1.29.0).
+    condition: "file_contains status/status.go type Status struct"
+    target:
+      file: status/status.go
+      symbol: Status
+    target_dir: internal/statusimpl
+    target_pkg: statusimpl
+    target_file: status_impl.go
+    import_path: go.stablerpc.io/grpc/internal/statusimpl
+    skip_if_missing: true
+
+  # W.2: v1.29.0+ — rewrite status/status.go alias to point to statusimpl
+  # instead of internal/status. The wrapper functions stay in place.
+  # internal/status/status.go gets the same alias via surgical rewrite.
+  - action: text-fixups
+    description: >
+      At v1.29.0+, rewrite status/status.go to use statusimpl.
+    condition: "file_contains status/status.go type Status = status.Status"
+    text_fixups:
+      - pattern: "type Status = status.Status"
+        replace: "type Status = statusimpl.Status"
+        files: [status/status.go]
+      - pattern: "\"go.stablerpc.io/grpc/internal/status\""
+        replace: "statusimpl \"go.stablerpc.io/grpc/internal/statusimpl\""
+        files: [status/status.go]
+      - pattern: "\tstatus."
+        replace: "\tstatusimpl."
+        files: [status/status.go]
+      - pattern: "return status."
+        replace: "return statusimpl."
+        files: [status/status.go]
+      - pattern: "(status."
+        replace: "(statusimpl."
+        files: [status/status.go]
+
+  - action: relocate-type
+    description: >
+      Move Status type from internal/status to internal/statusimpl.
+      Source file is surgically rewritten (type removed, alias added).
+    condition: "file_contains internal/status/status.go type Status struct"
+    target:
+      file: internal/status/status.go
+      symbol: Status
+    target_dir: internal/statusimpl
+    target_pkg: statusimpl
+    target_file: status_impl.go
+    import_path: go.stablerpc.io/grpc/internal/statusimpl
+    forwarding_dir: ""
+    skip_if_missing: true
+
+  # W.3: Build-tag only pre-v1.29 status/status.go (where struct was)
+  - action: text-fixups
+    description: >
+      Build-tag out status/status.go + go16/go17 variants (pre-v1.29 only).
+    condition: "not_file_contains status/status.go //go:build ignore"
+    text_fixups:
+      - pattern: "package status"
+        replace: "//go:build ignore\n\npackage status"
+        files: [status/go17.go, status/go16.go]
+
+  # W.3 removed — W.1 already build-tags status/status.go when
+  # status_forwarding.go exists (covers both pre-v1.29 and v1.29+).
+
+  # ── Fix R: MethodConfig type identity ─────────────────────────────
+  # MethodConfig moves from root to internal/serviceconfig at v1.34.0.
+  # Fix: define MethodConfig + RetryPolicy in shared internal/methodconfig
+  # package from first introduction, alias from root and internal/serviceconfig.
+  # Both sides share the same type identity: internal/methodconfig.MethodConfig.
+
+  # R.1: Remove original MethodConfig struct from root package.
+  # At v1.2.0-v1.7.x it's in rpc_util.go, at v1.8.0+ in service_config.go.
+  # Our patch provides the alias in methodconfig_alias.go.
+  - action: remove-type
+    description: >
+      Remove MethodConfig struct from rpc_util.go (early versions where
+      it was defined there). Alias is provided by methodconfig_alias.go.
+    condition: "file_contains rpc_util.go type MethodConfig struct"
+    target:
+      files: [rpc_util.go]
+      symbol: MethodConfig
+    skip_if_missing: true
+
+  - action: remove-type
+    description: >
+      Remove MethodConfig struct from service_config.go (v1.8.0+ where
+      it moved). Alias is provided by methodconfig_alias.go.
+    condition: "file_contains service_config.go type MethodConfig struct"
+    target:
+      files: [service_config.go]
+      symbol: MethodConfig
+    skip_if_missing: true
+
+  # R.2: At v1.34.0+, remove the upstream alias to internalserviceconfig.
+  # Our methodconfig_alias.go provides the correct alias to internal/methodconfig.
+  - action: text-fixups
+    description: >
+      Remove upstream MethodConfig alias to internalserviceconfig.
+    condition: "file_contains service_config.go internalserviceconfig.MethodConfig"
+    text_fixups:
+      - pattern: "type MethodConfig = internalserviceconfig.MethodConfig"
+        replace: "// MethodConfig alias provided by methodconfig_alias.go (stablerpc)."
+        files: [service_config.go]
+
+  # R.3: At v1.34.0+, remove MethodConfig and RetryPolicy structs from
+  # internal/serviceconfig (replaced by aliases in mc_alias.go patch).
+  - action: remove-type
+    description: >
+      Remove MethodConfig struct from internal/serviceconfig (v1.34.0+).
+      Replaced by alias to internal/methodconfig in mc_alias.go patch.
+    condition: "file_contains internal/serviceconfig/serviceconfig.go type MethodConfig struct"
+    target:
+      files: [internal/serviceconfig/serviceconfig.go]
+      symbol: MethodConfig
+    skip_if_missing: true
+
+  - action: remove-type
+    description: >
+      Remove RetryPolicy struct from internal/serviceconfig (v1.34.0+).
+      Replaced by alias to internal/methodconfig in mc_alias.go patch.
+    condition: "file_contains internal/serviceconfig/serviceconfig.go type RetryPolicy struct"
+    target:
+      files: [internal/serviceconfig/serviceconfig.go]
+      symbol: RetryPolicy
+    skip_if_missing: true
+
+  # R.3b: Clean up unused imports after removing MethodConfig + RetryPolicy
+  # from internal/serviceconfig. The "time" and "codes" imports were only
+  # used by those types.
+  - action: text-fixups
+    description: >
+      Remove unused time and codes imports from internal/serviceconfig
+      after MethodConfig and RetryPolicy structs are removed.
+    condition: "not_file_contains internal/serviceconfig/serviceconfig.go type MethodConfig struct"
+    text_fixups:
+      - pattern: "\t\"time\"\n"
+        replace: ""
+        files: [internal/serviceconfig/serviceconfig.go]
+      - pattern: "\t\"go.stablerpc.io/grpc/codes\"\n"
+        replace: ""
+        files: [internal/serviceconfig/serviceconfig.go]
+
+  # R.4: Rewrite unexported retryPolicy field/type to exported RetryPolicy.
+  # At v1.14.0-v1.33.3, root code uses unexported retryPolicy. Our shared
+  # package exports it as RetryPolicy (matching v1.34.0+ convention).
+  # Condition checks convertRetryPolicy (not the field, which is removed with MethodConfig).
+  - action: text-fixups
+    description: >
+      Rewrite retryPolicy (unexported) to RetryPolicy (exported) in root
+      package files. Covers field access, pointer types, struct literals,
+      and struct literal field names.
+    condition: "file_contains service_config.go convertRetryPolicy"
+    text_fixups:
+      - pattern: ".retryPolicy"
+        replace: ".RetryPolicy"
+      - pattern: "*retryPolicy"
+        replace: "*RetryPolicy"
+      - pattern: "retryPolicy{"
+        replace: "RetryPolicy{"
+      - pattern: "maxAttempts:"
+        replace: "MaxAttempts:"
+        files: [service_config.go]
+      - pattern: "initialBackoff:"
+        replace: "InitialBackoff:"
+        files: [service_config.go]
+      - pattern: "maxBackoff:"
+        replace: "MaxBackoff:"
+        files: [service_config.go]
+      - pattern: "backoffMultiplier:"
+        replace: "BackoffMultiplier:"
+        files: [service_config.go]
+      - pattern: "retryableStatusCodes:"
+        replace: "RetryableStatusCodes:"
+        files: [service_config.go]
+      - pattern: ".maxAttempts"
+        replace: ".MaxAttempts"
+      - pattern: ".initialBackoff"
+        replace: ".InitialBackoff"
+      - pattern: ".maxBackoff"
+        replace: ".MaxBackoff"
+      - pattern: ".backoffMultiplier"
+        replace: ".BackoffMultiplier"
+      - pattern: ".retryableStatusCodes"
+        replace: ".RetryableStatusCodes"
+
+  # R.5: Remove the unexported retryPolicy type definition from root.
+  # RetryPolicy is now provided by methodconfig_alias.go.
+  - action: remove-type
+    description: >
+      Remove retryPolicy struct from service_config.go (v1.14.0-v1.33.3).
+      RetryPolicy alias is provided by methodconfig_alias.go.
+    condition: "file_contains service_config.go type retryPolicy struct"
+    target:
+      files: [service_config.go]
+      symbol: retryPolicy
+    skip_if_missing: true
+
+  # R.6: At v1.34.0+, rewrite qualified serviceconfig.MethodConfig and
+  # internalserviceconfig.RetryPolicy references in root package files.
+  # Also remove the now-unused internal/serviceconfig import from stream.go.
+  - action: text-fixups
+    description: >
+      Rewrite qualified internal type references to use root aliases,
+      and clean up unused imports.
+    condition: "file_contains service_config.go internalserviceconfig.RetryPolicy"
+    text_fixups:
+      - pattern: "internalserviceconfig.RetryPolicy"
+        replace: "RetryPolicy"
+        files: [service_config.go]
+      - pattern: "serviceconfig.MethodConfig"
+        replace: "MethodConfig"
+      - pattern: "\t\"go.stablerpc.io/grpc/internal/serviceconfig\"\n"
+        replace: ""
+        files: [stream.go]
+
+previous_iteration_notes: |
+  Iteration 11 addresses the last root-package incompatible change:
+  - Fix R: MethodConfig type identity via shared internal/methodconfig package
+  Previous iterations:
+  - Fix O: ChannelzMetric — remove-method + adapter pattern ✅
+  - Patch fixes: v1.30.0 constants, naming.Resolver, v1.60.0 collision ✅
+  - Infrastructure: dedicated GOCACHE for gorelease ✅

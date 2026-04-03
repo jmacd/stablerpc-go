@@ -1,0 +1,53 @@
+# go.stablerpc.io/grpc
+## errors in base version:
+resolver_conn_wrapper.go:26:2: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## compatible changes
+WithCredentialsBundle: added
+
+# go.stablerpc.io/grpc/balancer
+## compatible changes
+BuildOptions.CredsBundle: added
+DoneInfo.Trailer: added
+NewSubConnOptions.CredsBundle: added
+PickOptions.Header: added
+
+# go.stablerpc.io/grpc/binarylog/grpc_binarylog_v1
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/credentials
+## compatible changes
+Bundle: added
+
+# go.stablerpc.io/grpc/credentials/google
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/go_vet
+## incompatible changes
+package removed
+
+# go.stablerpc.io/grpc/interop/fake_grpclb
+## compatible changes
+package added
+
+# go.stablerpc.io/grpc/resolver
+## errors in base version:
+resolver/resolver.go:23:8: could not import go.stablerpc.io/grpc/internal/resolverseal (no metadata for go.stablerpc.io/grpc/internal/resolverseal)
+
+## incompatible changes
+ClientConn.sealResolverClientConn: added unexported method
+
+# go.stablerpc.io/grpc/stats
+## compatible changes
+NewHandlerV1: added
+V1Callbacks: added
+
+# go.stablerpc.io/grpc/test/go_vet
+## compatible changes
+package added
+
+# summary
+v1.16.0 is not a valid semantic version for this release.
+There are incompatible changes.
