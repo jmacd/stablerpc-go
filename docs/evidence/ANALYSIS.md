@@ -27,8 +27,8 @@ users.
 
 grpc-go, one of the most critical dependencies in the Go ecosystem,
 does not honor this contract. An exhaustive `gorelease` analysis of
-every consecutive release from v1.15.0 through v1.79.1 shows that
-**100% of releases are flagged as incompatible** and **43% contain real,
+every consecutive release from v1.15.0 through v1.80.0 shows that
+**100% of releases are flagged as incompatible** and **39% contain real,
 substantive API breaks** — in minor and even patch releases. This has
 caused repeated, documented harm to downstream projects including etcd,
 Kubernetes, the OpenTelemetry Collector, and the broader Go community.
@@ -162,15 +162,15 @@ From [grpc-go's versioning.md](https://github.com/grpc/grpc-go/blob/master/Docum
 
 ### What actually happens
 
-An exhaustive `gorelease` analysis of 102 consecutive version pairs
-(v1.15.0 → v1.79.1) reveals:
+An exhaustive `gorelease` analysis of 142 consecutive version pairs
+(v1.15.0 → v1.80.0) reveals:
 
 | Metric | Count |
 |--------|-------|
-| Total consecutive version pairs analyzed | 102 |
-| Pairs flagged incompatible by gorelease | **102 (100%)** |
-| Pairs where the *only* issue is the `Version` constant | 58 (57%) |
-| Pairs with **real** API-breaking changes | **44 (43%)** |
+| Total consecutive version pairs analyzed | 142 |
+| Pairs flagged incompatible by gorelease | **142 (100%)** |
+| Pairs where the *only* issue is the `Version` constant | 87 (61%) |
+| Pairs with **real** API-breaking changes | **55 (39%)** |
 
 The "EXPERIMENTAL" exception has become a blanket exemption. Core
 subsystems have remained "experimental" for their entire multi-year
@@ -352,16 +352,16 @@ to absorb that harm from grpc-go.
 
 
 Exhaustive `gorelease` analysis of every consecutive semver tag pair in
-`google.golang.org/grpc` from v1.15.0 (first tag with `go.mod`) through v1.65.0.
+`google.golang.org/grpc` from v1.15.0 (first tag with `go.mod`) through v1.80.0.
 
 ## Summary
 
 | Metric | Count |
 |--------|-------|
-| Total consecutive version pairs analyzed | 102 |
-| Pairs flagged incompatible by gorelease | **102 (100%)** |
-| Pairs where the **only** incompatibility is the `Version` constant | 58 (57%) |
-| Pairs with **real** API-breaking changes (beyond `Version`) | **44 (43%)** |
+| Total consecutive version pairs analyzed | 142 |
+| Pairs flagged incompatible by gorelease | **142 (100%)** |
+| Pairs where the **only** incompatibility is the `Version` constant | 87 (61%) |
+| Pairs with **real** API-breaking changes (beyond `Version`) | **55 (39%)** |
 
 Every single release is flagged because grpc-go exports a `Version` string
 constant (`const Version = "1.X.Y"`) that changes with every release. gorelease
@@ -370,7 +370,7 @@ be used in an array type literal, making a value change a compile error). This i
 **not a bug in gorelease** — it's technically correct — but it's a false positive
 from a practical standpoint. Nobody uses `grpc.Version` in an array size.
 
-Filtering out the `Version` constant noise, **43% of all version bumps still
+Filtering out the `Version` constant noise, **39% of all version bumps still
 contain real, substantive API breaks**.
 
 ## Is the `Version` constant a gorelease bug?
@@ -516,7 +516,7 @@ So roughly **9 out of ~50 minor releases** (18%) managed to avoid real API break
    The `Version` constant flagging is technically correct but practically noisy
    for string constants.
 
-2. **grpc-go routinely ships breaking changes under v1.x.** 43% of all releases
+2. **grpc-go routinely ships breaking changes under v1.x.** 39% of all releases
    (including patches!) contain real API breaks beyond the `Version` constant.
 
 3. **The breaks are not limited to obscure packages.** Core types like
