@@ -378,7 +378,7 @@
 <section class="timeline-section">
   <div class="container">
     <h2>Breaking Changes — A Retrospective</h2>
-    <p class="subtitle">11 documented breaks, each with the hindsight fix that stablerpc-go applies. Click a card to expand.</p>
+    <p class="subtitle">Module-compatibility breaks from v1.15.0 onward, newest first. Click a card to expand.</p>
 
     <div class="controls">
       <button id="toggle-all">Expand all</button>
@@ -386,15 +386,15 @@
 
     <div class="timeline">
 
-      <!-- ────── Card 1 ────── -->
+      <!-- ────── Card 1: ExitIdle ────── -->
       <div class="card" data-severity="HIGH">
         <div class="card-header" onclick="toggleCard(this)">
           <div class="card-meta">
             <div class="card-top-row">
-              <span class="version-badge">v1.6.0</span>
+              <span class="version-badge">v1.74.0</span>
               <span class="severity severity-HIGH">HIGH</span>
             </div>
-            <div class="card-title">DialOption / ServerOption: func type → interface</div>
+            <div class="card-title">ExitIdle added to balancer.Balancer interface</div>
           </div>
           <span class="expand-icon">▸</span>
         </div>
@@ -402,76 +402,34 @@
           <div class="card-content">
             <div class="card-section">
               <h4 class="break-label">The Break</h4>
-              <p><code>DialOption</code> and <code>ServerOption</code> changed from <code>func</code> types to interfaces. All users passing function literals broke instantly.</p>
+              <p>Four years after introducing the optional <code>ExitIdler</code> companion interface, <code>ExitIdle()</code> was moved directly into <code>balancer.Balancer</code>&hairsp;—&hairsp;making it mandatory. All custom balancer implementations that hadn't opted in broke.</p>
             </div>
             <div class="card-section">
               <h4 class="fix-label">The Hindsight Fix</h4>
-              <p>Define as interfaces from day one with an adapter pattern. <code>funcDialOption</code> wraps function literals. Users write <code>grpc.WithTransportCredentials(creds)</code>&hairsp;—&hairsp;same API, but the type system can evolve.</p>
-              <div class="technique-badge">Playbook §7.3 — Functype-to-interface conversion</div>
+              <p>Seal the interface from the start with an unexported method. Use companion interfaces for new capabilities. Provide a <code>BaseBalancer</code> with no-op defaults so new methods never break existing implementations.</p>
+              <div class="technique-badge">Playbook §7.3/§7.4 — Sealed interface + companion interface</div>
             </div>
             <div class="community-links">
               <h4>Community Impact</h4>
               <ul>
-                <li><a href="https://github.com/grpc/grpc-go/issues/1277" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#1277</span> — Original report</a></li>
-                <li><a href="https://github.com/grpc/grpc-go/issues/1178" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#1178</span> — Metadata break in same era</a></li>
-                <li><a href="https://github.com/grpc-ecosystem/grpc-gateway/issues/358" target="_blank" rel="noopener"><span class="link-org">grpc-ecosystem/grpc-gateway#358</span> — grpc-gateway broke</a></li>
-                <li><a href="https://github.com/helm/helm/issues/2355" target="_blank" rel="noopener"><span class="link-org">helm/helm#2355</span> — Helm broke</a></li>
-                <li><a href="https://github.com/DataDog/dd-trace-go/issues/120" target="_blank" rel="noopener"><span class="link-org">DataDog/dd-trace-go#120</span> — Datadog broke</a></li>
-                <li><a href="https://github.com/DataDog/dd-trace-go/pull/688" target="_blank" rel="noopener"><span class="link-org">DataDog/dd-trace-go#688</span> — Datadog fix</a></li>
-                <li><a href="https://github.com/grpc-ecosystem/go-grpc-middleware/pull/38" target="_blank" rel="noopener"><span class="link-org">grpc-ecosystem/go-grpc-middleware#38</span> — Middleware fix</a></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ────── Card 2 ────── -->
-      <div class="card" data-severity="HIGH">
-        <div class="card-header" onclick="toggleCard(this)">
-          <div class="card-meta">
-            <div class="card-top-row">
-              <span class="version-badge">v1.8.0</span>
-              <span class="severity severity-HIGH">HIGH</span>
-            </div>
-            <div class="card-title">Balancer API: the eternal experiment</div>
-          </div>
-          <span class="expand-icon">▸</span>
-        </div>
-        <div class="card-body">
-          <div class="card-content">
-            <div class="card-section">
-              <h4 class="break-label">The Break</h4>
-              <p>Balancer interface redesigned. <code>Balancer</code>, <code>Address</code>, <code>BalancerConfig</code>, <code>BalancerGetOptions</code>, <code>RoundRobin</code>, <code>WithBalancer</code>, <code>AddressType</code>, <code>AddrMetadataGRPCLB</code>&hairsp;—&hairsp;all changed or removed between v1.8.0 and v1.30.0.</p>
-            </div>
-            <div class="card-section">
-              <h4 class="fix-label">The Hindsight Fix</h4>
-              <p>Declare balancer as v0.x (experimental) from introduction. Seal the interface with an unexported method. Use companion interfaces (<code>ExitIdler</code>) for new capabilities. Provide <code>BaseBalancer</code> with no-op defaults.</p>
-              <div class="technique-badge">Playbook §7.3/§7.4/§7.5 — Sealed interface + companion + embedded base</div>
-            </div>
-            <div class="community-links">
-              <h4>Community Impact</h4>
-              <ul>
-                <li><a href="https://github.com/grpc/grpc-go/issues/3798" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#3798</span> — Semver policy complaint (200+ comments)</a></li>
                 <li><a href="https://github.com/grpc/grpc-go/issues/8345" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#8345</span> — ExitIdle broke implementations</a></li>
-                <li><a href="https://github.com/authzed/consistent/issues/1" target="_blank" rel="noopener"><span class="link-org">authzed/consistent#1</span> — authzed broke from ExitIdle</a></li>
-                <li><a href="https://github.com/etcd-io/etcd/issues/15145" target="_blank" rel="noopener"><span class="link-org">etcd-io/etcd#15145</span> — etcd forced upgrade</a></li>
-                <li><a href="https://github.com/grpc/grpc-go/issues/5072" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#5072</span> — naming package deletion</a></li>
-                <li><a href="https://github.com/bazelbuild/remote-apis-sdks/issues/499" target="_blank" rel="noopener"><span class="link-org">bazelbuild/remote-apis-sdks#499</span> — Bazel SDK broke</a></li>
+                <li><a href="https://github.com/authzed/consistent/issues/1" target="_blank" rel="noopener"><span class="link-org">authzed/consistent#1</span> — SpiceDB broke</a></li>
+                <li><a href="https://github.com/grpc/grpc-go/issues/3798" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#3798</span> — Semver policy complaint</a></li>
               </ul>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ────── Card 3 ────── -->
+      <!-- ────── Card 2: etcd panic ────── -->
       <div class="card" data-severity="HIGH">
         <div class="card-header" onclick="toggleCard(this)">
           <div class="card-meta">
             <div class="card-top-row">
-              <span class="version-badge">v1.30.0</span>
+              <span class="version-badge">v1.71.0</span>
               <span class="severity severity-HIGH">HIGH</span>
             </div>
-            <div class="card-title">Mass symbol removal</div>
+            <div class="card-title">etcd panic: resolver.Address comparability</div>
           </div>
           <span class="expand-icon">▸</span>
         </div>
@@ -479,206 +437,32 @@
           <div class="card-content">
             <div class="card-section">
               <h4 class="break-label">The Break</h4>
-              <p>11 symbols removed from the root package in one release: <code>Balancer</code>, <code>Address</code>, <code>BalancerConfig</code>, <code>BalancerGetOptions</code>, <code>RoundRobin</code>, <code>WithBalancer</code>, <code>AddressType</code>, <code>AddrMetadataGRPCLB</code>, <code>Backend</code>, <code>GRPCLB</code>, <code>NewGRPCLBBalancer</code>. Plus the entire <code>naming</code> package deleted.</p>
+              <p><code>resolver.Address.Metadata</code> field type changed in a way that made the struct non-comparable. etcd used <code>resolver.Address</code> in maps and comparisons. Result: <strong>runtime panic in production</strong>.</p>
             </div>
             <div class="card-section">
               <h4 class="fix-label">The Hindsight Fix</h4>
-              <p>Never remove. Deprecate with <code>// Deprecated:</code> comment, retain as no-op stubs forever. The <code>naming</code> package should have been retained as a thin forwarding layer.</p>
-              <div class="technique-badge">Playbook §7.2 — Deprecate and retain</div>
+              <p>Comparability guards. Add a <code>_ [0]func()</code> field to any struct that might gain non-comparable fields later. Makes the type non-comparable from the start, forcing users to use explicit comparison functions.</p>
+              <div class="technique-badge">Playbook §7.7 — Comparability guard</div>
             </div>
             <div class="community-links">
               <h4>Community Impact</h4>
               <ul>
-                <li><a href="https://github.com/grpc/grpc-go/issues/5072" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#5072</span> — naming removal discussion</a></li>
-                <li><a href="https://github.com/etcd-io/etcd/issues/15145" target="_blank" rel="noopener"><span class="link-org">etcd-io/etcd#15145</span> — etcd broke</a></li>
-                <li><a href="https://github.com/bazelbuild/remote-apis-sdks/issues/499" target="_blank" rel="noopener"><span class="link-org">bazelbuild/remote-apis-sdks#499</span> — Bazel SDK broke</a></li>
+                <li><a href="https://github.com/etcd-io/etcd/issues/19700" target="_blank" rel="noopener"><span class="link-org">etcd-io/etcd#19700</span> — etcd panic</a></li>
+                <li><a href="https://github.com/etcd-io/etcd/issues/15145" target="_blank" rel="noopener"><span class="link-org">etcd-io/etcd#15145</span> — Prior etcd grpc-go pain</a></li>
+                <li><a href="https://github.com/etcd-io/etcd/pull/21094" target="_blank" rel="noopener"><span class="link-org">etcd-io/etcd#21094</span> — etcd fix</a></li>
               </ul>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ────── Card 4 ────── -->
-      <div class="card" data-severity="MEDIUM">
-        <div class="card-header" onclick="toggleCard(this)">
-          <div class="card-meta">
-            <div class="card-top-row">
-              <span class="version-badge">v1.34.0</span>
-              <span class="severity severity-MEDIUM">MEDIUM</span>
-            </div>
-            <div class="card-title">MethodConfig type identity crisis</div>
-          </div>
-          <span class="expand-icon">▸</span>
-        </div>
-        <div class="card-body">
-          <div class="card-content">
-            <div class="card-section">
-              <h4 class="break-label">The Break</h4>
-              <p><code>MethodConfig</code> struct moved from the root package to <code>internal/serviceconfig</code>. Type identity changed&hairsp;—&hairsp;code that passes <code>grpc.MethodConfig</code> values to internal functions silently breaks.</p>
-            </div>
-            <div class="card-section">
-              <h4 class="fix-label">The Hindsight Fix</h4>
-              <p>Use type-alias forwarding. Define the canonical type in a shared internal package from day one, expose via <code>type MethodConfig = internal.MethodConfig</code> alias.</p>
-              <div class="technique-badge">Playbook §7.11 — Type-alias forwarding</div>
-            </div>
-            <div class="community-links">
-              <h4>Community Impact</h4>
-              <ul>
-                <li><a href="https://github.com/grpc/grpc-go/issues/3798" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#3798</span> — Semver policy</a></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ────── Card 5 ────── -->
-      <div class="card" data-severity="MEDIUM">
-        <div class="card-header" onclick="toggleCard(this)">
-          <div class="card-meta">
-            <div class="card-top-row">
-              <span class="version-badge">v1.46.0</span>
-              <span class="severity severity-MEDIUM">MEDIUM</span>
-            </div>
-            <div class="card-title">WithChannelzParentID: death by a thousand signature changes</div>
-          </div>
-          <span class="expand-icon">▸</span>
-        </div>
-        <div class="card-body">
-          <div class="card-content">
-            <div class="card-section">
-              <h4 class="break-label">The Break</h4>
-              <p><code>WithChannelzParentID</code> signature changed from <code>int64</code> to <code>*channelz.Identifier</code>. Then changed <em>again</em> at v1.63.0 from <code>*Identifier</code> to <code>Identifier</code> (pointer removed). Same function, broken twice.</p>
-            </div>
-            <div class="card-section">
-              <h4 class="fix-label">The Hindsight Fix</h4>
-              <p>Remove-and-replace pattern. Keep the original <code>WithChannelzParentID(int64)</code> forever as a deprecated wrapper. Introduce a new function with a new name if the signature must change.</p>
-              <div class="technique-badge">Playbook §7.13 — Remove-and-replace</div>
-            </div>
-            <div class="community-links">
-              <h4>Community Impact</h4>
-              <ul>
-                <li><a href="https://github.com/grpc/grpc-go/issues/3798" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#3798</span> — Semver policy</a></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ────── Card 6 ────── -->
+      <!-- ────── Card 3: stats.InPayload.Data ────── -->
       <div class="card" data-severity="HIGH">
-        <div class="card-header" onclick="toggleCard(this)">
-          <div class="card-meta">
-            <div class="card-top-row">
-              <span class="version-badge">v1.50.0</span>
-              <span class="severity severity-HIGH">HIGH</span>
-            </div>
-            <div class="card-title">mustEmbedUnimplemented: the interface sealing war</div>
-          </div>
-          <span class="expand-icon">▸</span>
-        </div>
-        <div class="card-body">
-          <div class="card-content">
-            <div class="card-section">
-              <h4 class="break-label">The Break</h4>
-              <p>Generated gRPC service interfaces gained a <code>mustEmbedUnimplemented*Server()</code> method. All existing implementations broke&hairsp;—&hairsp;every mock, every test double, every partial implementation.</p>
-            </div>
-            <div class="card-section">
-              <h4 class="fix-label">The Hindsight Fix</h4>
-              <p>Seal interfaces from the start with an unexported method. Use the OTel Collector pattern: <code>embed.TracerProvider</code>-style embedded type that provides the seal + no-op defaults. Or use companion interfaces for new methods.</p>
-              <div class="technique-badge">Playbook §7.3/§7.5 — Sealed interface + embedded base</div>
-            </div>
-            <div class="community-links">
-              <h4>Community Impact</h4>
-              <ul>
-                <li><a href="https://github.com/grpc/grpc-go/issues/3669" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#3669</span> — 540+ comments, one of the most discussed issues ever</a></li>
-                <li><a href="https://news.ycombinator.com/item?id=35244488" target="_blank" rel="noopener"><span class="link-org">Hacker News</span> — HN discussion</a></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ────── Card 7 ────── -->
-      <div class="card" data-severity="HIGH">
-        <div class="card-header" onclick="toggleCard(this)">
-          <div class="card-meta">
-            <div class="card-top-row">
-              <span class="version-badge">v1.60.0</span>
-              <span class="severity severity-HIGH">HIGH</span>
-            </div>
-            <div class="card-title">Dial → NewClient: the proxy regression</div>
-          </div>
-          <span class="expand-icon">▸</span>
-        </div>
-        <div class="card-body">
-          <div class="card-content">
-            <div class="card-section">
-              <h4 class="break-label">The Break</h4>
-              <p><code>grpc.Dial</code> deprecated in favor of <code>grpc.NewClient</code>. But <code>NewClient</code> changed default proxy behavior. Users who migrated as instructed discovered their proxy configurations stopped working.</p>
-            </div>
-            <div class="card-section">
-              <h4 class="fix-label">The Hindsight Fix</h4>
-              <p>A replacement function should preserve <em>all</em> behavior of the original. If behavior must change, it's a new feature with a new opt-in, not a silent default flip.</p>
-              <div class="technique-badge">Playbook §7.2 — Deprecate and retain (keep Dial working forever)</div>
-            </div>
-            <div class="community-links">
-              <h4>Community Impact</h4>
-              <ul>
-                <li><a href="https://github.com/grpc/grpc-go/issues/7049" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#7049</span> — Original proxy behavior report</a></li>
-                <li><a href="https://github.com/grpc/grpc-go/issues/7556" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#7556</span> — Follow-up</a></li>
-                <li><a href="https://github.com/open-telemetry/opentelemetry-go/issues/5976" target="_blank" rel="noopener"><span class="link-org">open-telemetry/opentelemetry-go#5976</span> — OTel broke</a></li>
-                <li><a href="https://github.com/gravitational/teleport/issues/46006" target="_blank" rel="noopener"><span class="link-org">gravitational/teleport#46006</span> — Teleport broke</a></li>
-                <li><a href="https://github.com/googleapis/google-cloud-go/issues/11930" target="_blank" rel="noopener"><span class="link-org">googleapis/google-cloud-go#11930</span> — Google Cloud Go broke</a></li>
-                <li><a href="https://github.com/open-telemetry/opentelemetry-collector/pull/10098" target="_blank" rel="noopener"><span class="link-org">open-telemetry/opentelemetry-collector#10098</span> — OTel Collector fix</a></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ────── Card 8 ────── -->
-      <div class="card" data-severity="HIGH">
-        <div class="card-header" onclick="toggleCard(this)">
-          <div class="card-meta">
-            <div class="card-top-row">
-              <span class="version-badge">v1.64.0</span>
-              <span class="severity severity-HIGH">HIGH</span>
-            </div>
-            <div class="card-title">ALPN enforcement: production outages</div>
-          </div>
-          <span class="expand-icon">▸</span>
-        </div>
-        <div class="card-body">
-          <div class="card-content">
-            <div class="card-section">
-              <h4 class="break-label">The Break</h4>
-              <p>gRPC started enforcing ALPN (Application-Layer Protocol Negotiation) by default. Services behind proxies and load balancers that strip ALPN&hairsp;—&hairsp;AWS ALB, NGINX, and others&hairsp;—&hairsp;stopped working. No opt-out was provided initially.</p>
-            </div>
-            <div class="card-section">
-              <h4 class="fix-label">The Hindsight Fix</h4>
-              <p>Never flip security/protocol defaults silently in a minor release. Provide an opt-out before enforcement. Log warnings first, enforce later.</p>
-              <div class="technique-badge">Release discipline — not a code pattern</div>
-            </div>
-            <div class="community-links">
-              <h4>Community Impact</h4>
-              <ul>
-                <li><a href="https://github.com/grpc/grpc-go/issues/7769" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#7769</span> — ALPN enforcement discussion</a></li>
-                <li><a href="https://github.com/grpc/grpc-go/issues/7922" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#7922</span> — Continued fallout</a></li>
-                <li><a href="https://github.com/argoproj/argo-cd/issues/20579" target="_blank" rel="noopener"><span class="link-org">argoproj/argo-cd#20579</span> — Argo CD broke</a></li>
-                <li><a href="https://news.ycombinator.com/item?id=41431679" target="_blank" rel="noopener"><span class="link-org">Hacker News</span> — HN discussion</a></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ────── Card 9 ────── -->
-      <div class="card" data-severity="MEDIUM">
         <div class="card-header" onclick="toggleCard(this)">
           <div class="card-meta">
             <div class="card-top-row">
               <span class="version-badge">v1.66.0</span>
-              <span class="severity severity-MEDIUM">MEDIUM</span>
+              <span class="severity severity-HIGH">HIGH</span>
             </div>
             <div class="card-title">stats.InPayload.Data removal</div>
           </div>
@@ -688,7 +472,7 @@
           <div class="card-content">
             <div class="card-section">
               <h4 class="break-label">The Break</h4>
-              <p><code>stats.InPayload.Data</code> field (the actual message bytes) removed. All stats handlers that inspected payload data broke.</p>
+              <p><code>stats.InPayload.Data</code> field (the actual message bytes) removed. All stats handlers that inspected payload data broke. Combined with <code>encoding.GetCodec</code> and xDS bootstrap regressions, v1.66.0 was one of the most damaging releases.</p>
             </div>
             <div class="card-section">
               <h4 class="fix-label">The Hindsight Fix</h4>
@@ -707,7 +491,7 @@
         </div>
       </div>
 
-      <!-- ────── Card 10 ────── -->
+      <!-- ────── Card 4: SharedBufferPool ────── -->
       <div class="card" data-severity="MEDIUM">
         <div class="card-header" onclick="toggleCard(this)">
           <div class="card-meta">
@@ -742,15 +526,15 @@
         </div>
       </div>
 
-      <!-- ────── Card 11 ────── -->
+      <!-- ────── Card 5: mustEmbedUnimplemented ────── -->
       <div class="card" data-severity="HIGH">
         <div class="card-header" onclick="toggleCard(this)">
           <div class="card-meta">
             <div class="card-top-row">
-              <span class="version-badge">v1.71.0</span>
+              <span class="version-badge">v1.50.0</span>
               <span class="severity severity-HIGH">HIGH</span>
             </div>
-            <div class="card-title">etcd panic: resolver.Address comparability</div>
+            <div class="card-title">mustEmbedUnimplemented: the interface sealing war</div>
           </div>
           <span class="expand-icon">▸</span>
         </div>
@@ -758,19 +542,119 @@
           <div class="card-content">
             <div class="card-section">
               <h4 class="break-label">The Break</h4>
-              <p><code>resolver.Address.Metadata</code> field type changed in a way that made the struct non-comparable. etcd used <code>resolver.Address</code> in maps and comparisons. Result: <strong>runtime panic in production</strong>.</p>
+              <p>Generated gRPC service interfaces gained a <code>mustEmbedUnimplemented*Server()</code> method. All existing implementations broke&hairsp;—&hairsp;every mock, every test double, every partial implementation.</p>
             </div>
             <div class="card-section">
               <h4 class="fix-label">The Hindsight Fix</h4>
-              <p>Comparability guards. Add a <code>_ [0]func()</code> field to any struct that might gain non-comparable fields later. Makes the type non-comparable from the start, forcing users to use explicit comparison functions.</p>
-              <div class="technique-badge">Playbook §7.7 — Comparability guard</div>
+              <p>Seal interfaces from the start with an unexported method. Use the OTel Collector pattern: <code>embed.TracerProvider</code>-style embedded type that provides the seal + no-op defaults. Or use companion interfaces for new methods.</p>
+              <div class="technique-badge">Playbook §7.3/§7.5 — Sealed interface + embedded base</div>
             </div>
             <div class="community-links">
               <h4>Community Impact</h4>
               <ul>
-                <li><a href="https://github.com/etcd-io/etcd/issues/19700" target="_blank" rel="noopener"><span class="link-org">etcd-io/etcd#19700</span> — etcd panic</a></li>
-                <li><a href="https://github.com/etcd-io/etcd/issues/15145" target="_blank" rel="noopener"><span class="link-org">etcd-io/etcd#15145</span> — Prior etcd grpc-go pain</a></li>
-                <li><a href="https://github.com/etcd-io/etcd/pull/21094" target="_blank" rel="noopener"><span class="link-org">etcd-io/etcd#21094</span> — etcd fix</a></li>
+                <li><a href="https://github.com/grpc/grpc-go/issues/3669" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#3669</span> — 540+ comments, one of the most discussed issues ever</a></li>
+                <li><a href="https://news.ycombinator.com/item?id=35244488" target="_blank" rel="noopener"><span class="link-org">Hacker News</span> — HN discussion</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ────── Card 6: WithChannelzParentID ────── -->
+      <div class="card" data-severity="MEDIUM">
+        <div class="card-header" onclick="toggleCard(this)">
+          <div class="card-meta">
+            <div class="card-top-row">
+              <span class="version-badge">v1.46.0</span>
+              <span class="severity severity-MEDIUM">MEDIUM</span>
+            </div>
+            <div class="card-title">WithChannelzParentID: death by a thousand signature changes</div>
+          </div>
+          <span class="expand-icon">▸</span>
+        </div>
+        <div class="card-body">
+          <div class="card-content">
+            <div class="card-section">
+              <h4 class="break-label">The Break</h4>
+              <p><code>WithChannelzParentID</code> signature changed from <code>int64</code> to <code>*channelz.Identifier</code>. Then changed <em>again</em> at v1.63.0 from <code>*Identifier</code> to <code>Identifier</code> (pointer removed). Same function, broken twice.</p>
+            </div>
+            <div class="card-section">
+              <h4 class="fix-label">The Hindsight Fix</h4>
+              <p>Remove-and-replace pattern. Keep the original <code>WithChannelzParentID(int64)</code> forever as a deprecated wrapper. Introduce a new function with a new name if the signature must change.</p>
+              <div class="technique-badge">Playbook §7.13 — Remove-and-replace</div>
+            </div>
+            <div class="community-links">
+              <h4>Community Impact</h4>
+              <ul>
+                <li><a href="https://github.com/grpc/grpc-go/issues/3798" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#3798</span> — Semver policy</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ────── Card 7: MethodConfig ────── -->
+      <div class="card" data-severity="MEDIUM">
+        <div class="card-header" onclick="toggleCard(this)">
+          <div class="card-meta">
+            <div class="card-top-row">
+              <span class="version-badge">v1.34.0</span>
+              <span class="severity severity-MEDIUM">MEDIUM</span>
+            </div>
+            <div class="card-title">MethodConfig type identity crisis</div>
+          </div>
+          <span class="expand-icon">▸</span>
+        </div>
+        <div class="card-body">
+          <div class="card-content">
+            <div class="card-section">
+              <h4 class="break-label">The Break</h4>
+              <p><code>MethodConfig</code> struct moved from the root package to <code>internal/serviceconfig</code>. Type identity changed&hairsp;—&hairsp;code that passes <code>grpc.MethodConfig</code> values to internal functions silently breaks.</p>
+            </div>
+            <div class="card-section">
+              <h4 class="fix-label">The Hindsight Fix</h4>
+              <p>Use type-alias forwarding. Define the canonical type in a shared internal package from day one, expose via <code>type MethodConfig = internal.MethodConfig</code> alias.</p>
+              <div class="technique-badge">Playbook §7.11 — Type-alias forwarding</div>
+            </div>
+            <div class="community-links">
+              <h4>Community Impact</h4>
+              <ul>
+                <li><a href="https://github.com/grpc/grpc-go/issues/3798" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#3798</span> — Semver policy</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ────── Card 8: Mass symbol removal ────── -->
+      <div class="card" data-severity="HIGH">
+        <div class="card-header" onclick="toggleCard(this)">
+          <div class="card-meta">
+            <div class="card-top-row">
+              <span class="version-badge">v1.30.0</span>
+              <span class="severity severity-HIGH">HIGH</span>
+            </div>
+            <div class="card-title">Mass symbol removal</div>
+          </div>
+          <span class="expand-icon">▸</span>
+        </div>
+        <div class="card-body">
+          <div class="card-content">
+            <div class="card-section">
+              <h4 class="break-label">The Break</h4>
+              <p>11 symbols removed from the root package in one release: <code>Balancer</code>, <code>Address</code>, <code>BalancerConfig</code>, <code>BalancerGetOptions</code>, <code>RoundRobin</code>, <code>WithBalancer</code>, <code>AddressType</code>, <code>AddrMetadataGRPCLB</code>, <code>Backend</code>, <code>GRPCLB</code>, <code>NewGRPCLBBalancer</code>. Plus the entire <code>naming</code> package deleted.</p>
+            </div>
+            <div class="card-section">
+              <h4 class="fix-label">The Hindsight Fix</h4>
+              <p>Never remove. Deprecate with <code>// Deprecated:</code> comment, retain as no-op stubs forever. The <code>naming</code> package should have been retained as a thin forwarding layer.</p>
+              <div class="technique-badge">Playbook §7.2 — Deprecate and retain</div>
+            </div>
+            <div class="community-links">
+              <h4>Community Impact</h4>
+              <ul>
+                <li><a href="https://github.com/grpc/grpc-go/issues/5072" target="_blank" rel="noopener"><span class="link-org">grpc/grpc-go#5072</span> — naming removal discussion</a></li>
+                <li><a href="https://github.com/etcd-io/etcd/issues/15145" target="_blank" rel="noopener"><span class="link-org">etcd-io/etcd#15145</span> — etcd broke</a></li>
+                <li><a href="https://github.com/bazelbuild/remote-apis-sdks/issues/499" target="_blank" rel="noopener"><span class="link-org">bazelbuild/remote-apis-sdks#499</span> — Bazel SDK broke</a></li>
               </ul>
             </div>
           </div>
