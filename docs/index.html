@@ -366,10 +366,13 @@
   <div class="container">
     <h2>The Problem</h2>
     <p>
-      grpc-go has broken module compatibility in <span class="highlight">50 of its 65 minor releases</span> since v1.15&hairsp;—&hairsp;removed symbols, changed signatures, sealed interfaces, altered behavior.
+      grpc-go has broken module compatibility in <span class="highlight">50 of its 65 minor releases</span> since v1.15<sup>*</sup>&hairsp;—&hairsp;removed symbols, changed signatures, sealed interfaces, altered behavior.
       Projects like <span class="highlight">OpenTelemetry</span>, <span class="highlight">etcd</span>,
       and <span class="highlight">Kubernetes</span> become transmission vectors, propagating this instability
       across the entire Go ecosystem.
+    </p>
+    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.75rem; max-width: 760px;">
+      * Technically, <code style="font-size: 0.8rem;">gorelease</code> flags <em>every</em> release as incompatible because grpc-go's exported <code style="font-size: 0.8rem;">Version</code> constant changes each time. The 50/65 figure excludes that noise and counts only real API breaks: removed symbols, changed signatures, sealed interfaces.
     </p>
   </div>
 </section>
