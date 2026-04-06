@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>stablerpc-go — Stability-Guaranteed gRPC for Go</title>
-<meta name="description" content="stablerpc-go is a stability-guaranteed republication of grpc-go.">
+<meta name="description" content="stablerpc-go is a stabilized reproduction of grpc-go.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -85,26 +85,6 @@
     position: relative;
   }
   .hero .cta:hover { background: #79b8ff; text-decoration: none; transform: translateY(-1px); }
-
-  /* Stats Bar */
-  .stats-bar {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin-top: 2.5rem;
-    position: relative;
-  }
-  .stat {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.6rem 1.2rem;
-    font-family: var(--mono);
-    font-size: 0.85rem;
-    white-space: nowrap;
-  }
-  .stat strong { color: var(--accent); font-weight: 600; }
 
   /* ── Problem Section ── */
   .problem {
@@ -360,8 +340,6 @@
   @media (max-width: 640px) {
     .hero { padding: 3rem 0 2rem; }
     .hero h1 { font-size: 2rem; }
-    .stats-bar { gap: 0.4rem 0.8rem; }
-    .stat { font-size: 0.75rem; padding: 0.45rem 0.8rem; }
     .timeline { padding-left: 1.5rem; }
     .card-header { padding: 1rem 1rem; gap: 0.5rem; }
     .card-content { padding: 0 1rem 1rem; }
@@ -377,16 +355,9 @@
   <div class="container">
     <h1>stable<span>rpc</span>-go</h1>
     <p class="tagline">
-      A stability-guaranteed republication of grpc-go. Every release passes the same API compatibility checks that grpc-go itself fails on 43% of its releases.
+      Stabilized reproduction of grpc-go.
     </p>
     <a class="cta" href="https://github.com/jmacd/stablerpc-go" target="_blank" rel="noopener">Read the full README →</a>
-
-    <div class="stats-bar">
-      <div class="stat"><strong>174</strong>&nbsp;transitions</div>
-      <div class="stat"><strong>0</strong>&nbsp;incompatible</div>
-      <div class="stat"><strong>24</strong>&nbsp;iterations</div>
-      <div class="stat"><strong>16</strong>&nbsp;techniques</div>
-    </div>
   </div>
 </section>
 
@@ -395,8 +366,7 @@
   <div class="container">
     <h2>The Problem</h2>
     <p>
-      grpc-go breaks <span class="highlight">semver on every release</span>.
-      43% of releases contain real API breaks&hairsp;—&hairsp;removed symbols, changed signatures, altered behavior.
+      grpc-go has broken module compatibility in <span class="highlight">50 of its 65 minor releases</span> since v1.15&hairsp;—&hairsp;removed symbols, changed signatures, sealed interfaces, altered behavior.
       Projects like <span class="highlight">OpenTelemetry</span>, <span class="highlight">etcd</span>,
       and <span class="highlight">Kubernetes</span> become transmission vectors, propagating this instability
       across the entire Go ecosystem.
