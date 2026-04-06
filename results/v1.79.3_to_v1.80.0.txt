@@ -1,0 +1,30 @@
+# google.golang.org/grpc
+## incompatible changes
+Version: value changed from "1.79.3" to "1.80.0"
+
+# google.golang.org/grpc/channelz/grpc_channelz_v1
+## compatible changes
+(*ChannelData).GetMaxConnectionsPerSubchannel: added
+(*SocketData).GetPeerMaxConcurrentStreams: added
+(*SocketData).GetReceivedGoawayError: added
+ChannelData.MaxConnectionsPerSubchannel: added
+SocketData.PeerMaxConcurrentStreams: added
+SocketData.ReceivedGoawayError: added
+
+# google.golang.org/grpc/mem
+## compatible changes
+NewBinaryTieredBufferPool: added
+NopBufferPool.NopBufferPool: added
+
+# google.golang.org/grpc/resolver
+## compatible changes
+(*AddressMapV2[T]).All: added
+(*AddressMapV2[T]).All: added
+(*AddressMapV2[any]).All: added
+(*EndpointMap[T]).All: added
+(*EndpointMap[T]).All: added
+
+# summary
+v1.80.0 is not a valid semantic version for this release.
+There are incompatible changes.
+
